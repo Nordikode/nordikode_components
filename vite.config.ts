@@ -30,6 +30,9 @@ export default defineConfig({
         'floor-plan/fields': resolve(__dirname, 'src/floor-plan/fields.ts'),
         'floor-plan/editor': resolve(__dirname, 'src/floor-plan/editor.ts'),
         'floor-plan/view3d': resolve(__dirname, 'src/floor-plan/view3d.ts'),
+        // Prosjektlisten (SIGN-2048): kort, tabell og rader under ett listehode,
+        // delt av Sign og Sketch.
+        'project-list': resolve(__dirname, 'src/project-list/index.ts'),
       },
       formats: ['es'],
       fileName: (_format, entryName) => `${entryName}.js`,

@@ -1,0 +1,22 @@
+{
+  "views": {
+    "label": "View",
+    "cards": "Cards",
+    "list": "List"
+  },
+  "sortMenu": "Sort order",
+  "columns": {
+    "project": "Project",
+    "customer": "Customer",
+    "address": "Address",
+    "status": "Status",
+    "lastActivity": "Last activity",
+    "assignee": "Assignee",
+    "value": "Value"
+  },
+  "streetView": "Street view of the address",
+  "noAddress": "No address",
+  "noMatchesTitle": "No projects match",
+  "noMatchesDescription": "Try another search or reset the filter.",
+  "reset": "Reset filter"
+}

@@ -1,0 +1,22 @@
+{
+  "views": {
+    "label": "Visning",
+    "cards": "Kort",
+    "list": "Liste"
+  },
+  "sortMenu": "Rekkefølge",
+  "columns": {
+    "project": "Prosjekt",
+    "customer": "Kunde",
+    "address": "Adresse",
+    "status": "Status",
+    "lastActivity": "Sist aktivitet",
+    "assignee": "Ansvarlig",
+    "value": "Verdi"
+  },
+  "streetView": "Gatebilde fra adressen",
+  "noAddress": "Ingen adresse",
+  "noMatchesTitle": "Ingen prosjekter matcher",
+  "noMatchesDescription": "Prøv et annet søk eller nullstill filteret.",
+  "reset": "Nullstill filter"
+}
