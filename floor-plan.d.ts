@@ -658,10 +658,55 @@ export declare const moveCorner: (room: FloorPlanRoom, cornerIndex: number, to: 
 export declare const snapCorner: (room: Pick<FloorPlanRoom, "outline">, cornerIndex: number, to: FloorPlanPoint) => FloorPlanPoint
 /**
  * Ny lengde på veggen (0,1–200 m): starten står, og enden flyttes langs
- * veggens egen retning. Står enden i et hjørne av omrisset, flyttes hjørnet
- * (`moveCorner`), så naboveggen følger med; ellers flyttes bare denne veggen.
+ * veggens egen retning. Ligger veggen langs omrisset og ender i et hjørne,
+ * SKYVES naboveggen i det hjørnet parallelt med seg selv (SIGN-2048): alle
+ * vegger holder retningen sin — rette vinkler er fortsatt rette — og rommet
+ * blir større eller mindre langs veggen. Veggen på den andre siden av
+ * naboveggen blir like mye lengre eller kortere. Åpningene på en vegg som
+ * bare blir lengre eller kortere, står der de sto; inventar den skjøvne
+ * veggen ville gått over, flyttes foran den.
+ *
+ * Kan rommet ikke få lengden uten at en vegg snur eller forsvinner, er
+ * rommet det samme. En vegg som ikke følger omrisset, endres alene.
+ *
+ * Denne regelen ser bare ett rom. Der planen har flere rom, brukes
+ * `setWallLengthInPlan`, som også tar naborommene med.
  */
 export declare const setWallLength: (room: FloorPlanRoom, wallId: string, length: number) => FloorPlanRoom
+/**
+ * Do the two floors lie on top of each other? Rooms that only meet along a
+ * wall do not, and neither do rooms that reach a couple of centimetres into
+ * each other — a scan is never that exact.
+ */
+export declare const roomsOverlap: (first: Pick<FloorPlanRoom, "outline">, second: Pick<FloorPlanRoom, "outline">) => boolean
+/**
+ * What became of a new wall length: the wall got it (`resized`), nothing was
+ * to change (`unchanged`), or it was turned down — the room would lie on top
+ * of a neighbouring room (`overlap`), or its own shape does not allow the
+ * length (`shape`).
+ */
+export type WallLengthOutcome = 'resized' | 'unchanged' | 'overlap' | 'shape'
+export interface WallLengthResult<P extends FloorPlanDocument> {
+  /** The plan with the new length — the SAME plan when the outcome is anything but `resized`. */
+  plan: P
+  outcome: WallLengthOutcome
+}
+/**
+ * A new length for a wall in a plan with several rooms (SIGN-2048). The room
+ * is changed as `setWallLength` says: the wall next to the end is pushed,
+ * parallel to itself. Then the rooms around it are looked at:
+ *
+ * - A wall between two rooms is ONE wall. A neighbouring room whose edge is
+ *   the pushed wall seen from the other side follows: its edge is pushed the
+ *   same way, so that room becomes as much smaller or larger and the two
+ *   still meet along the wall.
+ * - No room may end up on top of another (`roomsOverlap`) that it did not
+ *   lie on before. A neighbour that cannot follow — it would lose its floor,
+ *   or its edge runs on past the wall — stays, and when the room would then
+ *   grow into it, the length is turned down: the plan is the same, and the
+ *   outcome says why.
+ */
+export declare const setWallLengthInPlan: <P extends FloorPlanDocument>(plan: P, roomId: string, wallId: string, length: number) => WallLengthResult<P>
 /** Høyden på én vegg (0,5–30 m), eller ikke målt (null). Veggen blir et rektangel: en skrå overkant fjernes. */
 export declare const setWallHeight: (room: FloorPlanRoom, wallId: string, height: number | null) => FloorPlanRoom
 /**
@@ -1204,6 +1249,8 @@ export declare const formatPlainNumber: (value: number | null | undefined, local
 export interface FloorPlanNames {
   /** An object of a category the code does not know. */
   furniture: string
+  /** The ceiling, where a room's label says its colour (`showCeilingColor`, SIGN-2048). */
+  ceiling: string
   objects: Record<FloorPlanObjectCategory, string>
   openingKinds: Record<FloorPlanOpeningKind, string>
   roomKinds: Record<FloorPlanRoomCategory, string>
@@ -1286,6 +1333,10 @@ export interface FloorPlanEditorTexts {
     face: string
     faceHint: string
     wallTooShort: string
+    /** The new wall length was turned down: the room would lie on top of the room next to it. */
+    lengthOverlap: string
+    /** The new wall length was turned down: the room's own shape does not allow it. */
+    lengthShape: string
     slopedTop: string
     slopedHint: string
     /** `{end}`: the wall's end, A or B. */
@@ -1740,6 +1791,27 @@ export declare const isWebGlAvailable: () => boolean
  * `interactive="pick"` makes the drawing a place to point: a press says what
  * is under it (`select`) — an opening, an object, a wall or a room, never a
  * corner — and nothing can be dragged, moved or removed.
+ *
+ * SIGN-2048: a painted wall is SEEN. The wall line alone is too thin to carry
+ * a colour, and where two rooms share a wall the neighbour's line lies on
+ * top of it — so the colour is also drawn as a band along the wall's inner
+ * face, on the floor of the room it belongs to, with a thin edge in ink so a
+ * white wall shows on a light floor (and in dark mode). The band is cut at
+ * doors and windows like the wall, lies under the furniture, and the contour
+ * of a «changed» mark goes around it. A ceiling colour cannot be drawn in a
+ * plan seen from above, and is not (SIGN-1981: it is seen in the 3D view) —
+ * unless the one who shows the drawing asks for it with `showCeilingColor`:
+ * then the room's label says it, with the word and a patch of the colour.
+ *
+ * The room's name and area stand in the middle of the room when nothing is
+ * there. When furniture or a door's swing is, the label is moved to the
+ * nearest place in the room where it covers none of it — and stays in the
+ * middle when the room has no such place.
+ *
+ * `magnification` draws everything that has a fixed size on a screen —
+ * texts, line widths, the air around the plan — that many times larger. A
+ * picture that is larger than a screen (the file a sketch sends to the
+ * project) asks for it, so the measurements can be read in the picture.
  */
 type FloorPlanDrawingProps = {
   plan: FloorPlanDocument
@@ -1762,6 +1834,16 @@ type FloorPlanDrawingProps = {
   } | null
   /** What a sketch has changed, drawn on top of the plan (SIGN-2014). Without it nothing is marked. */
   marks?: FloorPlanMarks | null
+  /**
+   * How many times its size on a screen everything with a fixed size is drawn (SIGN-2048): texts, line widths and
+   * the air around the plan. 1 on a screen; a picture wider than a screen asks for more (2 for a picture 1600 px wide).
+   */
+  magnification?: number
+  /**
+   * Says a room's ceiling colour in its label (SIGN-2048): one more line, with the word and a patch of the colour.
+   * Off by default — a plan seen from above shows no ceiling, and the colour is seen in the 3D view.
+   */
+  showCeilingColor?: boolean
 }
 export declare const FloorPlanDrawing: import("vue").DefineComponent<FloorPlanDrawingProps, {}, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {
   select: (selection: FloorPlanSelection | null) => any
@@ -1807,6 +1889,8 @@ export declare const FloorPlanDrawing: import("vue").DefineComponent<FloorPlanDr
     from: FloorPlanPoint | null
   } | null
   marks: FloorPlanMarks | null
+  magnification: number
+  showCeilingColor: boolean
 }, {}, {}, {}, string, import("vue").ComponentProvideOptions, false, {}, any>
 
 /**
@@ -1929,6 +2013,8 @@ type MeasurementFieldProps = {
   /** Et tomt felt betyr «ikke målt» (null) i stedet for å settes tilbake. */
   nullable?: boolean
   disabled?: boolean
+  /** Why the value that was written was turned down (SIGN-2048): shown under the field, and read aloud. Null or empty: nothing. */
+  error?: string | null
 }
 export declare const MeasurementField: import("vue").DefineComponent<MeasurementFieldProps, {}, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {
   "update:modelValue": (value: number | null) => any
@@ -1938,4 +2024,5 @@ export declare const MeasurementField: import("vue").DefineComponent<Measurement
   disabled: boolean
   quantity: MeasurementQuantity
   nullable: boolean
+  error: string | null
 }, {}, {}, {}, string, import("vue").ComponentProvideOptions, false, {}, any>

@@ -430,7 +430,17 @@ import { FloorPlanDrawing, FloorPlanEditorWorkspace, useFloorPlanEditor, type Fl
   has changed, from `sketchMarks`) and `interactive` (`true`: select, drag and
   keyboard — the drawing says what the person did with `select`, `drag`,
   `nudge`, `remove`, `undo`, `redo`, `splitPick`, `splitCancel`, and changes
-  nothing itself; `'pick'`: only select).
+  nothing itself; `'pick'`: only select). A colour a person chose is seen
+  (SIGN-2048): the floor is filled, a painted wall has its colour on the wall
+  line and as a band along its inner face (so it shows on a wall two rooms
+  share, and when the wall is selected). A ceiling colour is not drawn in a plan
+  seen from above (it is seen in 3D); `showCeilingColor` adds a line to the
+  room's label that says it, with a patch of the colour. The label stands in the middle of the room, or beside the
+  furniture and the door swings when something is there. `magnification` draws
+  everything that has a fixed size on a screen — texts, line widths, the air
+  around the plan — that many times larger: **a picture wider than a screen
+  asks for it** (2 for a picture 1600 px wide), or its measurements are too
+  small to read.
 - **The pure rules** — `floorPlanGeometry` (areas, distances, door swing),
   `floorPlanCeiling` (sloped walls and ceilings), `floorPlanEditing` (every
   change of a room or a plan as a pure function, with the limits of the
@@ -439,8 +449,13 @@ import { FloorPlanDrawing, FloorPlanEditorWorkspace, useFloorPlanEditor, type Fl
   `sketchMarks` (the server's list of differences as marks for the drawings) and
   `measurements` (`formatLength`/`formatArea`/`formatVolume`,
   `parseMeasurement`, `parseLocaleNumber` — numbers written and read the way the
-  user's language does, units from `Intl`). The same rules are written in Swift
-  for the Sign app. `floorPlanFurniture.json` is shared byte for byte with the
+  user's language does, units from `Intl`). A wall's length is changed with
+  `setWallLengthInPlan(plan, roomId, wallId, length)` (SIGN-2048): the wall next
+  to the end is pushed parallel to itself, so every wall keeps its direction; a
+  neighbouring room that shares that wall follows, and the length is turned down
+  (`outcome`: `overlap` or `shape`, the plan untouched) when a room would end up
+  on top of another. `setWallLength` is the same rule for one room alone. The
+  same rules are written in Swift for the Sign app. `floorPlanFurniture.json` is shared byte for byte with the
   app: `tests/floor-plan/floorPlanFurniture.test.ts` locks its SHA-256, and a
   change must be copied to the app with the new number.
 - **The editor** — `useFloorPlanEditor<P>({ signature })` holds the plan as it
@@ -451,7 +466,9 @@ import { FloorPlanDrawing, FloorPlanEditorWorkspace, useFloorPlanEditor, type Fl
   selected, with `FloorPlanColorField` and `MeasurementField`). It shows no
   messages and saves nothing: it emits `save` (Cmd/Ctrl+S) and
   `splitRefused(message)` — the text is ready in the user's language — and the
-  page shows it the way the app does. The layout switches to two columns when
+  page shows it the way the app does. The one thing it says itself is why a
+  value in a field was turned down (a wall length the plan cannot take): that
+  stands under the field (`MeasurementField`'s `error`), where the person is. The layout switches to two columns when
   its container is at least 960 px wide, so the page gives it a container
   (`container-type: inline-size`).
 - **3D** — `FloorPlan3dView` (`plan`, `label`, `locale`, `marks`; exposes

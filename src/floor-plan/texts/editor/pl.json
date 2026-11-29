@@ -47,6 +47,8 @@
     "face": "Zmień przód",
     "faceHint": "Obraca symbol bez przesuwania elementu.",
     "wallTooShort": "Ściana jest za krótka na drzwi, okno lub otwór.",
+    "lengthOverlap": "Ściana nie może być tak długa. Pomieszczenie weszłoby w sąsiednie pomieszczenie.",
+    "lengthShape": "Ściana nie może mieć takiej długości. Kształt pomieszczenia na to nie pozwala.",
     "slopedTop": "Skośna górna krawędź",
     "slopedHint": "Różne wysokości w punktach A i B dają skośną ścianę. Załamanie to miejsce, w którym zmienia się nachylenie, jak kalenica na ścianie szczytowej.",
     "heightAt": "Wysokość w punkcie {end}",

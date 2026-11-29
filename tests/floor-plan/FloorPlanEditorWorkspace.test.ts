@@ -118,6 +118,72 @@ describe('FloorPlanEditorWorkspace (SIGN-2041)', () => {
     unmount()
   })
 
+  it('a longer wall takes the room next to it along: the wall between them is moved in both rooms (SIGN-2048)', async () => {
+    const { el, editor, unmount } = await mount()
+
+    await press(el, { x: 1.2, y: 0 })
+    await type(el, 'wall-length', '3')
+
+    const [bath, kitchenRoom] = editor.plan.value!.rooms
+
+    // The wall between bathroom and kitchen is upright in both, at x = 3 — not slanted into the kitchen.
+    expect(bath.walls.find((wall) => wall.id === 'bad-e')).toMatchObject({ start: { x: 3, y: 0 }, end: { x: 3, y: 2.6 } })
+    expect(kitchenRoom.walls.find((wall) => wall.id === 'kjokken-w')).toMatchObject({ start: { x: 3, y: 2.6 }, end: { x: 3, y: 0 } })
+    expect(el.querySelector('[data-testid="wall-length"] .v-messages__message')).toBeNull()
+
+    // One step: undo puts both rooms back.
+    await click(el, 'floor-plan-edit-undo')
+    expect(editor.plan.value!.rooms.map((room) => room.outline)).toEqual(floorPlan().rooms.map((room) => room.outline))
+    unmount()
+  })
+
+  it('a length the plan cannot take changes nothing, and the field says why in the language of the locale (SIGN-2048)', async () => {
+    const { el, editor, unmount } = await mount()
+    const text = floorPlanEditorTexts('no')
+    const message = (): string | undefined => el.querySelector('[data-testid="wall-length"] .v-messages__message')?.textContent?.trim()
+
+    // The bathroom's east wall goes down to the hall, which lies along the kitchen too and cannot give way.
+    editor.select({ kind: 'wall', roomId: 'room-bad', wallId: 'bad-e' })
+    await flush()
+    expect(field(el, 'wall-length').value).toBe('2,60')
+    expect(message()).toBeUndefined()
+
+    await type(el, 'wall-length', '3')
+
+    expect(message()).toBe(text.inspector.lengthOverlap)
+    expect(field(el, 'wall-length').value).toBe('2,60')
+    // The message is read aloud, and it is tied to the field.
+    const details = el.querySelector('[data-testid="wall-length"] .v-input__details')
+
+    expect(details?.getAttribute('role')).toBe('alert')
+    expect(field(el, 'wall-length').getAttribute('aria-describedby')).toBe(details?.id)
+    expect(el.querySelector('[data-testid="wall-length"]')?.classList.contains('v-input--error')).toBe(true)
+    expect(editor.plan.value!.rooms).toEqual(floorPlan().rooms)
+    expect(button(el, 'floor-plan-edit-undo').disabled).toBe(true)
+
+    // A length that can be had clears the message.
+    await type(el, 'wall-length', '2')
+
+    expect(message()).toBeUndefined()
+    expect(field(el, 'wall-length').value).toBe('2,00')
+
+    // Turned down again, and then another wall is selected: the message belonged to the first.
+    await type(el, 'wall-length', '4')
+    expect(message()).toBe(text.inspector.lengthOverlap)
+    editor.select({ kind: 'wall', roomId: 'room-bad', wallId: 'bad-w' })
+    await flush()
+    expect(message()).toBeUndefined()
+    unmount()
+
+    const english = await mount({ locale: 'en' })
+
+    english.editor.select({ kind: 'wall', roomId: 'room-bad', wallId: 'bad-e' })
+    await flush()
+    await type(english.el, 'wall-length', '3')
+    expect(english.el.querySelector('[data-testid="wall-length"] .v-messages__message')?.textContent?.trim()).toBe(floorPlanEditorTexts('en').inspector.lengthOverlap)
+    english.unmount()
+  })
+
   it('reads a number the way the language of the locale writes it', async () => {
     const { el, editor, unmount } = await mount({ locale: 'en' })
 

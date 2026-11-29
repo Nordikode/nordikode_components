@@ -111,13 +111,29 @@ export const Miniatyr: Story = {
   args: { plan: plan(), label: 'Plantegning: 1. etasje', locale: 'no', compact: true, maxHeight: 120 },
 }
 
-// Farger er data personen har valgt: gulvet fylles, og veggene tegnes i sin farge.
+// Farger er data personen har valgt: gulvet fylles, en malt vegg får fargen
+// på veggstreken og som et bånd langs innsiden (SIGN-2048) — også på veggen
+// badet deler med kjøkkenet. Takfargen tegnes ikke i en plan sett ovenfra;
+// med `showCeilingColor` står den som en linje i romnavnet.
 export const MedFarger: Story = {
   args: {
-    plan: { rooms: [{ ...bad, floorColor: '#9fb1c1', wallColor: '#f4f1ea' }, { ...kjokken, floorColor: '#d8b98a' }, gang] },
+    plan: {
+      rooms: [
+        { ...bad, floorColor: '#9fb1c1', wallColor: '#f4f1ea' },
+        { ...kjokken, floorColor: '#d8b98a', ceilingColor: '#f4f1ea', walls: kjokken.walls.map((wall, index) => (index === 0 ? { ...wall, color: '#a9b8a0' } : wall)) },
+        gang,
+      ],
+    },
     label: 'Plantegning: 1. etasje',
     locale: 'no',
+    showCeilingColor: true,
   },
+}
+
+// Et bilde som er større enn en skjerm (fila en skisse sender til prosjektet)
+// ber om større tekst og streker, så målene kan leses i bildet (SIGN-2048).
+export const ForstorretTilBilde: Story = {
+  args: { plan: plan(), label: 'Plantegning: 1. etasje', locale: 'no', magnification: 2, maxHeight: 900 },
 }
 
 // Det en skisse har endret, tegnet oppå planen: veggen mellom bad og kjøkken

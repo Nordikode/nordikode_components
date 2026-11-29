@@ -1,5 +1,6 @@
 {
   "furniture": "Furniture",
+  "ceiling": "Ceiling",
   "objects": {
     "storage": "Cabinet",
     "refrigerator": "Refrigerator",
