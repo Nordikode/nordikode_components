@@ -20,8 +20,10 @@ const props = withDefaults(
     /** Et tomt felt betyr «ikke målt» (null) i stedet for å settes tilbake. */
     nullable?: boolean
     disabled?: boolean
+    /** Why the value that was written was turned down (SIGN-2048): shown under the field, and read aloud. Null or empty: nothing. */
+    error?: string | null
   }>(),
-  { quantity: 'length', nullable: false, disabled: false },
+  { quantity: 'length', nullable: false, disabled: false, error: null },
 )
 
 const emit = defineEmits<{
@@ -72,7 +74,8 @@ const onBlur = (): void => {
     class="measurement-field"
     density="compact"
     :disabled="disabled"
-    hide-details
+    :error-messages="error ? [error] : []"
+    hide-details="auto"
     inputmode="decimal"
     :label="label"
     :suffix="measurementUnit(quantity, locale)"

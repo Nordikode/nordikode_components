@@ -636,40 +636,555 @@ export const snapCorner = (room: Pick<FloorPlanRoom, 'outline'>, cornerIndex: nu
   return point
 }
 
+/* ------------------------------------------------------------------ */
+/* Wall length: the adjoining wall is pushed, never turned (SIGN-2048) */
+/* ------------------------------------------------------------------ */
+
+/** Two directions are the same line when they differ by less than about 3° — as for the edges two rooms meet along. */
+const PARALLEL_TOLERANCE = 0.05
+/** A room lies on top of another when it reaches deeper into it than this, in metres. */
+const OVERLAP_SLACK = 0.02
+
+const unitVector = (from: FloorPlanPoint, to: FloorPlanPoint): { x: number; y: number } | null => {
+  const length = distance(from, to)
+
+  return length <= EPSILON ? null : { x: (to.x - from.x) / length, y: (to.y - from.y) / length }
+}
+
+const crossOf = (left: { x: number; y: number }, right: { x: number; y: number }): number => left.x * right.y - left.y * right.x
+
+const dotOf = (left: { x: number; y: number }, right: { x: number; y: number }): number => left.x * right.x + left.y * right.y
+
+/** The two half-extents of an object along a direction: how far its (turned) rectangle reaches from its centre. */
+const reachAlong = (object: FloorPlanObject, direction: { x: number; y: number }): number => {
+  const cos = Math.cos(object.rotation)
+  const sin = Math.sin(object.rotation)
+
+  return (Math.abs(direction.x * cos + direction.y * sin) * object.width + Math.abs(-direction.x * sin + direction.y * cos) * object.depth) / 2
+}
+
 /**
- * Ny lengde på veggen (0,1–200 m): starten står, og enden flyttes langs
- * veggens egen retning. Står enden i et hjørne av omrisset, flyttes hjørnet
- * (`moveCorner`), så naboveggen følger med; ellers flyttes bare denne veggen.
+ * The stretch of an outline an edge is part of: the edge, and the edges that
+ * continue it in the same line on either side, as the index of its first and
+ * its last corner (the first may be negative, the last past the end — they
+ * are counted around the outline). Null when the edge has no length, or the
+ * whole outline is one line.
  */
-export const setWallLength = (room: FloorPlanRoom, wallId: string, length: number): FloorPlanRoom => {
-  const wall = room.walls.find((candidate) => candidate.id === wallId)
-  const current = wall === undefined ? 0 : wallLength(wall)
+const stretchOf = (outline: readonly FloorPlanPoint[], edge: number): { first: number; last: number } | null => {
+  const count = outline.length
+  const at = (index: number): FloorPlanPoint => outline[((index % count) + count) % count]
+  const direction = count < 3 ? null : unitVector(at(edge), at(edge + 1))
 
-  if (wall === undefined || current === 0 || !Number.isFinite(length)) {
-    return room
+  if (direction === null) {
+    return null
   }
 
-  const next = clamp(length, WALL_LENGTH_RANGE.min, WALL_LENGTH_RANGE.max)
-  const end = {
-    x: wall.start.x + ((wall.end.x - wall.start.x) * next) / current,
-    y: wall.start.y + ((wall.end.y - wall.start.y) * next) / current,
+  const continues = (from: number, to: number): boolean => {
+    const along = unitVector(at(from), at(to))
+
+    return along === null || Math.abs(crossOf(along, direction)) <= PARALLEL_TOLERANCE
   }
-  const cornerIndex = room.outline.findIndex((point) => distance(point, wall.end) <= CORNER_TOLERANCE + EPSILON)
+  let first = edge
+  let last = edge + 1
 
-  if (cornerIndex !== -1) {
-    return moveCorner(room, cornerIndex, end)
+  while (last - first < count - 1 && continues(first - 1, first)) {
+    first -= 1
   }
 
-  const target = snapPoint(wall.end, end.x, end.y)
+  while (last - first < count - 1 && continues(last, last + 1)) {
+    last += 1
+  }
 
-  if (samePoint(wall.end, target)) {
-    return room
+  return last - first >= count - 1 ? null : { first, last }
+}
+
+/**
+ * Pushes one edge of the outline sideways, parallel to itself, so far that it
+ * has moved `by` (only the part of `by` that is across the edge counts). The
+ * corners at its ends slide along the edges they meet, so EVERY edge keeps
+ * its direction: the pushed edge is moved, its two neighbours get longer or
+ * shorter. Edges that continue the pushed one in the same line are pushed
+ * with it, as one stretch.
+ *
+ * What stands on the outline follows: a wall end in a corner that moved
+ * follows the corner, a wall along the pushed stretch is moved with it, and
+ * the openings are put back on their walls — at the same distance from the
+ * wall's start on a wall that was moved, and at the same PLACE on a wall
+ * that only got longer or shorter. Furniture stays where it stands, except
+ * what the pushed edge would run over: that is moved in front of it.
+ *
+ * Gives the same room when nothing is pushed, and null when the room cannot
+ * take it: an edge would be turned around or become shorter than 0.1 m, the
+ * outline would cross itself, or no floor would be left.
+ */
+const shiftOutlineEdge = (
+  room: FloorPlanRoom,
+  edge: number,
+  by: { x: number; y: number },
+): { room: FloorPlanRoom; from: FloorPlanPoint; to: FloorPlanPoint } | null => {
+  const count = room.outline.length
+  const at = (index: number): FloorPlanPoint => room.outline[((index % count) + count) % count]
+  const direction = count < 3 ? null : unitVector(at(edge), at(edge + 1))
+  const stretched = stretchOf(room.outline, edge)
+
+  if (direction === null || stretched === null) {
+    return null
+  }
+
+  const normal = { x: -direction.y, y: direction.x }
+  const offset = dotOf(by, normal)
+  const { first, last } = stretched
+  const from = at(first)
+  const to = at(last)
+
+  if (Math.abs(offset) < GRID / 2) {
+    return { room, from, to }
+  }
+
+  /** Where a corner at the end of the stretch lands: it slides along the edge it meets until it is `offset` off the old line. */
+  const slide = (corner: FloorPlanPoint, other: FloorPlanPoint): { x: number; y: number } | null => {
+    const along = unitVector(other, corner)
+    const lean = along === null ? 0 : dotOf(along, normal)
+
+    return along === null || Math.abs(lean) < 1e-6 ? null : { x: corner.x + (along.x * offset) / lean, y: corner.y + (along.y * offset) / lean }
+  }
+  const start = slide(from, at(first - 1))
+  const end = slide(to, at(last + 1))
+  const stretch = distance(from, to)
+
+  if (start === null || end === null || stretch <= EPSILON) {
+    return null
+  }
+
+  /** A place on the old stretch, by how far along it lies (0–1), on the new one. */
+  const onStretch = (share: number): { x: number; y: number } => ({ x: start.x + (end.x - start.x) * share, y: start.y + (end.y - start.y) * share })
+  const shareOf = (point: FloorPlanPoint): number => dotOf({ x: point.x - from.x, y: point.y - from.y }, direction) / stretch
+
+  const moved = new Map<number, FloorPlanPoint>()
+
+  for (let index = first; index <= last; index += 1) {
+    const corner = at(index)
+    const target = index === first ? start : index === last ? end : onStretch(shareOf(corner))
+
+    moved.set(((index % count) + count) % count, snapPoint(corner, target.x, target.y))
+  }
+
+  const outline = room.outline.map((point, index) => moved.get(index) ?? point)
+  const after = (index: number): FloorPlanPoint => outline[((index % count) + count) % count]
+
+  // Every edge that changed keeps its direction, and none becomes shorter than a wall can be.
+  for (let index = first - 1; index <= last; index += 1) {
+    const before = unitVector(at(index), at(index + 1))
+    const now = unitVector(after(index), after(index + 1))
+    const shortest = Math.min(WALL_LENGTH_RANGE.min, distance(at(index), at(index + 1)))
+
+    if (before !== null && (now === null || dotOf(before, now) <= 0 || distance(after(index), after(index + 1)) < shortest - EPSILON)) {
+      return null
+    }
+  }
+
+  // … and none of them crosses an edge it did not cross before.
+  for (let index = first - 1; index <= last; index += 1) {
+    for (let other = 0; other < count; other += 1) {
+      const gap = (((other - index) % count) + count) % count
+
+      if (gap === 0 || gap === 1 || gap === count - 1) {
+        continue
+      }
+
+      if (segmentsMeet(after(index), after(index + 1), after(other), after(other + 1)) && !segmentsMeet(at(index), at(index + 1), at(other), at(other + 1))) {
+        return null
+      }
+    }
+  }
+
+  if (polygonArea(outline) < ROOM_MIN_AREA) {
+    return null
+  }
+
+  /** Where a wall end goes: with the corner it stood in, or with the stretch it stood on. Null when it stays. */
+  const carried = (point: FloorPlanPoint): FloorPlanPoint | null => {
+    let nearest: { index: number; gap: number } | null = null
+
+    for (const index of moved.keys()) {
+      const gap = distance(point, room.outline[index])
+
+      if (gap <= CORNER_TOLERANCE + EPSILON && (nearest === null || gap < nearest.gap - EPSILON)) {
+        nearest = { index, gap }
+      }
+    }
+
+    if (nearest !== null) {
+      const target = moved.get(nearest.index) as FloorPlanPoint
+
+      return snapPoint(point, target.x, target.y)
+    }
+
+    const hit = distanceToSegment(point, from, to)
+
+    if (hit.distance > CORNER_TOLERANCE + EPSILON) {
+      return null
+    }
+
+    const target = onStretch(hit.share)
+
+    return snapPoint(point, target.x, target.y)
   }
 
   const seats = seatsOf(room)
-  const walls = room.walls.map((candidate) => (candidate.id === wallId ? { ...candidate, end: target } : candidate))
+  /** Per wall that changed: how far its start moved along the wall's own line — what an opening needs to stay in its place. */
+  const startShift = new Map<string, number>()
 
-  return { ...room, walls, openings: reseatOpenings(room, walls, new Set([wallId]), seats) }
+  const walls = room.walls.map((wall) => {
+    const wallStart = carried(wall.start)
+    const wallEnd = carried(wall.end)
+
+    if ((wallStart === null || samePoint(wallStart, wall.start)) && (wallEnd === null || samePoint(wallEnd, wall.end))) {
+      return wall
+    }
+
+    const along = unitVector(wall.start, wall.end)
+    // A wall that is moved as it is (both ends carried) keeps its openings by distance; one that only got longer or shorter keeps them in place.
+    const resized = wallStart === null || wallEnd === null
+
+    startShift.set(wall.id, resized && wallStart !== null && along !== null ? dotOf({ x: wallStart.x - wall.start.x, y: wallStart.y - wall.start.y }, along) : 0)
+
+    return { ...wall, start: wallStart ?? wall.start, end: wallEnd ?? wall.end }
+  })
+
+  const openings = room.openings.map((opening) => {
+    const seat = seats.get(opening.id)
+    const shift = seat === undefined ? undefined : startShift.get(seat.wall.id)
+    const wall = seat === undefined || shift === undefined ? undefined : walls.find((candidate) => candidate.id === seat.wall.id)
+
+    return seat === undefined || shift === undefined || wall === undefined ? opening : seatOpening(opening, wall, seat.distance - shift, seat.width, seat.reversed)
+  })
+
+  // Furniture the edge would run over is moved in front of it. `inward` points from the edge into the room.
+  const middle = roomCenter(room.outline)
+  const facing = middle === null ? 0 : dotOf({ x: middle.x - from.x, y: middle.y - from.y }, normal)
+  const inward = facing >= 0 ? normal : { x: -normal.x, y: -normal.y }
+  const push = dotOf({ x: (start.x + end.x) / 2 - (from.x + to.x) / 2, y: (start.y + end.y) / 2 - (from.y + to.y) / 2 }, inward)
+
+  const objects =
+    push <= 0
+      ? room.objects
+      : room.objects.map((object) => {
+          const share = shareOf(object.center)
+          const depth = dotOf({ x: object.center.x - from.x, y: object.center.y - from.y }, inward) - reachAlong(object, inward)
+
+          // Only what stood inside the room, in front of this stretch, and is now reached by it.
+          if (share < 0 || share > 1 || depth < -CORNER_TOLERANCE || depth >= push) {
+            return object
+          }
+
+          return { ...object, center: snapPoint(object.center, object.center.x + inward.x * (push - depth), object.center.y + inward.y * (push - depth)) }
+        })
+
+  return { room: { ...room, outline, walls, openings, objects }, from, to }
+}
+
+interface WallResize {
+  /** The room with the new length, or the same room when nothing was changed. */
+  room: FloorPlanRoom
+  /** The stretch of the outline that was pushed — where it stood, and how far the wall's end was moved. Null when no edge moved. */
+  pushed: { from: FloorPlanPoint; to: FloorPlanPoint; by: { x: number; y: number } } | null
+  /** The wall cannot get this length: the shape of the room does not allow it. */
+  refused: boolean
+}
+
+const resizeWall = (room: FloorPlanRoom, wallId: string, length: number): WallResize => {
+  const unchanged: WallResize = { room, pushed: null, refused: false }
+  const wall = room.walls.find((candidate) => candidate.id === wallId)
+  const current = wall === undefined ? 0 : wallLength(wall)
+  const along = wall === undefined ? null : unitVector(wall.start, wall.end)
+
+  if (wall === undefined || along === null || !Number.isFinite(length)) {
+    return unchanged
+  }
+
+  const next = clamp(length, WALL_LENGTH_RANGE.min, WALL_LENGTH_RANGE.max)
+  const target = snapPoint(wall.end, wall.start.x + along.x * next, wall.start.y + along.y * next)
+
+  if (samePoint(wall.end, target)) {
+    return unchanged
+  }
+
+  const by = { x: along.x * (next - current), y: along.y * (next - current) }
+  const count = room.outline.length
+  const cornerIndex = room.outline.findIndex((point) => distance(point, wall.end) <= CORNER_TOLERANCE + EPSILON)
+  const at = (index: number): FloorPlanPoint => room.outline[((index % count) + count) % count]
+  /** Does the wall lie along the edge of the outline that comes to its end corner from `index`? */
+  const comesFrom = (index: number): boolean => {
+    const edge = unitVector(at(index), at(cornerIndex))
+
+    return edge !== null && Math.abs(crossOf(edge, along)) <= PARALLEL_TOLERANCE && dotOf(edge, along) > 0
+  }
+
+  if (cornerIndex !== -1 && count >= 3 && (comesFrom(cornerIndex - 1) || comesFrom(cornerIndex + 1))) {
+    // The edge that meets the wall in its end corner: the one on the other side of the corner.
+    const adjoining = comesFrom(cornerIndex - 1) ? cornerIndex : cornerIndex - 1
+    const far = comesFrom(cornerIndex - 1) ? at(cornerIndex + 1) : at(cornerIndex - 1)
+    const onward = unitVector(at(cornerIndex), far)
+
+    if (onward !== null && Math.abs(crossOf(onward, along)) <= PARALLEL_TOLERANCE) {
+      // The outline goes straight on through the corner: the corner slides along the line, as far as the next edge has room.
+      const remaining = distance(target, far)
+      const kept = unitVector(target, far)
+
+      if (dotOf(onward, along) <= 0 || kept === null || dotOf(kept, onward) <= 0 || remaining < Math.min(WALL_LENGTH_RANGE.min, distance(at(cornerIndex), far)) - EPSILON) {
+        return { room, pushed: null, refused: true }
+      }
+
+      return { room: moveCorner(room, cornerIndex, target), pushed: null, refused: false }
+    }
+
+    const shifted = shiftOutlineEdge(room, adjoining, by)
+
+    return shifted === null ? { room, pushed: null, refused: true } : { room: shifted.room, pushed: shifted.room === room ? null : { from: shifted.from, to: shifted.to, by }, refused: false }
+  }
+
+  // A wall that does not follow the outline is changed alone — and a wall that
+  // continues it in the same line from its end gives or takes the difference.
+  const seats = seatsOf(room)
+  const changed = new Set([wallId])
+  const walls = room.walls.map((candidate) => {
+    if (candidate.id === wallId) {
+      return { ...candidate, end: target }
+    }
+
+    for (const tip of ['start', 'end'] as const) {
+      const other = tip === 'start' ? candidate.end : candidate.start
+      const onward = unitVector(candidate[tip], other)
+      const kept = unitVector(target, other)
+
+      if (
+        distance(candidate[tip], wall.end) <= CORNER_TOLERANCE + EPSILON &&
+        onward !== null &&
+        Math.abs(crossOf(onward, along)) <= PARALLEL_TOLERANCE &&
+        dotOf(onward, along) > 0 &&
+        kept !== null &&
+        dotOf(kept, onward) > 0 &&
+        distance(target, other) >= Math.min(WALL_LENGTH_RANGE.min, wallLength(candidate)) - EPSILON
+      ) {
+        changed.add(candidate.id)
+
+        return { ...candidate, [tip]: snapPoint(candidate[tip], target.x, target.y) }
+      }
+    }
+
+    return candidate
+  })
+
+  return { room: { ...room, walls, openings: reseatOpenings(room, walls, changed, seats) }, pushed: null, refused: false }
+}
+
+/**
+ * Ny lengde på veggen (0,1–200 m): starten står, og enden flyttes langs
+ * veggens egen retning. Ligger veggen langs omrisset og ender i et hjørne,
+ * SKYVES naboveggen i det hjørnet parallelt med seg selv (SIGN-2048): alle
+ * vegger holder retningen sin — rette vinkler er fortsatt rette — og rommet
+ * blir større eller mindre langs veggen. Veggen på den andre siden av
+ * naboveggen blir like mye lengre eller kortere. Åpningene på en vegg som
+ * bare blir lengre eller kortere, står der de sto; inventar den skjøvne
+ * veggen ville gått over, flyttes foran den.
+ *
+ * Kan rommet ikke få lengden uten at en vegg snur eller forsvinner, er
+ * rommet det samme. En vegg som ikke følger omrisset, endres alene.
+ *
+ * Denne regelen ser bare ett rom. Der planen har flere rom, brukes
+ * `setWallLengthInPlan`, som også tar naborommene med.
+ */
+export const setWallLength = (room: FloorPlanRoom, wallId: string, length: number): FloorPlanRoom => resizeWall(room, wallId, length).room
+
+/** The nearest an outline's edges come to a point. */
+const distanceToOutline = (point: FloorPlanPoint, outline: readonly FloorPlanPoint[]): number =>
+  outline.reduce((nearest, corner, index) => Math.min(nearest, distanceToSegment(point, corner, outline[(index + 1) % outline.length]).distance), Number.POSITIVE_INFINITY)
+
+/** Is the point on the floor, deeper in than the slack? A point on the edge — a shared wall — is not. */
+const deepInside = (point: FloorPlanPoint, outline: readonly FloorPlanPoint[]): boolean =>
+  isInside(point, outline) && distanceToOutline(point, outline) > OVERLAP_SLACK
+
+/** Does some part of the first outline's edge run across the second floor? */
+const edgeRunsInto = (first: readonly FloorPlanPoint[], second: readonly FloorPlanPoint[]): boolean =>
+  first.some((start, index) => {
+    const end = first[(index + 1) % first.length]
+    // Where the edge meets the other outline, as shares of the edge: between two of them it is either inside or outside.
+    const cuts = [0, 1]
+
+    second.forEach((otherStart, otherIndex) => {
+      const otherEnd = second[(otherIndex + 1) % second.length]
+      const denominator = crossOf({ x: end.x - start.x, y: end.y - start.y }, { x: otherEnd.x - otherStart.x, y: otherEnd.y - otherStart.y })
+
+      if (Math.abs(denominator) > EPSILON) {
+        const share = crossOf({ x: otherStart.x - start.x, y: otherStart.y - start.y }, { x: otherEnd.x - otherStart.x, y: otherEnd.y - otherStart.y }) / denominator
+
+        if (share > 0 && share < 1) {
+          cuts.push(share)
+        }
+      }
+    })
+
+    cuts.sort((left, right) => left - right)
+
+    return cuts.some((share, position) => {
+      const middle = position === 0 ? share : (cuts[position - 1] + share) / 2
+
+      return deepInside({ x: start.x + (end.x - start.x) * middle, y: start.y + (end.y - start.y) * middle }, second)
+    })
+  })
+
+/**
+ * Do the two floors lie on top of each other? Rooms that only meet along a
+ * wall do not, and neither do rooms that reach a couple of centimetres into
+ * each other — a scan is never that exact.
+ */
+export const roomsOverlap = (first: Pick<FloorPlanRoom, 'outline'>, second: Pick<FloorPlanRoom, 'outline'>): boolean => {
+  if (first.outline.length < 3 || second.outline.length < 3) {
+    return false
+  }
+
+  const firstMiddle = roomCenter(first.outline)
+  const secondMiddle = roomCenter(second.outline)
+
+  return (
+    edgeRunsInto(first.outline, second.outline) ||
+    edgeRunsInto(second.outline, first.outline) ||
+    (firstMiddle !== null && deepInside(firstMiddle, first.outline) && deepInside(firstMiddle, second.outline)) ||
+    (secondMiddle !== null && deepInside(secondMiddle, second.outline) && deepInside(secondMiddle, first.outline))
+  )
+}
+
+/**
+ * The edge of a neighbouring room that IS the pushed wall, seen from the
+ * other side: along the same line (within 3° and 0.4 m — the wall between two
+ * rooms, as for `mergeRooms`), on the other side of it, and inside the pushed
+ * stretch from end to end (0.15 m to spare). Such a neighbour can follow. An
+ * edge that also runs past the stretch — a hall along two rooms — cannot: it
+ * belongs to more than this wall.
+ */
+const facingEdge = (
+  neighbour: Pick<FloorPlanRoom, 'outline'>,
+  room: Pick<FloorPlanRoom, 'outline'>,
+  pushed: { from: FloorPlanPoint; to: FloorPlanPoint },
+): number | null => {
+  const direction = unitVector(pushed.from, pushed.to)
+  const middle = roomCenter(room.outline)
+  const otherMiddle = roomCenter(neighbour.outline)
+  const count = neighbour.outline.length
+
+  if (direction === null || middle === null || otherMiddle === null || count < 3) {
+    return null
+  }
+
+  const length = distance(pushed.from, pushed.to)
+  const alongEdge = (point: FloorPlanPoint): number => dotOf({ x: point.x - pushed.from.x, y: point.y - pushed.from.y }, direction)
+  const offLine = (point: FloorPlanPoint): number => crossOf(direction, { x: point.x - pushed.from.x, y: point.y - pushed.from.y })
+
+  // The rooms lie on each side of the wall.
+  if (offLine(middle) * offLine(otherMiddle) >= 0) {
+    return null
+  }
+
+  let best: { edge: number; overlap: number } | null = null
+
+  neighbour.outline.forEach((start, edge) => {
+    const end = neighbour.outline[(edge + 1) % count]
+    const along = unitVector(start, end)
+
+    if (along === null || Math.abs(crossOf(along, direction)) > PARALLEL_TOLERANCE || Math.abs(offLine(start)) > MERGE_GAP + EPSILON || Math.abs(offLine(end)) > MERGE_GAP + EPSILON) {
+      return
+    }
+
+    // What would be pushed is the neighbour's whole stretch — this edge and those that continue it in the same line.
+    const stretch = stretchOf(neighbour.outline, edge)
+
+    if (stretch === null) {
+      return
+    }
+
+    const tips = [neighbour.outline[((stretch.first % count) + count) % count], neighbour.outline[((stretch.last % count) + count) % count]]
+    const low = Math.min(...tips.map(alongEdge))
+    const high = Math.max(...tips.map(alongEdge))
+    const overlap = Math.min(length, high) - Math.max(0, low)
+
+    if (overlap >= MERGE_MIN_OVERLAP - EPSILON && low >= -OPENING_WALL_TOLERANCE - EPSILON && high <= length + OPENING_WALL_TOLERANCE + EPSILON && (best === null || overlap > best.overlap + EPSILON)) {
+      best = { edge, overlap }
+    }
+  })
+
+  return (best as { edge: number } | null)?.edge ?? null
+}
+
+/**
+ * What became of a new wall length: the wall got it (`resized`), nothing was
+ * to change (`unchanged`), or it was turned down — the room would lie on top
+ * of a neighbouring room (`overlap`), or its own shape does not allow the
+ * length (`shape`).
+ */
+export type WallLengthOutcome = 'resized' | 'unchanged' | 'overlap' | 'shape'
+
+export interface WallLengthResult<P extends FloorPlanDocument> {
+  /** The plan with the new length — the SAME plan when the outcome is anything but `resized`. */
+  plan: P
+  outcome: WallLengthOutcome
+}
+
+/**
+ * A new length for a wall in a plan with several rooms (SIGN-2048). The room
+ * is changed as `setWallLength` says: the wall next to the end is pushed,
+ * parallel to itself. Then the rooms around it are looked at:
+ *
+ * - A wall between two rooms is ONE wall. A neighbouring room whose edge is
+ *   the pushed wall seen from the other side (`facingEdge`) follows: its
+ *   edge is pushed the same way, so that room becomes as much smaller or
+ *   larger and the two still meet along the wall.
+ * - No room may end up on top of another (`roomsOverlap`) that it did not
+ *   lie on before. A neighbour that cannot follow — it would lose its floor,
+ *   or its edge runs on past the wall — stays, and when the room would then
+ *   grow into it, the length is turned down: the plan is the same, and the
+ *   outcome says why.
+ */
+export const setWallLengthInPlan = <P extends FloorPlanDocument>(plan: P, roomId: string, wallId: string, length: number): WallLengthResult<P> => {
+  const room = plan.rooms.find((candidate) => candidate.id === roomId)
+
+  if (room === undefined) {
+    return { plan, outcome: 'unchanged' }
+  }
+
+  const resize = resizeWall(room, wallId, length)
+
+  if (resize.refused) {
+    return { plan, outcome: 'shape' }
+  }
+
+  if (resize.room === room) {
+    return { plan, outcome: 'unchanged' }
+  }
+
+  const { pushed } = resize
+  const rooms = plan.rooms.map((candidate) => {
+    if (candidate.id === roomId) {
+      return resize.room
+    }
+
+    const edge = pushed === null ? null : facingEdge(candidate, room, pushed)
+
+    // A neighbour that cannot give way stays as it is; whether the room may then grow is decided below.
+    return edge === null || pushed === null ? candidate : (shiftOutlineEdge(candidate, edge, pushed.by)?.room ?? candidate)
+  })
+
+  for (let index = 0; index < rooms.length; index += 1) {
+    for (let other = index + 1; other < rooms.length; other += 1) {
+      const touched = rooms[index] !== plan.rooms[index] || rooms[other] !== plan.rooms[other]
+
+      if (touched && roomsOverlap(rooms[index], rooms[other]) && !roomsOverlap(plan.rooms[index], plan.rooms[other])) {
+        return { plan, outcome: 'overlap' }
+      }
+    }
+  }
+
+  return { plan: { ...plan, rooms }, outcome: 'resized' }
 }
 
 const editWall = (room: FloorPlanRoom, wallId: string, edit: (wall: FloorPlanWall) => FloorPlanWall): FloorPlanRoom => {

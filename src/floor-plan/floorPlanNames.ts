@@ -15,6 +15,8 @@ import { textsByLocale, textsFor } from './textFiles'
 export interface FloorPlanNames {
   /** An object of a category the code does not know. */
   furniture: string
+  /** The ceiling, where a room's label says its colour (`showCeilingColor`, SIGN-2048). */
+  ceiling: string
   objects: Record<FloorPlanObjectCategory, string>
   openingKinds: Record<FloorPlanOpeningKind, string>
   roomKinds: Record<FloorPlanRoomCategory, string>

@@ -48,7 +48,7 @@ import {
   setRoomWallColor,
   setWallColor,
   setWallHeight,
-  setWallLength,
+  setWallLengthInPlan,
   setWallProfile,
   setWallProfileHeight,
   turnObject,
@@ -283,6 +283,42 @@ const wall = computed(() => {
 })
 
 const wallLength = computed(() => (wall.value === null ? null : distance(wall.value.start, wall.value.end)))
+
+// A new length the plan cannot take (SIGN-2048) changes nothing, and the field
+// says why — until another length is written, another wall is selected or the
+// plan is changed in some other way.
+const lengthRefusal = ref<'overlap' | 'shape' | null>(null)
+
+const setLength = (length: number): void => {
+  const target = room.value
+  const current = wall.value
+
+  if (target === null || current === null) {
+    return
+  }
+
+  let refusal: 'overlap' | 'shape' | null = null
+
+  props.editor.apply((edited) => {
+    const result = setWallLengthInPlan(edited, target.id, current.id, length)
+
+    refusal = result.outcome === 'overlap' || result.outcome === 'shape' ? result.outcome : null
+
+    return result.plan
+  })
+  // After the plan's own watcher has cleared an earlier message.
+  void nextTick(() => {
+    lengthRefusal.value = refusal
+  })
+}
+
+watch([() => wall.value?.id, plan], () => {
+  lengthRefusal.value = null
+})
+
+const lengthError = computed(() =>
+  lengthRefusal.value === null ? null : lengthRefusal.value === 'overlap' ? text.value.inspector.lengthOverlap : text.value.inspector.lengthShape,
+)
 const wallTakesOpening = computed(() => (wallLength.value ?? 0) >= OPENING_MIN_WALL)
 
 // Skrå overkant: bryteren viser feltene for høyden i hver ende. Den står på
@@ -553,10 +589,11 @@ const heading = computed(() => {
     <div v-else-if="selection.kind === 'wall' && wall" class="inspector-fields" data-inspector="wall">
       <MeasurementField
         data-testid="wall-length"
+        :error="lengthError"
         :label="text.inspector.length"
         :locale="locale"
         :model-value="wallLength"
-        @update:model-value="$event !== null && editRoom(room.id, (current) => setWallLength(current, wall!.id, $event))"
+        @update:model-value="$event !== null && setLength($event)"
       />
       <v-switch
         color="primary"

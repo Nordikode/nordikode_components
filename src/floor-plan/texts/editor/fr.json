@@ -47,6 +47,8 @@
     "face": "Changer la face avant",
     "faceHint": "Tourne le symbole sans déplacer l’élément.",
     "wallTooShort": "Le mur est trop court pour une porte, une fenêtre ou une ouverture.",
+    "lengthOverlap": "Le mur ne peut pas être aussi long. La pièce empiéterait sur la pièce voisine.",
+    "lengthShape": "Le mur ne peut pas avoir cette longueur. La forme de la pièce ne le permet pas.",
     "slopedTop": "Sommet incliné",
     "slopedHint": "Des hauteurs différentes en A et en B donnent un mur incliné. Une cassure est l’endroit où la pente change, comme le faîte d’un mur pignon.",
     "heightAt": "Hauteur en {end}",

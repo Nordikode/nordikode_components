@@ -62,6 +62,10 @@ export interface FloorPlanEditorTexts {
     face: string
     faceHint: string
     wallTooShort: string
+    /** The new wall length was turned down: the room would lie on top of the room next to it. */
+    lengthOverlap: string
+    /** The new wall length was turned down: the room's own shape does not allow it. */
+    lengthShape: string
     slopedTop: string
     slopedHint: string
     /** `{end}`: the wall's end, A or B. */

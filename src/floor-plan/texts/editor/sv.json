@@ -47,6 +47,8 @@
     "face": "Byt framsida",
     "faceHint": "Vrider symbolen utan att flytta inventariet.",
     "wallTooShort": "Väggen är för kort för en dörr, ett fönster eller en öppning.",
+    "lengthOverlap": "Väggen kan inte bli så lång. Då går rummet in i rummet bredvid.",
+    "lengthShape": "Väggen kan inte få den längden. Rummets form tillåter inte det.",
     "slopedTop": "Lutande överkant",
     "slopedHint": "Olika höjd vid A och B ger en lutande vägg. En brytpunkt är där lutningen ändras, som nocken på en gavelvägg.",
     "heightAt": "Höjd vid {end}",

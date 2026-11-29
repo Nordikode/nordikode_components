@@ -47,6 +47,8 @@
     "face": "Change front",
     "faceHint": "Turns the symbol without moving the item.",
     "wallTooShort": "The wall is too short for a door, a window or an opening.",
+    "lengthOverlap": "The wall cannot be that long. The room would go into the room next to it.",
+    "lengthShape": "The wall cannot have that length. The shape of the room does not allow it.",
     "slopedTop": "Sloped top",
     "slopedHint": "Different heights at A and B make the wall sloped. A bend is where the slope changes, like the ridge on a gable wall.",
     "heightAt": "Height at {end}",

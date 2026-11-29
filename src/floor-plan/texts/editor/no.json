@@ -47,6 +47,8 @@
     "face": "Bytt forside",
     "faceHint": "Snur symbolet uten å flytte inventaret.",
     "wallTooShort": "Veggen er for kort til en dør, et vindu eller en åpning.",
+    "lengthOverlap": "Veggen kan ikke bli så lang. Da går rommet inn i naborommet.",
+    "lengthShape": "Veggen kan ikke få den lengden. Formen på rommet tillater det ikke.",
     "slopedTop": "Skrå overkant",
     "slopedHint": "Ulik høyde ved A og B gir skrå vegg. Et knekkpunkt er der helningen skifter, som mønet på en gavlvegg.",
     "heightAt": "Høyde ved {end}",

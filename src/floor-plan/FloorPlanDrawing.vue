@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, useId } from 'vue'
 import type { FloorPlanDocument, FloorPlanPoint } from './model'
 import { floorPlanBounds, measured, toFloorPlanObjectCategory, toFloorPlanOpeningKind } from './model'
-import { distance, doorSwing, isSharedWall, midpoint, normalToward, readableAngle, roomCenter } from './floorPlanGeometry'
+import { distance, doorSwing, isInside, isSharedWall, midpoint, normalToward, readableAngle, roomCenter } from './floorPlanGeometry'
 import { readableInk } from './floorPlanColors'
 import { hitTest, outlineSpot, type FloorPlanSelection } from './floorPlanEditing'
 import { furniturePlan, type FurnitureShape } from './floorPlanFurniture'
@@ -77,6 +77,27 @@ import { formatArea, formatLength } from './measurements'
  * `interactive="pick"` makes the drawing a place to point: a press says what
  * is under it (`select`) — an opening, an object, a wall or a room, never a
  * corner — and nothing can be dragged, moved or removed.
+ *
+ * SIGN-2048: a painted wall is SEEN. The wall line alone is too thin to carry
+ * a colour, and where two rooms share a wall the neighbour's line lies on
+ * top of it — so the colour is also drawn as a band along the wall's inner
+ * face, on the floor of the room it belongs to, with a thin edge in ink so a
+ * white wall shows on a light floor (and in dark mode). The band is cut at
+ * doors and windows like the wall, lies under the furniture, and the contour
+ * of a «changed» mark goes around it. A ceiling colour cannot be drawn in a
+ * plan seen from above, and is not (SIGN-1981: it is seen in the 3D view) —
+ * unless the one who shows the drawing asks for it with `showCeilingColor`:
+ * then the room's label says it, with the word and a patch of the colour.
+ *
+ * The room's name and area stand in the middle of the room when nothing is
+ * there. When furniture or a door's swing is, the label is moved to the
+ * nearest place in the room where it covers none of it — and stays in the
+ * middle when the room has no such place.
+ *
+ * `magnification` draws everything that has a fixed size on a screen —
+ * texts, line widths, the air around the plan — that many times larger. A
+ * picture that is larger than a screen (the file a sketch sends to the
+ * project) asks for it, so the measurements can be read in the picture.
  */
 const props = withDefaults(
   defineProps<{
@@ -97,8 +118,18 @@ const props = withDefaults(
     split?: { roomId: string; from: FloorPlanPoint | null } | null
     /** What a sketch has changed, drawn on top of the plan (SIGN-2014). Without it nothing is marked. */
     marks?: FloorPlanMarks | null
+    /**
+     * How many times its size on a screen everything with a fixed size is drawn (SIGN-2048): texts, line widths and
+     * the air around the plan. 1 on a screen; a picture wider than a screen asks for more (2 for a picture 1600 px wide).
+     */
+    magnification?: number
+    /**
+     * Says a room's ceiling colour in its label (SIGN-2048): one more line, with the word and a patch of the colour.
+     * Off by default — a plan seen from above shows no ceiling, and the colour is seen in the 3D view.
+     */
+    showCeilingColor?: boolean
   }>(),
-  { compact: false, maxHeight: undefined, interactive: false, selection: null, split: null, marks: null },
+  { compact: false, maxHeight: undefined, interactive: false, selection: null, split: null, marks: null, magnification: 1, showCeilingColor: false },
 )
 
 const emit = defineEmits<{
@@ -144,6 +175,20 @@ const ROOM_LABEL_MIN_HEIGHT = 34
 /** Omtrent hvor bredt ett tegn i romnavnet er: et navn som er bredere enn rommet, skrives ikke. */
 const ROOM_LABEL_CHAR = 7.2
 const ROOM_LINE_HEIGHT = 16
+/** The air a room's label keeps to furniture, and to the walls, when it is moved away from the middle. */
+const ROOM_LABEL_CLEARANCE = 4
+const ROOM_LABEL_WALL_CLEARANCE = 9
+/** How fine the places a label can be moved to are searched, in pixels — and the most steps across a room. */
+const ROOM_LABEL_STEP = 6
+const ROOM_LABEL_MAX_STEPS = 60
+/** The patch of the ceiling colour in a room's label, and the gap to the word beside it. */
+const CEILING_PATCH = 10
+const CEILING_PATCH_GAP = 5
+/** How wide the band of a wall's colour is, along the wall's inner face. */
+const WALL_PAINT_WIDTH = 5
+const WALL_PAINT_WIDTH_COMPACT = 1.5
+/** How far inside a wall it is looked for the room's floor, in metres — which side of the wall the room is on. */
+const INNER_FACE_PROBE = 0.05
 
 /** Hvor nær et hjørne, en åpning eller en vegg et trykk må være, i piksler: romsligere for en finger enn for en mus. */
 const HIT_TOLERANCE = 9
@@ -188,9 +233,20 @@ onBeforeUnmount(() => {
 })
 
 const maskId = `floor-plan-openings-${useId()}`
+const paintMaskId = `${maskId}-paint`
 
 const wallWidth = computed(() => (props.compact ? WALL_WIDTH_COMPACT : WALL_WIDTH))
 const thinWidth = computed(() => (props.compact ? THIN_WIDTH_COMPACT : THIN_WIDTH))
+const wallPaintWidth = computed(() => (props.compact ? WALL_PAINT_WIDTH_COMPACT : WALL_PAINT_WIDTH))
+
+/** How many times larger than on a screen the fixed sizes are drawn; anything that is not a size is 1. */
+const magnification = computed(() => (Number.isFinite(props.magnification) && props.magnification > 0 ? props.magnification : 1))
+
+/** A size in screen pixels as it is drawn: magnified. */
+const sized = (pixels: number): number => pixels * magnification.value
+
+/** The texts follow the magnification through one variable; on a screen (1) nothing is set. */
+const svgStyle = computed(() => (magnification.value === 1 ? undefined : { '--fp-magnification': String(magnification.value) }))
 
 /**
  * Rammen: planens ytterkant pluss luft, i piksler. Målestokken er den
@@ -204,7 +260,7 @@ const fittedFrame = computed(() => {
     return null
   }
 
-  const padding = props.compact ? PADDING_COMPACT : PADDING
+  const padding = sized(props.compact ? PADDING_COMPACT : PADDING)
   const availableWidth = hostWidth.value > 0 ? hostWidth.value : props.compact ? FALLBACK_WIDTH_COMPACT : FALLBACK_WIDTH
   const availableHeight = props.maxHeight ?? (props.compact ? MAX_HEIGHT_COMPACT : MAX_HEIGHT)
   // En plan uten utstrekning i én retning (én vegg) får en liten flate å stå på.
@@ -247,7 +303,7 @@ function round(value: number, digits = 2): number {
 }
 
 /** En strekbredde i piksler, uttrykt i planens tall (gruppa er skalert). */
-const stroke = (pixels: number): number => (frame.value ? round(pixels / frame.value.scale, 5) : 0)
+const stroke = (pixels: number): number => (frame.value ? round(sized(pixels) / frame.value.scale, 5) : 0)
 
 const rooms = computed(() =>
   props.plan.rooms.map((room) => ({
@@ -269,6 +325,74 @@ const walls = computed(() =>
 
 const paintedWalls = computed(() => walls.value.filter((wall) => wall.paint !== null))
 
+/**
+ * The unit vector across a wall that points into the room: the side where
+ * the floor is, just inside the wall's middle. A wall with floor on both
+ * sides (it stands in the room) or on neither gets the side of the room's
+ * middle. Null for a wall without length.
+ */
+const innerNormal = (wall: { start: FloorPlanPoint; end: FloorPlanPoint }, outline: readonly FloorPlanPoint[], center: FloorPlanPoint | null): FloorPlanPoint | null => {
+  const normal = normalToward(wall.start, wall.end, null)
+
+  if (normal === null) {
+    return null
+  }
+
+  const middle = midpoint(wall.start, wall.end)
+  const floorAt = (side: number): boolean => isInside({ x: middle.x + normal.x * INNER_FACE_PROBE * side, y: middle.y + normal.y * INNER_FACE_PROBE * side }, outline)
+  const ahead = floorAt(1)
+
+  return ahead === floorAt(-1) ? normalToward(wall.start, wall.end, center) : ahead ? normal : { x: -normal.x, y: -normal.y }
+}
+
+/**
+ * The colour of each painted wall as a band along its inner face (SIGN-2048):
+ * a line beside the wall, on the floor of its own room, from one neighbouring
+ * wall's face to the other's. `side` says which side of the wall — seen from
+ * its start towards its end — the band is on: 1 is the right of the line as
+ * the plan is drawn, −1 the left.
+ */
+const wallPaints = computed(() => {
+  if (!frame.value) {
+    return []
+  }
+
+  const inset = stroke(wallWidth.value / 2)
+  const offset = stroke(wallWidth.value / 2 + wallPaintWidth.value / 2)
+
+  return rooms.value.flatMap(({ room, center, ink }) =>
+    room.walls.flatMap((wall) => {
+      const paint = wall.color ?? room.wallColor ?? null
+      const length = distance(wall.start, wall.end)
+      const inward = paint === null ? null : innerNormal(wall, room.outline, center)
+
+      if (paint === null || inward === null || length <= inset * 2) {
+        return []
+      }
+
+      const along = { x: (wall.end.x - wall.start.x) / length, y: (wall.end.y - wall.start.y) / length }
+
+      return [
+        {
+          key: `${room.id}:${wall.id}`,
+          wallId: wall.id,
+          paint,
+          // On a floor colour the person chose, the edge is the ink that reads on it.
+          ink,
+          side: inward.x * -along.y + inward.y * along.x >= 0 ? 1 : -1,
+          x1: round(wall.start.x + along.x * inset + inward.x * offset, 5),
+          y1: round(wall.start.y + along.y * inset + inward.y * offset, 5),
+          x2: round(wall.end.x - along.x * inset + inward.x * offset, 5),
+          y2: round(wall.end.y - along.y * inset + inward.y * offset, 5),
+        },
+      ]
+    }),
+  )
+})
+
+/** Which side of a wall its colour band is on, by the wall's key as an element of a sketch — the contour of a mark goes around it. */
+const wallPaintSides = computed(() => new Map(wallPaints.value.map((band) => [sketchElementKey('wall', band.wallId), band.side])))
+
 /** En form i symbolet som `d` for en `<path>` (linjer og mangekanter). */
 const pathData = (shape: Extract<FurnitureShape, { kind: 'path' }>): string =>
   `${shape.points.map((point, index) => `${index === 0 ? 'M' : 'L'}${point.x} ${point.y}`).join(' ')}${shape.closed ? ' Z' : ''}`
@@ -287,7 +411,7 @@ const objects = computed(() => {
     room.objects.map((object) => {
       const degrees = round((object.rotation * 180) / Math.PI, 3)
       // Så lite at detaljene ikke kan leses: bare omrisset tegnes.
-      const detailed = Math.min(object.width, object.depth) * scale >= OBJECT_DETAIL_MIN
+      const detailed = Math.min(object.width, object.depth) * scale >= sized(OBJECT_DETAIL_MIN)
 
       return {
         key: `${room.id}:${object.id}`,
@@ -355,6 +479,8 @@ const mask = computed(() => {
     height: bounds.maxY - bounds.minY + margin * 2,
     // Litt bredere enn veggen, så ingenting står igjen når skanningen ikke ligger helt på linjen.
     cut: stroke(wallWidth.value + 3),
+    // The colour bands lie beside the wall: the cut that opens them for a door reaches past them on both sides.
+    paintCut: stroke(wallWidth.value + wallPaintWidth.value * 2 + 3),
   }
 })
 
@@ -386,13 +512,13 @@ const wallLabels = computed<WallLabel[]>(() => {
       const length = distance(wall.start, wall.end)
       const outward = normalToward(wall.start, wall.end, center, true)
 
-      if (outward === null || length * drawing.scale < WALL_LABEL_MIN_LENGTH || isSharedWall(wall.start, wall.end, center, others)) {
+      if (outward === null || length * drawing.scale < sized(WALL_LABEL_MIN_LENGTH) || isSharedWall(wall.start, wall.end, center, others)) {
         return []
       }
 
       const anchor = drawing.toPixels(midpoint(wall.start, wall.end))
-      const x = round(anchor.x + outward.x * WALL_LABEL_OFFSET)
-      const y = round(anchor.y + outward.y * WALL_LABEL_OFFSET)
+      const x = round(anchor.x + outward.x * sized(WALL_LABEL_OFFSET))
+      const y = round(anchor.y + outward.y * sized(WALL_LABEL_OFFSET))
 
       return [
         {
@@ -416,12 +542,128 @@ interface RoomLabel {
   /** Gulvfargen personen har valgt, og blekket som leses på den; null gir temaets farger. */
   floorColor: string | null
   ink: string | null
+  /** The ceiling colour the person chose (SIGN-2048), with where its line, its patch and its word stand. Null without one. */
+  ceiling: { color: string; y: number; patchX: number; patchY: number; textX: number } | null
+}
+
+const lineHeight = computed(() => sized(ROOM_LINE_HEIGHT))
+
+interface PixelBox {
+  minX: number
+  minY: number
+  maxX: number
+  maxY: number
+}
+
+/** The rectangle around some points of the plan as they are drawn, in pixels. */
+const boxAround = (points: readonly FloorPlanPoint[], toPixels: (point: FloorPlanPoint) => FloorPlanPoint): PixelBox => {
+  const pixels = points.map(toPixels)
+
+  return {
+    minX: Math.min(...pixels.map((pixel) => pixel.x)),
+    minY: Math.min(...pixels.map((pixel) => pixel.y)),
+    maxX: Math.max(...pixels.map((pixel) => pixel.x)),
+    maxY: Math.max(...pixels.map((pixel) => pixel.y)),
+  }
+}
+
+/** The corners of an object's (turned) rectangle. */
+const objectCorners = (object: FloorPlanDocument['rooms'][number]['objects'][number]): FloorPlanPoint[] => {
+  const cos = Math.cos(object.rotation)
+  const sin = Math.sin(object.rotation)
+
+  return [
+    [-1, -1],
+    [1, -1],
+    [1, 1],
+    [-1, 1],
+  ].map(([sideX, sideY]) => {
+    const localX = (sideX * object.width) / 2
+    const localY = (sideY * object.depth) / 2
+
+    return { x: object.center.x + localX * cos - localY * sin, y: object.center.y + localX * sin + localY * cos }
+  })
 }
 
 /**
- * Navnet og gulvarealet midt i rommet — bare når rommet er tegnet stort nok
- * til at begge linjene får plass. Et navn som er bredere enn rommet, skrives
- * ikke; arealet står da alene.
+ * What a room's label must not cover (SIGN-2048), as rectangles in pixels:
+ * the furniture of every room, and the floor every door swings over — the
+ * square between the opening, the leaf and the arc.
+ */
+const labelObstacles = computed<PixelBox[]>(() => {
+  const drawing = frame.value
+
+  if (!drawing || props.compact) {
+    return []
+  }
+
+  return [
+    ...props.plan.rooms.flatMap((room) => room.objects.map((object) => boxAround(objectCorners(object), drawing.toPixels))),
+    ...openings.value.flatMap((opening) => (opening.swing === null ? [] : [boxAround([opening.start, opening.end, opening.swing.leaf.to], drawing.toPixels)])),
+  ]
+})
+
+/**
+ * Where the middle of a room's label stands (SIGN-2048), in pixels: in the
+ * middle of the room when the label covers no furniture and no door's swing
+ * there — exactly as before. Otherwise the place nearest the middle where
+ * the label, with a little air around it, lies on the floor inside the walls
+ * and covers nothing. A room with no such place keeps the label in the
+ * middle: a label on a table is better than no label.
+ */
+const labelSpot = (
+  room: FloorPlanDocument['rooms'][number],
+  boxes: readonly PixelBox[],
+  toPixels: (point: FloorPlanPoint) => FloorPlanPoint,
+  middle: FloorPlanPoint,
+  width: number,
+  height: number,
+): FloorPlanPoint => {
+  const air = sized(ROOM_LABEL_CLEARANCE)
+  const covers = (at: FloorPlanPoint): boolean =>
+    boxes.some((box) => at.x + width / 2 + air > box.minX && at.x - width / 2 - air < box.maxX && at.y + height / 2 + air > box.minY && at.y - height / 2 - air < box.maxY)
+
+  if (!covers(middle)) {
+    return middle
+  }
+
+  const outline = room.outline.map(toPixels)
+  const reachX = width / 2 + sized(ROOM_LABEL_WALL_CLEARANCE)
+  const reachY = height / 2 + sized(ROOM_LABEL_WALL_CLEARANCE)
+  // Inside the walls: the label's corners, sides and middle are on the floor, and no corner of the room pokes into it.
+  const onFloor = (at: FloorPlanPoint): boolean =>
+    [-1, 0, 1].every((sideX) => [-1, 0, 1].every((sideY) => isInside({ x: at.x + sideX * reachX, y: at.y + sideY * reachY }, outline))) &&
+    !outline.some((corner) => Math.abs(corner.x - at.x) < reachX && Math.abs(corner.y - at.y) < reachY)
+
+  const minX = Math.min(...outline.map((corner) => corner.x))
+  const maxX = Math.max(...outline.map((corner) => corner.x))
+  const minY = Math.min(...outline.map((corner) => corner.y))
+  const maxY = Math.max(...outline.map((corner) => corner.y))
+  const step = Math.max(sized(ROOM_LABEL_STEP), Math.max(maxX - minX, maxY - minY) / ROOM_LABEL_MAX_STEPS)
+  let best: { at: FloorPlanPoint; gap: number } | null = null
+
+  // The places are counted out from the middle, so the label can move straight to the side or straight up or down.
+  for (let column = Math.ceil((minX - middle.x) / step); middle.x + column * step <= maxX; column += 1) {
+    for (let row = Math.ceil((minY - middle.y) / step); middle.y + row * step <= maxY; row += 1) {
+      const at = { x: middle.x + column * step, y: middle.y + row * step }
+      const gap = Math.hypot(at.x - middle.x, at.y - middle.y)
+
+      if ((best === null || gap < best.gap - 1e-6) && !covers(at) && onFloor(at)) {
+        best = { at, gap }
+      }
+    }
+  }
+
+  return best?.at ?? middle
+}
+
+/**
+ * Navnet og gulvarealet i rommet — bare når rommet er tegnet stort nok til
+ * at begge linjene får plass. Et navn som er bredere enn rommet, skrives
+ * ikke; arealet står da alene. Etiketten står midt i rommet, eller ved siden
+ * av inventaret og dørslagene når det står noe der (`labelSpot`). Med
+ * `showCeilingColor` sier en linje til rommets takfarge — ordet og en rute i
+ * fargen — når rommet har en og er høyt nok.
  */
 const roomLabels = computed<RoomLabel[]>(() => {
   const drawing = frame.value
@@ -440,21 +682,51 @@ const roomLabels = computed<RoomLabel[]>(() => {
     const roomWidth = (Math.max(...xs) - Math.min(...xs)) * drawing.scale
     const roomHeight = (Math.max(...ys) - Math.min(...ys)) * drawing.scale
 
-    if (roomWidth < ROOM_LABEL_MIN_WIDTH || roomHeight < ROOM_LABEL_MIN_HEIGHT) {
+    if (roomWidth < sized(ROOM_LABEL_MIN_WIDTH) || roomHeight < sized(ROOM_LABEL_MIN_HEIGHT)) {
       return []
     }
 
+    const char = sized(ROOM_LABEL_CHAR)
     const area = formatArea(measured(room.measurements.floorArea), props.locale)
-    const name = room.name.length * ROOM_LABEL_CHAR <= roomWidth ? room.name : ''
+    const name = room.name.length * char <= roomWidth ? room.name : ''
 
     if (name === '' && area === '') {
       return []
     }
 
-    const point = drawing.toPixels(center)
-    const lines = (name === '' ? 0 : 1) + (area === '' ? 0 : 1)
+    const textLines = (name === '' ? 0 : 1) + (area === '' ? 0 : 1)
+    const ceilingWidth = sized(CEILING_PATCH + CEILING_PATCH_GAP) + names.value.ceiling.length * char
+    // The ceiling's line is written when it is asked for, and the room has the colour and room for one more line.
+    const ceilingColor =
+      props.showCeilingColor && room.ceilingColor && ceilingWidth <= roomWidth && roomHeight >= sized(ROOM_LABEL_MIN_HEIGHT) + lineHeight.value ? room.ceilingColor : null
+    const lines = textLines + (ceilingColor === null ? 0 : 1)
+    const width = Math.max(name.length * char, area.length * char, ceilingColor === null ? 0 : ceilingWidth)
+    const spot = labelSpot(room, labelObstacles.value, drawing.toPixels, drawing.toPixels(center), width, lines * lineHeight.value)
+    const x = round(spot.x)
+    const y = round(spot.y - ((lines - 1) * lineHeight.value) / 2)
+    const ceilingY = y + textLines * lineHeight.value
 
-    return [{ key: room.id, name, area, x: round(point.x), y: round(point.y - ((lines - 1) * ROOM_LINE_HEIGHT) / 2), floorColor, ink }]
+    return [
+      {
+        key: room.id,
+        name,
+        area,
+        x,
+        y,
+        floorColor,
+        ink,
+        ceiling:
+          ceilingColor === null
+            ? null
+            : {
+                color: ceilingColor,
+                y: round(ceilingY),
+                patchX: round(x - ceilingWidth / 2),
+                patchY: round(ceilingY - sized(CEILING_PATCH) / 2),
+                textX: round(x - ceilingWidth / 2 + sized(CEILING_PATCH + CEILING_PATCH_GAP)),
+              },
+      },
+    ]
   })
 })
 
@@ -576,18 +848,22 @@ const CONTOUR_GAP = 3.5
  */
 const overlayContour = (
   shape: Extract<FloorPlanGhost['shape'], { kind: 'line' }>,
+  key: string,
 ): { x: number; y: number; width: number; height: number; rx: number; transform: string } => {
   const length = distance(shape.start, shape.end)
   const middle = midpoint(shape.start, shape.end)
   const gap = stroke(props.compact ? 1.5 : CONTOUR_GAP)
   const thickness = stroke(wallWidth.value)
   const degrees = round((Math.atan2(shape.end.y - shape.start.y, shape.end.x - shape.start.x) * 180) / Math.PI, 3)
+  // A painted wall has its colour band on one side (SIGN-2048): the contour goes around the band too.
+  const side = shape.of === 'wall' ? (wallPaintSides.value.get(key) ?? 0) : 0
+  const band = side === 0 ? 0 : stroke(wallPaintWidth.value)
 
   return {
     x: middle.x - length / 2 - gap,
-    y: middle.y - thickness / 2 - gap,
+    y: middle.y - thickness / 2 - gap - (side < 0 ? band : 0),
     width: length + gap * 2,
-    height: thickness + gap * 2,
+    height: thickness + gap * 2 + band,
     rx: gap,
     transform: `rotate(${degrees} ${middle.x} ${middle.y})`,
   }
@@ -666,7 +942,7 @@ const wallEnds = computed(() => {
   ].map(({ letter, at }) => {
     const pixel = drawing.toPixels(at)
 
-    return { letter, x: round(pixel.x + outward.x * END_BADGE_OFFSET), y: round(pixel.y + outward.y * END_BADGE_OFFSET) }
+    return { letter, x: round(pixel.x + outward.x * sized(END_BADGE_OFFSET)), y: round(pixel.y + outward.y * sized(END_BADGE_OFFSET)) }
   })
 })
 
@@ -950,6 +1226,7 @@ const onKeydown = (event: KeyboardEvent): void => {
       :class="{ 'floor-plan__svg--interactive': live, 'floor-plan__svg--picking': live && !editing, 'floor-plan__svg--splitting': splitGuide !== null }"
       :height="frame.height"
       :role="live ? 'application' : 'img'"
+      :style="svgStyle"
       :tabindex="live ? 0 : undefined"
       :viewBox="frame.viewBox"
       :width="frame.width"
@@ -964,6 +1241,34 @@ const onKeydown = (event: KeyboardEvent): void => {
           :points="entry.points"
           :style="entry.floorColor ? { fill: entry.floorColor } : undefined"
         />
+
+        <!-- The colour of a painted wall (SIGN-2048): a band along its inner face, on the floor and under the furniture,
+             with a thin edge in ink so a light colour shows on a light floor. Cut at doors and windows like the wall. -->
+        <g v-if="wallPaints.length > 0" class="fp-wall-paints" :mask="`url(#${paintMaskId})`">
+          <line
+            v-for="band in wallPaints"
+            :key="`edge:${band.key}`"
+            class="fp-wall-paint-edge"
+            :stroke-width="stroke(wallPaintWidth + (compact ? 1 : 2))"
+            :style="band.ink ? { stroke: band.ink } : undefined"
+            :x1="band.x1"
+            :x2="band.x2"
+            :y1="band.y1"
+            :y2="band.y2"
+          />
+          <line
+            v-for="band in wallPaints"
+            :key="band.key"
+            class="fp-wall-paint"
+            :data-wall-paint="band.wallId"
+            :stroke-width="stroke(wallPaintWidth)"
+            :style="{ stroke: band.paint }"
+            :x1="band.x1"
+            :x2="band.x2"
+            :y1="band.y1"
+            :y2="band.y2"
+          />
+        </g>
 
         <!-- Inventar: typens symbol i inventarets egen ramme. På en valgt gulvfarge tegnes det i blekket som leses på den. -->
         <g
@@ -1017,6 +1322,20 @@ const onKeydown = (event: KeyboardEvent): void => {
             :key="opening.id"
             class="fp-mask-cut"
             :stroke-width="mask.cut"
+            :x1="opening.start.x"
+            :x2="opening.end.x"
+            :y1="opening.start.y"
+            :y2="opening.end.y"
+          />
+        </mask>
+
+        <mask v-if="wallPaints.length > 0" :id="paintMaskId" :height="mask.height" maskUnits="userSpaceOnUse" :width="mask.width" :x="mask.x" :y="mask.y">
+          <rect class="fp-mask-keep" :height="mask.height" :width="mask.width" :x="mask.x" :y="mask.y" />
+          <line
+            v-for="opening in openings"
+            :key="opening.id"
+            class="fp-mask-cut"
+            :stroke-width="mask.paintCut"
             :x1="opening.start.x"
             :x2="opening.end.x"
             :y1="opening.start.y"
@@ -1102,7 +1421,7 @@ const onKeydown = (event: KeyboardEvent): void => {
             <!-- A wall or an opening that is new, moved or changed: a contour around it, so its own colour shows. -->
             <rect
               v-else-if="overlay.shape.kind === 'line' && overlay.layer === 'mark'"
-              v-bind="{ ...overlayData(overlay), ...overlayContour(overlay.shape) }"
+              v-bind="{ ...overlayData(overlay), ...overlayContour(overlay.shape, overlay.key) }"
               :class="overlayClasses(overlay)"
               :stroke-dasharray="overlayDashes(overlay)"
               :stroke-width="overlayLineWidth(overlay)"
@@ -1194,7 +1513,7 @@ const onKeydown = (event: KeyboardEvent): void => {
 
       <!-- Den valgte veggens ender: A er starten, B er slutten — de samme bokstavene som i feltene. -->
       <g v-for="end in wallEnds" :key="end.letter" class="fp-wall-end" :data-wall-end="end.letter">
-        <circle :cx="end.x" :cy="end.y" r="8" />
+        <circle :cx="end.x" :cy="end.y" :r="sized(8)" />
         <text dominant-baseline="central" text-anchor="middle" :x="end.x" :y="end.y">{{ end.letter }}</text>
       </g>
 
@@ -1223,8 +1542,32 @@ const onKeydown = (event: KeyboardEvent): void => {
           :y="roomLabel.y"
         >
           <tspan v-if="roomLabel.name" class="fp-room-name" :x="roomLabel.x">{{ roomLabel.name }}</tspan>
-          <tspan v-if="roomLabel.area" class="fp-room-area" :dy="roomLabel.name ? ROOM_LINE_HEIGHT : 0" :x="roomLabel.x">{{ roomLabel.area }}</tspan>
+          <tspan v-if="roomLabel.area" class="fp-room-area" :dy="roomLabel.name ? lineHeight : 0" :x="roomLabel.x">{{ roomLabel.area }}</tspan>
         </text>
+
+        <!-- The ceiling's colour, where it is asked for (SIGN-2048): a plan is seen from above, so the label says it — the word, and a patch of the colour. -->
+        <template v-for="roomLabel in roomLabels" :key="`ceiling:${roomLabel.key}`">
+          <g v-if="roomLabel.ceiling" class="fp-room-ceiling" :data-room-ceiling="roomLabel.key">
+            <rect
+              class="fp-room-ceiling-patch"
+              :height="sized(CEILING_PATCH)"
+              :rx="sized(2)"
+              :style="{ fill: roomLabel.ceiling.color, stroke: roomLabel.ink ?? undefined }"
+              :width="sized(CEILING_PATCH)"
+              :x="roomLabel.ceiling.patchX"
+              :y="roomLabel.ceiling.patchY"
+            />
+            <text
+              class="fp-room-ceiling-word"
+              :class="{ 'fp-room-ceiling-word--painted': roomLabel.floorColor }"
+              dominant-baseline="central"
+              :style="roomLabel.floorColor && roomLabel.ink ? { fill: roomLabel.ink, stroke: roomLabel.floorColor } : undefined"
+              text-anchor="start"
+              :x="roomLabel.ceiling.textX"
+              :y="roomLabel.ceiling.y"
+            >{{ names.ceiling }}</text>
+          </g>
+        </template>
       </template>
     </svg>
   </div>
@@ -1331,6 +1674,20 @@ const onKeydown = (event: KeyboardEvent): void => {
   stroke-linecap: round;
 }
 
+/* The colour of a painted wall, along its inner face (SIGN-2048). The colour
+   is the person's own (set on the line); the edge under it is ink, so a white
+   wall is seen on a light floor and a dark one in dark mode. */
+.fp-wall-paint,
+.fp-wall-paint-edge {
+  fill: none;
+  stroke-linecap: butt;
+}
+
+.fp-wall-paint-edge {
+  stroke: rgb(var(--v-theme-on-surface));
+  stroke-opacity: 0.55;
+}
+
 .fp-opening {
   fill: none;
   stroke: rgba(var(--v-theme-on-surface), 0.62);
@@ -1343,19 +1700,20 @@ const onKeydown = (event: KeyboardEvent): void => {
 
 .fp-wall-label {
   fill: var(--nk-text-secondary);
-  font-size: 11px;
+  font-size: calc(11px * var(--fp-magnification, 1));
   font-variant-numeric: tabular-nums;
 }
 
 /* Navnet står på gulvet, der det også kan gå et dørslag: en kant i gulvets
    farge holder det lesbart oppå streken. */
-.fp-room-label {
+.fp-room-label,
+.fp-room-ceiling-word {
   fill: rgb(var(--v-theme-on-surface));
-  font-size: 12px;
+  font-size: calc(12px * var(--fp-magnification, 1));
   paint-order: stroke fill;
   stroke: var(--fp-floor);
   stroke-linejoin: round;
-  stroke-width: 4px;
+  stroke-width: calc(4px * var(--fp-magnification, 1));
 }
 
 .fp-room-name {
@@ -1371,6 +1729,21 @@ const onKeydown = (event: KeyboardEvent): void => {
 .fp-room-label--painted .fp-room-area {
   fill: inherit;
   fill-opacity: 0.8;
+}
+
+/* The ceiling's line in the label (SIGN-2048): the word in the area's tone,
+   and a patch of the colour the person chose with a thin edge in ink. */
+.fp-room-ceiling-word {
+  fill: var(--nk-text-secondary);
+}
+
+.fp-room-ceiling-word--painted {
+  fill-opacity: 0.8;
+}
+
+.fp-room-ceiling-patch {
+  stroke: rgba(var(--v-theme-on-surface), 0.55);
+  stroke-width: calc(1px * var(--fp-magnification, 1));
 }
 
 /* What a sketch has changed (SIGN-2014). The tones are the theme's roles:
@@ -1529,7 +1902,7 @@ const onKeydown = (event: KeyboardEvent): void => {
 
 .fp-wall-end text {
   fill: rgb(var(--v-theme-on-primary));
-  font-size: 10px;
+  font-size: calc(10px * var(--fp-magnification, 1));
   font-weight: 700;
 }
 
