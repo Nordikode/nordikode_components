@@ -1,0 +1,22 @@
+{
+  "views": {
+    "label": "Widok",
+    "cards": "Karty",
+    "list": "Lista"
+  },
+  "sortMenu": "Kolejność",
+  "columns": {
+    "project": "Projekt",
+    "customer": "Klient",
+    "address": "Adres",
+    "status": "Status",
+    "lastActivity": "Ostatnia aktywność",
+    "assignee": "Osoba odpowiedzialna",
+    "value": "Wartość"
+  },
+  "streetView": "Widok ulicy pod tym adresem",
+  "noAddress": "Brak adresu",
+  "noMatchesTitle": "Żaden projekt nie pasuje",
+  "noMatchesDescription": "Spróbuj innego wyszukiwania lub zresetuj filtr.",
+  "reset": "Zresetuj filtr"
+}
