@@ -10,8 +10,9 @@
  * the person did.
  *
  * This file only gathers the parts — the room document (`model.ts`), showing
- * (`view.ts`), the measurement field (`fields.ts`), editing (`editor.ts`) and
- * 3D (`view3d.ts`) — which the build keeps in files of their own under
+ * (`view.ts`), the measurement field (`fields.ts`), editing (`editor.ts`),
+ * 3D (`view3d.ts`) and the plan as a picture (`image.ts`) — which the build
+ * keeps in files of their own under
  * `dist/floor-plan/`, so an app's pages download only the parts they use: an
  * API layer that needs the document's types and `toFloorPlanRoomInput` does
  * not get the drawing. three.js is never part of any of them: the 3D view
@@ -22,3 +23,4 @@ export * from './view'
 export * from './fields'
 export * from './editor'
 export * from './view3d'
+export * from './image'
