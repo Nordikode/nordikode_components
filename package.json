@@ -21,6 +21,7 @@
     "web.d.ts",
     "bell.d.ts",
     "floor-plan.d.ts",
+    "project-list.d.ts",
     "contacts.d.ts",
     "style.css"
   ],
@@ -44,6 +45,10 @@
     "./floor-plan": {
       "types": "./floor-plan.d.ts",
       "import": "./dist/floor-plan.js"
+    },
+    "./project-list": {
+      "types": "./project-list.d.ts",
+      "import": "./dist/project-list.js"
     },
     "./contacts": {
       "types": "./contacts.d.ts",

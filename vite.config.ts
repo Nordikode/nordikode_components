@@ -30,6 +30,11 @@ export default defineConfig({
         'floor-plan/fields': resolve(__dirname, 'src/floor-plan/fields.ts'),
         'floor-plan/editor': resolve(__dirname, 'src/floor-plan/editor.ts'),
         'floor-plan/view3d': resolve(__dirname, 'src/floor-plan/view3d.ts'),
+        // The plan as a picture or on paper (SIGN-2048): «Download as picture» and «Print».
+        'floor-plan/image': resolve(__dirname, 'src/floor-plan/image.ts'),
+        // Prosjektlisten (SIGN-2048): kort, tabell og rader under ett listehode,
+        // delt av Sign og Sketch.
+        'project-list': resolve(__dirname, 'src/project-list/index.ts'),
         // Kontaktregisteret (SIGN-2048): listen, skjemaet, kortene, hurtigopprettelsen
         // og kontaktfeltet, delt av Sign og Sketch.
         contacts: resolve(__dirname, 'src/contacts/index.ts'),
