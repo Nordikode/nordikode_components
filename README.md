@@ -530,6 +530,61 @@ Styles are in `style.css` with the rest and use only tokens (`--nk-*`) and the
 host's Vuetify theme (`--v-theme-*`). The colours a person has chosen for a
 floor or a wall are data, not theme.
 
+### `@nordikode/components/project-list` (the project list, SIGN-2048)
+
+ONE project list for every app that shows the company's projects. Projects are
+shared by the products, so Sign and Sketch show them with the same components:
+cards with a picture, a table and narrow rows under one list head (`NkListPane`,
+`list-first`).
+
+```ts
+import { ProjectListPane, isProjectListView, type ProjectListRow } from '@nordikode/components/project-list'
+```
+
+- **`ProjectListPane`** is the whole surface. Props: `title`, `locale`, `rows`
+  (`ProjectListRow[]`, already searched, filtered and in order), `columns`
+  (`ProjectListColumn[]` — which of `customer`, `address`, `status`,
+  `lastActivity`, `assignee`, `value` the table shows; the order is fixed),
+  `view` (`cards`/`list`), `search` + `searchPlaceholder` + `searchFieldAttrs`,
+  `sorts` + `sort` + `sortLabel` (the menu is shown only with two or more
+  choices), `filters` + `filter` (the chips under the search field),
+  `selectedId`, `detailOpen`, `empty` (the company has no projects) and `texts`
+  (the app's own wording for some of the shared texts). Emits `select(id)`,
+  `open-unread(id)`, `update:search`, `update:view`, `update:sort`,
+  `update:filter` and `reset`. Slots: `#actions`, `#toolbar` (replaces the
+  filter chips), `#body` (replaces the whole list: loading, error, no access),
+  `#empty`, `#no-matches`, `#row-badges="{ row }"`, `#row-lines="{ row }"`,
+  `#row-footer="{ row }"` (the product's own content in the narrow rows) and
+  `#footer`. The list is cards, else a table from `md` up, else rows.
+- **`ProjectListCards`, `ProjectListTable`, `ProjectListRows`** are the three
+  bodies, for a surface that has its own head.
+- **The app owns the data**: the query (field sets differ by licence), the
+  mapping to `ProjectListRow`, the realtime subscription, and where the search,
+  the filter and the view are stored. The view is the person's own choice: store
+  it as a UI preference (`useUiPreferencesStore` in `@nordikode/app-core`) and
+  read it back with `isProjectListView`.
+- **A product's own vocabulary stays in the product.** The project status is
+  Sign's: Sign gives it as `chips` (`{ label, tone, testId? }`), and an app
+  without it gives an empty list and leaves the `status` column out. The count
+  mark (`unread`) and the value column work the same way.
+- **Rules that are the same everywhere** are exported for the apps' own
+  mapping: `PROJECT_LIST_VIEWS`, `PROJECT_LIST_VIEW_DEFAULT`, `isProjectListView`,
+  `PROJECT_LIST_COLUMNS`, `sortProjectsByActivity(projects, activityAt)`,
+  `projectMatchesSearch(fields, search)`, `formatProjectRelativeTime(iso, locale)`
+  and `projectAddressFrom(metadata)` (the project's own address, else the one
+  from the customer intake).
+- **Texts live in this package**, one file per language in
+  `src/project-list/texts/` (column heads, view names, «Ingen adresse», the
+  street-view pin, the no-match state). The components pick them from `locale`;
+  `projectListTexts(locale, overrides?)` gives them to the app. The readers
+  (`textsByLocale`, `textsFor`) are shared with the floor plan in
+  `src/texts/textFiles.ts`. `tests/project-list/projectList.test.ts` fails when a
+  language lacks a text.
+- `project-list.d.ts` is written by hand and checked by the type check
+  (`src/project-list/declarations.check.ts`), like `floor-plan.d.ts`.
+
+Styles are in `style.css` with the rest and use only tokens.
+
 ## Widgeter (SIGN-1850/1873/1911)
 
 En widgetflate (Signs dashbord og saksoversikt) er satt sammen av widgeter brukeren
@@ -663,12 +718,13 @@ with the components it renders (see `tests/phoneNumberInput.test.ts`,
 `tests/dialog.test.ts`). Behaviour that must be the same in every app belongs
 here, not in the apps.
 
-`index.d.ts`, `web.d.ts`, `tokens.d.ts` and `floor-plan.d.ts` are written by hand,
+`index.d.ts`, `web.d.ts`, `tokens.d.ts`, `floor-plan.d.ts` and `project-list.d.ts` are written by hand,
 and they are where consuming apps get their types from. The type check does not
 read the first three: a type changed in `src/` must be changed in the matching
 `.d.ts` in the same pull request. `floor-plan.d.ts` is compared with
 `src/floor-plan` by the type check (SIGN-2041), which names the export that
-differs.
+differs; `project-list.d.ts` is compared with `src/project-list` in the same
+way (SIGN-2048).
 
 ## Design tokens
 

@@ -1,10 +1,11 @@
 // Generert av nk-mdi-registry (@nordikode/components) — ikke rediger for hånd.
 // Kilder: src. Regenerer med `npm run icons:generate`.
-import { mdiAccountGroupOutline, mdiAccountMultipleOutline, mdiArrowCollapse, mdiArrowCollapseVertical, mdiArrowDown, mdiArrowExpand, mdiArrowExpandVertical, mdiCheck, mdiChevronDown, mdiClose, mdiDomain, mdiDrag, mdiEmailOutline, mdiEyeOffOutline, mdiEyedropper, mdiFileDocumentOutline, mdiFileOutline, mdiFilterVariant, mdiFolderOpenOutline, mdiFolderPlusOutline, mdiFormatListBulleted, mdiHistory, mdiImageOutline, mdiInboxArrowDownOutline, mdiMagnify, mdiMapMarkerOutline, mdiMenuDown, mdiMessageOutline, mdiPackageVariantRemove, mdiPaperclip, mdiPencilOutline, mdiPhoneOutline, mdiPlus, mdiRadioboxBlank, mdiRadioboxMarked, mdiRedo, mdiRestore, mdiRotateRight, mdiSend, mdiSvg, mdiSwapHorizontal, mdiTrashCanOutline, mdiTuneVariant, mdiUndo, mdiVectorLine, mdiVectorUnion, mdiViewGridOutline } from '@mdi/js'
+import { mdiAccountGroupOutline, mdiAccountMultipleOutline, mdiAccountOutline, mdiArrowCollapse, mdiArrowCollapseVertical, mdiArrowDown, mdiArrowExpand, mdiArrowExpandVertical, mdiCheck, mdiChevronDown, mdiClose, mdiDomain, mdiDrag, mdiEmailOutline, mdiEyeOffOutline, mdiEyedropper, mdiFileDocumentOutline, mdiFileOutline, mdiFilterVariant, mdiFolderOpenOutline, mdiFolderPlusOutline, mdiFormatListBulleted, mdiHistory, mdiHomeOutline, mdiImageOutline, mdiInboxArrowDownOutline, mdiMagnify, mdiMapMarkerOutline, mdiMenuDown, mdiMessageOutline, mdiPackageVariantRemove, mdiPaperclip, mdiPencilOutline, mdiPhoneOutline, mdiPlus, mdiRadioboxBlank, mdiRadioboxMarked, mdiRedo, mdiRestore, mdiRotateRight, mdiSend, mdiSortVariant, mdiSvg, mdiSwapHorizontal, mdiTrashCanOutline, mdiTuneVariant, mdiUndo, mdiVectorLine, mdiVectorUnion, mdiViewGridOutline } from '@mdi/js'
 
 export const mdiRegistry: Readonly<Record<string, string>> = {
   'mdi-account-group-outline': mdiAccountGroupOutline,
   'mdi-account-multiple-outline': mdiAccountMultipleOutline,
+  'mdi-account-outline': mdiAccountOutline,
   'mdi-arrow-collapse': mdiArrowCollapse,
   'mdi-arrow-collapse-vertical': mdiArrowCollapseVertical,
   'mdi-arrow-down': mdiArrowDown,
@@ -25,6 +26,7 @@ export const mdiRegistry: Readonly<Record<string, string>> = {
   'mdi-folder-plus-outline': mdiFolderPlusOutline,
   'mdi-format-list-bulleted': mdiFormatListBulleted,
   'mdi-history': mdiHistory,
+  'mdi-home-outline': mdiHomeOutline,
   'mdi-image-outline': mdiImageOutline,
   'mdi-inbox-arrow-down-outline': mdiInboxArrowDownOutline,
   'mdi-magnify': mdiMagnify,
@@ -42,6 +44,7 @@ export const mdiRegistry: Readonly<Record<string, string>> = {
   'mdi-restore': mdiRestore,
   'mdi-rotate-right': mdiRotateRight,
   'mdi-send': mdiSend,
+  'mdi-sort-variant': mdiSortVariant,
   'mdi-svg': mdiSvg,
   'mdi-swap-horizontal': mdiSwapHorizontal,
   'mdi-trash-can-outline': mdiTrashCanOutline,

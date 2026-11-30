@@ -1,0 +1,22 @@
+{
+  "views": {
+    "label": "Visning",
+    "cards": "Kort",
+    "list": "Lista"
+  },
+  "sortMenu": "Ordning",
+  "columns": {
+    "project": "Projekt",
+    "customer": "Kund",
+    "address": "Adress",
+    "status": "Status",
+    "lastActivity": "Senaste aktivitet",
+    "assignee": "Ansvarig",
+    "value": "Värde"
+  },
+  "streetView": "Gatubild från adressen",
+  "noAddress": "Ingen adress",
+  "noMatchesTitle": "Inga projekt matchar",
+  "noMatchesDescription": "Prova en annan sökning eller återställ filtret.",
+  "reset": "Återställ filter"
+}
