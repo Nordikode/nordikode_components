@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, useSlots, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onBeforeUpdate, onMounted, ref, useSlots, watch } from 'vue'
 
 import { NK_SEARCH_FIELD_ATTRS } from '../forms/searchFieldAttrs'
 import type { NkListPaneLabels } from '../types/NkListPaneLabels'
@@ -86,10 +86,32 @@ const emit = defineEmits<{
 
 const slots = useSlots()
 
+// Hvilke valgfrie slots eieren har fylt. Slots er ikke reaktive: en
+// `computed` som leser dem, regnes ut én gang, og en verktøyrad som kommer
+// etter monteringen (filterbrikker som følger med dataene) ble aldri vist
+// (SIGN-2048). De leses derfor på nytt før hver tegning — panelet tegnes
+// på nytt når eieren gir det en slot det ikke hadde.
+const readFilledSlots = (): { filters: boolean; searchAppend: boolean; toolbar: boolean } => ({
+  filters: Boolean(slots.filters),
+  searchAppend: Boolean(slots['search-append']),
+  toolbar: Boolean(slots.toolbar),
+})
+
+const filledSlots = ref(readFilledSlots())
+
+onBeforeUpdate(() => {
+  const next = readFilledSlots()
+  const current = filledSlots.value
+
+  if (next.filters !== current.filters || next.searchAppend !== current.searchAppend || next.toolbar !== current.toolbar) {
+    filledSlots.value = next
+  }
+})
+
 const hasSearch = computed(() => props.searchPlaceholder !== '')
-const hasFilters = computed(() => Boolean(slots.filters) && (props.labels.filters ?? '') !== '')
-const hasSearchRow = computed(() => hasSearch.value || hasFilters.value || Boolean(slots['search-append']))
-const hasToolbar = computed(() => Boolean(slots.toolbar))
+const hasFilters = computed(() => filledSlots.value.filters && (props.labels.filters ?? '') !== '')
+const hasSearchRow = computed(() => hasSearch.value || hasFilters.value || filledSlots.value.searchAppend)
+const hasToolbar = computed(() => filledSlots.value.toolbar)
 const showReset = computed(() => props.filterCount > 0 && (props.labels.resetFilters ?? '') !== '')
 
 const filtersOpen = ref(false)

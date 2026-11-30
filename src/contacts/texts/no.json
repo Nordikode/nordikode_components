@@ -1,0 +1,149 @@
+{
+  "roles": {
+    "customer": "Kunde",
+    "subcontractor": "Underleverandør",
+    "vendor": "Leverandør",
+    "formLabel": "Roller",
+    "formHint": "Systemet legger også til roller når kontakten brukes som kunde, underleverandør eller leverandør."
+  },
+  "kind": {
+    "person": "Privatperson",
+    "company": "Bedrift",
+    "label": "Type"
+  },
+  "list": {
+    "title": "Kontakter",
+    "newContact": "Ny kontakt",
+    "countOf": "{count} av {total}",
+    "sort": "A-Å",
+    "sectionContacts": "Kontakter",
+    "pageOf": "Side {page} av {lastPage}",
+    "previousPage": "Forrige side",
+    "nextPage": "Neste side",
+    "scopes": {
+      "all": {
+        "label": "Alle",
+        "searchPlaceholder": "Søk i alle kontakter",
+        "empty": "Ingen kontakter ennå.",
+        "noMatches": "Ingen kontakter matcher søket."
+      },
+      "customers": {
+        "label": "Kunder",
+        "searchPlaceholder": "Søk på navn, e-post eller telefon",
+        "empty": "Ingen kunder registrert ennå.",
+        "noMatches": "Ingen kunder matcher søket."
+      },
+      "suppliers": {
+        "label": "Underleverandører",
+        "searchPlaceholder": "Søk på navn, kontakt, e-post eller fag",
+        "empty": "Ingen underleverandører ennå. Legg til den første.",
+        "noMatches": "Ingen underleverandører matcher søket."
+      },
+      "vendors": {
+        "label": "Leverandører",
+        "searchPlaceholder": "Søk etter leverandør…",
+        "empty": "Ingen leverandører ennå. Legg til den første.",
+        "noMatches": "Ingen leverandører matcher søket."
+      }
+    }
+  },
+  "fields": {
+    "name": "Navn",
+    "companyName": "Bedriftsnavn",
+    "contactName": "Kontaktperson",
+    "email": "E-post",
+    "phone": "Telefon",
+    "switchboard": "Sentralbord",
+    "orgNumber": "Org.nr",
+    "website": "Nettside",
+    "company": "Bedrift",
+    "address": "Adresse",
+    "postalCode": "Postnr.",
+    "city": "Poststed",
+    "tags": "Merkelapper",
+    "notes": "Notater",
+    "contactPersons": "Kontaktpersoner",
+    "personRole": "Rolle",
+    "addContactPerson": "Legg til kontaktperson",
+    "personChannelHint": "En person trenger e-post eller telefon."
+  },
+  "phone": {
+    "countryLabel": "Land",
+    "countryPlaceholder": "Søk etter land",
+    "countryNoResults": "Ingen land matcher søket",
+    "invalid": "Ugyldig telefonnummer for valgt land"
+  },
+  "form": {
+    "addContact": "Ny kontakt",
+    "createdToast": "Kontakten ble lagt til.",
+    "updatedToast": "Kontakten ble oppdatert.",
+    "deletedToast": "Kontakten ble slettet.",
+    "saveError": "Kunne ikke lagre kontakten.",
+    "deleteError": "Kunne ikke slette kontakten.",
+    "deleteConfirm": "Slette {name} fra kontaktregisteret?",
+    "deleteAction": "Slett kontakten"
+  },
+  "details": {
+    "title": "Detaljer",
+    "customerSince": "Kunde siden",
+    "contactSince": "Kontakt siden"
+  },
+  "persons": {
+    "primary": "Primær",
+    "call": "Ring",
+    "email": "E-post"
+  },
+  "quickCreate": {
+    "name": "Navn",
+    "phone": "Telefon",
+    "email": "E-post",
+    "emailInvalid": "Ugyldig e-postadresse",
+    "orgNumber": "Org.nr.",
+    "existsTitle": "Fantes fra før",
+    "useExisting": "Bruk denne",
+    "similarTitle": "Ligner på en kontakt som finnes fra før",
+    "createAnyway": "Opprett likevel",
+    "save": "Lagre kontakt",
+    "createdToast": "Kontakten ble lagt til.",
+    "saveError": "Kunne ikke lagre kontakten."
+  },
+  "picker": {
+    "searchPlaceholder": "Søk på navn, e-post, telefon eller org.nr.",
+    "empty": "Ingen kontakter ennå",
+    "noMatches": "Ingen kontakter matcher «{query}»",
+    "suggested": "Foreslått",
+    "allContacts": "Alle kontakter",
+    "showMore": "Vis flere",
+    "becomesRole": "Blir {role}",
+    "view": "Visning",
+    "viewList": "Liste",
+    "viewCards": "Kort",
+    "selected": "Valgt",
+    "change": "Endre",
+    "titleFor": {
+      "customer": "Velg kunde",
+      "vendor": "Velg leverandør",
+      "subcontractor": "Velg underleverandør",
+      "contact": "Velg kontakt"
+    },
+    "createFor": {
+      "customer": "Ny kunde",
+      "vendor": "Ny leverandør",
+      "subcontractor": "Ny underleverandør",
+      "contact": "Ny kontakt"
+    },
+    "clearFor": {
+      "customer": "Fjern kunde",
+      "vendor": "Fjern leverandør",
+      "subcontractor": "Fjern underleverandør",
+      "contact": "Fjern kontakt"
+    }
+  },
+  "common": {
+    "delete": "Slett",
+    "cancel": "Avbryt",
+    "save": "Lagre",
+    "loading": "Laster…",
+    "close": "Lukk"
+  }
+}

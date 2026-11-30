@@ -1,0 +1,149 @@
+{
+  "roles": {
+    "customer": "Client",
+    "subcontractor": "Sous-traitant",
+    "vendor": "Fournisseur",
+    "formLabel": "Rôles",
+    "formHint": "Le système ajoute aussi des rôles lorsque le contact est utilisé comme client, sous-traitant ou fournisseur."
+  },
+  "kind": {
+    "person": "Particulier",
+    "company": "Entreprise",
+    "label": "Type"
+  },
+  "list": {
+    "title": "Contacts",
+    "newContact": "Nouveau contact",
+    "countOf": "{count} sur {total}",
+    "sort": "A-Å",
+    "sectionContacts": "Contacts",
+    "pageOf": "Page {page} sur {lastPage}",
+    "previousPage": "Page précédente",
+    "nextPage": "Page suivante",
+    "scopes": {
+      "all": {
+        "label": "Tous",
+        "searchPlaceholder": "Rechercher dans tous les contacts",
+        "empty": "Aucun contact pour le moment.",
+        "noMatches": "Aucun contact ne correspond à la recherche."
+      },
+      "customers": {
+        "label": "Clients",
+        "searchPlaceholder": "Rechercher par nom, e-mail ou téléphone",
+        "empty": "Aucun client enregistré pour l’instant.",
+        "noMatches": "Aucun client ne correspond à la recherche."
+      },
+      "suppliers": {
+        "label": "Sous-traitants",
+        "searchPlaceholder": "Rechercher par nom, contact, e-mail ou métier",
+        "empty": "Aucun sous-traitant pour l’instant. Ajoutez le premier.",
+        "noMatches": "Aucun sous-traitant ne correspond à la recherche."
+      },
+      "vendors": {
+        "label": "Fournisseurs",
+        "searchPlaceholder": "Rechercher un fournisseur…",
+        "empty": "Aucun fournisseur pour l’instant. Ajoutez le premier.",
+        "noMatches": "Aucun fournisseur ne correspond à la recherche."
+      }
+    }
+  },
+  "fields": {
+    "name": "Nom",
+    "companyName": "Nom de l'entreprise",
+    "contactName": "Personne de contact",
+    "email": "E-mail",
+    "phone": "Téléphone",
+    "switchboard": "Standard",
+    "orgNumber": "N° org.",
+    "website": "Site web",
+    "company": "Entreprise",
+    "address": "Adresse",
+    "postalCode": "Code postal",
+    "city": "Ville",
+    "tags": "Étiquettes",
+    "notes": "Notes",
+    "contactPersons": "Personnes de contact",
+    "personRole": "Rôle",
+    "addContactPerson": "Ajouter une personne de contact",
+    "personChannelHint": "Une personne doit avoir un e-mail ou un téléphone."
+  },
+  "phone": {
+    "countryLabel": "Pays",
+    "countryPlaceholder": "Rechercher un pays",
+    "countryNoResults": "Aucun pays ne correspond",
+    "invalid": "Numéro de téléphone invalide pour le pays choisi"
+  },
+  "form": {
+    "addContact": "Nouveau contact",
+    "createdToast": "Le contact a été ajouté.",
+    "updatedToast": "Le contact a été mis à jour.",
+    "deletedToast": "Le contact a été supprimé.",
+    "saveError": "Impossible d’enregistrer le contact.",
+    "deleteError": "Impossible de supprimer le contact.",
+    "deleteConfirm": "Supprimer {name} du registre des contacts ?",
+    "deleteAction": "Supprimer le contact"
+  },
+  "details": {
+    "title": "Détails",
+    "customerSince": "Client depuis",
+    "contactSince": "Contact depuis"
+  },
+  "persons": {
+    "primary": "Principal",
+    "call": "Appeler",
+    "email": "E-mail"
+  },
+  "quickCreate": {
+    "name": "Nom",
+    "phone": "Téléphone",
+    "email": "E-mail",
+    "emailInvalid": "Adresse e-mail invalide",
+    "orgNumber": "N° d’entreprise",
+    "existsTitle": "Existe déjà",
+    "useExisting": "Utiliser celui-ci",
+    "similarTitle": "Ressemble à un contact existant",
+    "createAnyway": "Créer quand même",
+    "save": "Enregistrer le contact",
+    "createdToast": "Le contact a été ajouté.",
+    "saveError": "Impossible d’enregistrer le contact."
+  },
+  "picker": {
+    "searchPlaceholder": "Rechercher par nom, e-mail, téléphone ou n° d’entreprise",
+    "empty": "Aucun contact pour l’instant",
+    "noMatches": "Aucun contact ne correspond à « {query} »",
+    "suggested": "Suggérés",
+    "allContacts": "Tous les contacts",
+    "showMore": "Afficher plus",
+    "becomesRole": "Deviendra {role}",
+    "view": "Affichage",
+    "viewList": "Liste",
+    "viewCards": "Cartes",
+    "selected": "Sélectionné",
+    "change": "Modifier",
+    "titleFor": {
+      "customer": "Choisir un client",
+      "vendor": "Choisir un fournisseur",
+      "subcontractor": "Choisir un sous-traitant",
+      "contact": "Choisir un contact"
+    },
+    "createFor": {
+      "customer": "Nouveau client",
+      "vendor": "Nouveau fournisseur",
+      "subcontractor": "Nouveau sous-traitant",
+      "contact": "Nouveau contact"
+    },
+    "clearFor": {
+      "customer": "Retirer le client",
+      "vendor": "Retirer le fournisseur",
+      "subcontractor": "Retirer le sous-traitant",
+      "contact": "Retirer le contact"
+    }
+  },
+  "common": {
+    "delete": "Supprimer",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "loading": "Chargement…",
+    "close": "Fermer"
+  }
+}

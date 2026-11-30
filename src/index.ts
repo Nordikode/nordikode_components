@@ -159,3 +159,14 @@ export type {
   WidgetSize,
   WidgetZoneKind,
 } from './widgets/types'
+
+// Adressefeltet (SIGN-2048): ett felt med adresseforslag for alle apper. Appen gir
+// oppslaget (`createAddressLookup()` i `@nordikode/app-core`); fritekst gjelder alltid.
+export { default as NkAddressField } from './components/NkAddressField.vue'
+export type {
+  NkAddressDetails,
+  NkAddressFieldLabels,
+  NkAddressLookup,
+  NkAddressSuggestion,
+  NkAddressSuggestions,
+} from './types/NkAddressLookup'

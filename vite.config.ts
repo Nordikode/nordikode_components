@@ -35,6 +35,9 @@ export default defineConfig({
         // Prosjektlisten (SIGN-2048): kort, tabell og rader under ett listehode,
         // delt av Sign og Sketch.
         'project-list': resolve(__dirname, 'src/project-list/index.ts'),
+        // Kontaktregisteret (SIGN-2048): listen, skjemaet, kortene, hurtigopprettelsen
+        // og kontaktfeltet, delt av Sign og Sketch.
+        contacts: resolve(__dirname, 'src/contacts/index.ts'),
       },
       formats: ['es'],
       fileName: (_format, entryName) => `${entryName}.js`,

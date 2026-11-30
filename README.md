@@ -672,6 +672,81 @@ trådkorset til nærmeste kategori og viser alle seriene der. Tekst bærer aldri
 - `niceTicks(max, count)` gir akse-trinnene (0, 5, 10 … eller 0, 2,5, 5 …) og kan brukes
   av andre figurer.
 
+### `@nordikode/components/contacts` (the contact register, SIGN-2048)
+
+The contact register's building blocks, moved here from Sign so Sign and Sketch
+show one register the same way. A contact is a company or a person; customer,
+subcontractor and supplier are **roles** on it. The components show what they
+are handed and say what the person did — the app owns the data.
+`@nordikode/app-core/contacts` has the data layer (operations, store, search,
+lookup by id) and the connected picker.
+
+```ts
+import { ContactForm, ContactListPane, contactTexts, type Contact } from '@nordikode/components/contacts'
+```
+
+- **`ContactListPane`** — the register as rows on `NkListPane`: letter groups,
+  person or company, the roles as chips, paging. Props `contacts`, `meta`,
+  `loading`, `search` (v-model), `filters` + `activeFilter`, `canCreate`,
+  `sortAscending`, `selectedId`, `detailOpen`; emits `filter`, `select`,
+  `create`, `page`, `toggleSort`. Slots `#actions`, `#row-meta="{ contact }"`
+  and `#extra-list` (with `combined` + `extraCount`) for what only one app has.
+- **`ContactForm`** — new and changed contact. Starts from `contact` or
+  `initialValues`/`initialRoles`, emits `submit(ContactInput)`. `editableRoles`
+  says which roles the person may switch; `#role-fields="{ roles, hasRole }"`
+  holds the owner's fields for a role; `addressLookup` turns on address
+  suggestions in the street field; `hideActions` for a page with its own save
+  bar (`submit()`, `reset()`, `valid`, `dirty` are exposed).
+- **`ContactDetailsCard`**, **`ContactPersonsCard`** — the cards of a contact
+  page. `ContactPersonsCard` has `#person-actions="{ person }"`.
+- **`ContactQuickCreateForm`** — the small form inside the picker. The owner
+  runs the duplicate check (`submit` → `matches`) and saves.
+- **`ContactPickerField`** — the field in a form that shows the chosen contact
+  and asks the owner to open the picker (`NkContactPickerDialog`).
+- **`ContactRoleChip`**, the types (`Contact`, `ContactInput`, `ContactRole` …)
+  and the rules (`CONTACT_ROLES`, `contactHasRole`, `contactRoleLabel`,
+  `contactPickerItem`, `contactAddressLine`, `initialContactKind` …).
+- **Texts** — one file per language in `src/contacts/texts/`, read with
+  `contactTexts(locale)`; every component takes `locale`. A new language is a
+  new file; `tests/contacts/texts.test.ts` fails when a file lacks a key.
+- `contacts.d.ts` is written by hand like the other declaration files, and
+  `npm run type-check` compares it with what `src/contacts` exports
+  (`src/contacts/declarations.check.ts`).
+
+## Address field (SIGN-2048)
+
+`NkAddressField` is the one address field with suggestions. It is a `v-combobox`
+where free text is always valid; suggestions come from the lookup the app hands
+it (`createAddressLookup()` in `@nordikode/app-core` asks the platform, which
+asks the provider — no app holds a key or calls a third party from the browser).
+
+```vue
+<NkAddressField
+  v-model="address"
+  :label="t('project.address')"
+  :lookup="addressLookup"
+  name="project-address"
+  density="comfortable"
+  variant="outlined"
+/>
+```
+
+- `fill="singleLine"` (default) writes the whole address (a project's address);
+  `fill="street"` writes the street line, and the form fills postal code, city
+  and country from `@pick` (`NkAddressDetails`).
+- The lookup is asked 300 ms after the typing stops, from three characters, and
+  only while the field has focus. An answer to an older text is dropped. One
+  session token per typing session, renewed after a pick.
+- `available: false` or a failing lookup leaves a plain text field: no list and
+  no message. The provider's `attribution` is shown under the suggestions as it
+  is (`translate="no"`); no client hardcodes it.
+- `countryCode` is passed only when the person chose a country (it limits the
+  results). Without it the platform prefers the company's country.
+- `name` is required: the field stops the browser's own address suggestions
+  with Vuetify's `autocomplete="suppress"`, which needs a name (SIGN-1907).
+- `labels.suggestions` names the list for screen readers; `labels.noMatches`
+  turns on a «no addresses» row. Both are optional.
+
 ## Package consumption
 
 Applications should consume `@nordikode/components` as a published package from GitHub Packages.
