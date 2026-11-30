@@ -15,8 +15,10 @@
  * - When the lookup answers `available: false`, or fails, the field is a
  *   plain text field: no list, no message.
  *
- * The value of an empty field is `null`. An empty string is a value to the
- * combobox (as to Vuetify's own): the label then stands floated.
+ * An empty field has the value `null`, and an owner that keeps the address
+ * as text can hand in an empty string for it. To Vuetify's combobox an empty
+ * string is a value, and the label then stands floated over an empty field:
+ * the field hands the combobox `null` for it.
  *
  * Everything else (`density`, `variant`, `hint`, `clearable`, icons …) goes
  * straight to the combobox.
@@ -234,6 +236,9 @@ const onFocused = (value: boolean): void => {
   }
 }
 
+/** An empty string is an empty value: to the combobox it is `null`, so the label rests in the field. */
+const fieldValue = computed(() => (props.modelValue === '' ? null : props.modelValue))
+
 const showNoMatches = computed(() => Boolean(props.labels?.noMatches) && answeredEmpty.value)
 const listProps = computed(() => (props.labels?.suggestions ? { 'aria-label': props.labels.suggestions } : undefined))
 
@@ -248,7 +253,7 @@ onBeforeUnmount(clearTimer)
     :items="items"
     :label="label"
     :list-props="listProps as never"
-    :model-value="modelValue"
+    :model-value="fieldValue"
     :name="name"
     :no-data-text="labels?.noMatches"
     no-filter

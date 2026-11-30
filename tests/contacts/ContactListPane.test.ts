@@ -1,4 +1,6 @@
 // @vitest-environment happy-dom
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { h, nextTick } from 'vue'
 import ContactListPane from '../../src/contacts/ContactListPane.vue'
@@ -86,6 +88,44 @@ describe('ContactListPane', () => {
     chips[0]?.click()
     await nextTick()
     expect(list.emitted('filter')).toEqual([['all']])
+  })
+
+  it('styles the chip of the filter that is on itself, from tokens — no app has a rule for it (SIGN-2048)', () => {
+    // The test environment does not apply stylesheets, so the rule is read where it is written.
+    const source = (file: string): string => readFileSync(join(process.cwd(), 'src', file), 'utf8')
+    const rulesOf = (file: string): Map<string, string[]> => {
+      const styles = [...source(file).matchAll(/<style scoped>([\s\S]*?)<\/style>/g)].map((match) => match[1]).join('\n')
+      const css = styles.replace(/\/\*[\s\S]*?\*\//g, '')
+
+      return new Map(
+        [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => [
+          selector!.trim().replace(/\s+/g, ' '),
+          body!.split(';').map((declaration) => declaration.trim().replace(/\s+/g, ' ')).filter(Boolean).sort(),
+        ]),
+      )
+    }
+
+    const rules = rulesOf('contacts/ContactListPane.vue')
+    const chip = rules.get('.v-chip.panel-filter--active')
+    const underlay = rules.get('.v-chip.panel-filter--active :deep(.v-chip__underlay)')
+
+    // The look Sign has had in its own stylesheet (SIGN-690): the marking surface with ink text.
+    expect(chip).toEqual(['background: var(--nk-surface-soft-accent)', 'color: var(--nk-text-primary)', 'font-weight: 600'])
+    expect(underlay).toEqual(['display: none'])
+
+    // The same as the project list's chip, which is the same pattern.
+    const projectRules = rulesOf('project-list/ProjectListPane.vue')
+
+    expect(chip).toEqual(projectRules.get('.v-chip.nk-project-filter--active'))
+    expect(underlay).toEqual(projectRules.get('.v-chip.nk-project-filter--active :deep(.v-chip__underlay)'))
+
+    // The rule is scoped to the list, and the chip it is written for is the list's own.
+    const list = mountList({ filters: [{ value: 'all', label: 'All' }], activeFilter: 'all' })
+    const active = list.host.querySelector<HTMLElement>('.v-chip.panel-filter--active')
+    const scope = [...(list.host.querySelector('.contact-items')?.attributes ?? [])].find((attribute) => attribute.name.startsWith('data-v-'))
+
+    expect(scope).toBeDefined()
+    expect(active?.hasAttribute(scope!.name)).toBe(true)
   })
 
   it('has no chip row without filters, and no «New contact» without the right to create', () => {

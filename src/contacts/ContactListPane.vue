@@ -232,6 +232,20 @@ const shownEmptyText = computed(
 </template>
 
 <style scoped>
+/* The chosen filter stands on the marking surface (cold tar tint) with ink
+   text, never filled in the action colour — that colour is for actions
+   (SIGN-690). The list carries the rule itself (SIGN-2048): no app styles
+   the chip in its own stylesheet. */
+.v-chip.panel-filter--active {
+  background: var(--nk-surface-soft-accent);
+  color: var(--nk-text-primary);
+  font-weight: 600;
+}
+
+.v-chip.panel-filter--active :deep(.v-chip__underlay) {
+  display: none;
+}
+
 /* SIGN-318: every contact is a card of its own with air between them on a
    soft background — the same row pattern as the project list (SIGN-270). */
 .contact-items {
