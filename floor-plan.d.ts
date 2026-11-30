@@ -1,4 +1,5 @@
 import type { ComputedRef, Ref } from 'vue'
+import type { NkProductTheme } from './tokens'
 
 /**
  * `@nordikode/components/floor-plan` (SIGN-2041): ONE implementation of the
@@ -1720,6 +1721,71 @@ export declare const floorPlan3dRuntime: {
  * lite antall WebGL-kontekster per side.
  */
 export declare const isWebGlAvailable: () => boolean
+
+
+/* ---------- The plan as a picture or on paper (planImage.ts) ---------- */
+
+/**
+ * A plan as a picture (PNG) or on paper (SIGN-2048): «Download as picture»
+ * and «Print» for a drawing, in every app that shows one. The picture is
+ * drawn from the SAME drawing component the page shows (`FloorPlanDrawing`),
+ * off screen and in the LIGHT scheme of the app's theme whatever the
+ * person's own theme is — the file is a document, not a screen — and copied
+ * into one standalone SVG of a fixed size with a heading and a small legend.
+ * Every colour is written into the copy, so the picture needs no stylesheet.
+ *
+ * The app owns its theme and its words: it gives the product theme, the
+ * heading and the legend's words in the person's UI language, and `locale`.
+ */
+/** The size of every plan picture, in pixels. Fixed, so the pictures of a project line up. */
+export declare const PLAN_IMAGE_WIDTH = 1600
+export declare const PLAN_IMAGE_HEIGHT = 1200
+/** How many times their size on a screen the drawing's texts and lines are drawn in the picture, by default. */
+export declare const PLAN_IMAGE_MAGNIFICATION = 2
+export interface PlanImageLegendEntry {
+  tone: SketchChangeTone
+  /** The word for the mark («New», «Removed»), in the person's language. */
+  label: string
+  count: number
+}
+export interface PlanImageInput {
+  rooms: readonly FloorPlanRoom[]
+  /** What the sketch has changed, drawn on the plan. Without it nothing is marked (the «before»). */
+  marks?: FloorPlanMarks | null
+  /** The line above the drawing: the drawing's title and whether it is before or after. */
+  heading: string
+  /** The legend under the drawing; left out (or empty) for a plan without marks. */
+  legend?: readonly PlanImageLegendEntry[]
+  /** The person's UI language, as it is. */
+  locale: string
+  /** The app's product theme (`signTheme`, `sketchTheme`): the picture is drawn in its light scheme. */
+  theme: NkProductTheme
+  /** How many times their size on a screen the drawing's texts and lines are drawn. Default `PLAN_IMAGE_MAGNIFICATION`. */
+  magnification?: number
+}
+/**
+ * The plan as one standalone SVG of `PLAN_IMAGE_WIDTH` × `PLAN_IMAGE_HEIGHT`:
+ * a light surface, the heading, the drawing fitted into what is left, and
+ * the legend. Empty rooms give a picture with the heading alone.
+ */
+export declare const renderPlanSvg: (input: PlanImageInput) => Promise<string>
+/** What the picture is drawn with. The browser's own by default; a test gives its own. */
+export interface RasterEnvironment {
+  createImage: () => HTMLImageElement
+  createCanvas: () => HTMLCanvasElement
+}
+/** The SVG as a PNG of `PLAN_IMAGE_WIDTH` × `PLAN_IMAGE_HEIGHT`. Fails when the browser cannot draw it. */
+export declare const rasterizeSvg: (svg: string, environment?: RasterEnvironment) => Promise<Blob>
+/** The plan as a PNG, drawn in the light scheme at the fixed size. */
+export declare const renderPlanPng: (input: PlanImageInput, environment?: RasterEnvironment) => Promise<Blob>
+/**
+ * Standalone plan SVGs (`renderPlanSvg`) on paper: one per page, landscape,
+ * printed from a frame of their own so nothing of the app around the drawing
+ * reaches the paper. `title` is what the browser writes in the page's header
+ * and suggests as the file name of a PDF. False when there is nothing to
+ * print or the browser gives no frame to print from.
+ */
+export declare const printPlanSvgs: (svgs: readonly string[], title?: string) => boolean
 
 
 /* ---------- The components ---------- */

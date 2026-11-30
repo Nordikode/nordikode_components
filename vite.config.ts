@@ -30,6 +30,8 @@ export default defineConfig({
         'floor-plan/fields': resolve(__dirname, 'src/floor-plan/fields.ts'),
         'floor-plan/editor': resolve(__dirname, 'src/floor-plan/editor.ts'),
         'floor-plan/view3d': resolve(__dirname, 'src/floor-plan/view3d.ts'),
+        // The plan as a picture or on paper (SIGN-2048): «Download as picture» and «Print».
+        'floor-plan/image': resolve(__dirname, 'src/floor-plan/image.ts'),
       },
       formats: ['es'],
       fileName: (_format, entryName) => `${entryName}.js`,

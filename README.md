@@ -479,6 +479,18 @@ import { FloorPlanDrawing, FloorPlanEditorWorkspace, useFloorPlanEditor, type Fl
   `floorPlan3dRuntime` (`isWebGlAvailable`, `loadRenderer`) is what the view
   asks the browser for — an app's tests replace the two with `vi.spyOn`, since a
   test browser has no WebGL.
+- **The plan as a picture or on paper** (SIGN-2048) — «Download as picture»
+  and «Print» for a drawing, the same in every app:
+  `renderPlanPng({ rooms, marks, heading, legend, locale, theme, magnification })`
+  gives a PNG of `PLAN_IMAGE_WIDTH` × `PLAN_IMAGE_HEIGHT` (1600 × 1200),
+  `renderPlanSvg` the standalone SVG it is drawn from, and
+  `printPlanSvgs(svgs, title)` puts such SVGs on paper, one per page, from a
+  frame of their own. The picture is the SAME `FloorPlanDrawing` the page shows,
+  drawn off screen in the LIGHT scheme of `theme` (the app's product theme:
+  `signTheme`, `sketchTheme`) whatever the person's own theme is, with a
+  heading and a legend. The app gives the words (`heading`, the legend's
+  `label`s) in the person's language; `magnification` is 2 by default
+  (`PLAN_IMAGE_MAGNIFICATION`), so the measurements can be read in the picture.
 - **Texts live in this package**, one file per language in
   `src/floor-plan/texts/<set>/` (`names`, `view3d`, `editor`) — the same
   arrangement as the support session and e-mail verification texts. The
@@ -493,7 +505,8 @@ import { FloorPlanDrawing, FloorPlanEditorWorkspace, useFloorPlanEditor, type Fl
 - **One import, several files.** Apps import only this entry. The build keeps
   the parts in files of their own under `dist/floor-plan/` — the room document
   (`model.js`), showing (`view.js`), the measurement field (`fields.js`),
-  editing (`editor.js`), 3D (`view3d.js`) and the renderer that needs three.js —
+  editing (`editor.js`), 3D (`view3d.js`), the plan as a picture (`image.js`)
+  and the renderer that needs three.js —
   so a page downloads only what it uses: an API layer that needs
   `toFloorPlanRoomInput` does not get the drawing, and a page that only shows a
   drawing (the customer's offer, a printed PDF) does not get the editor.
