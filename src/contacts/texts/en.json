@@ -1,0 +1,149 @@
+{
+  "roles": {
+    "customer": "Customer",
+    "subcontractor": "Subcontractor",
+    "vendor": "Supplier",
+    "formLabel": "Roles",
+    "formHint": "The system also adds roles when the contact is used as a customer, subcontractor or supplier."
+  },
+  "kind": {
+    "person": "Private person",
+    "company": "Company",
+    "label": "Type"
+  },
+  "list": {
+    "title": "Contacts",
+    "newContact": "New contact",
+    "countOf": "{count} of {total}",
+    "sort": "A-Å",
+    "sectionContacts": "Contacts",
+    "pageOf": "Page {page} of {lastPage}",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "scopes": {
+      "all": {
+        "label": "All",
+        "searchPlaceholder": "Search all contacts",
+        "empty": "No contacts yet.",
+        "noMatches": "No contacts match the search."
+      },
+      "customers": {
+        "label": "Customers",
+        "searchPlaceholder": "Search by name, email or phone",
+        "empty": "No customers registered yet.",
+        "noMatches": "No customers match your search."
+      },
+      "suppliers": {
+        "label": "Subcontractors",
+        "searchPlaceholder": "Search by name, contact, email or trade",
+        "empty": "No subcontractors yet. Add the first one.",
+        "noMatches": "No subcontractors match your search."
+      },
+      "vendors": {
+        "label": "Suppliers",
+        "searchPlaceholder": "Search for a supplier…",
+        "empty": "No suppliers yet. Add the first one.",
+        "noMatches": "No suppliers match the search."
+      }
+    }
+  },
+  "fields": {
+    "name": "Name",
+    "companyName": "Company name",
+    "contactName": "Contact person",
+    "email": "Email",
+    "phone": "Phone",
+    "switchboard": "Switchboard",
+    "orgNumber": "Org. no.",
+    "website": "Website",
+    "company": "Company",
+    "address": "Address",
+    "postalCode": "Postal code",
+    "city": "City",
+    "tags": "Tags",
+    "notes": "Notes",
+    "contactPersons": "Contact persons",
+    "personRole": "Role",
+    "addContactPerson": "Add contact person",
+    "personChannelHint": "A person needs an e-mail address or a phone number."
+  },
+  "phone": {
+    "countryLabel": "Country",
+    "countryPlaceholder": "Search for a country",
+    "countryNoResults": "No countries match the search",
+    "invalid": "Invalid phone number for the selected country"
+  },
+  "form": {
+    "addContact": "New contact",
+    "createdToast": "The contact was added.",
+    "updatedToast": "The contact was updated.",
+    "deletedToast": "The contact was deleted.",
+    "saveError": "Could not save the contact.",
+    "deleteError": "Could not delete the contact.",
+    "deleteConfirm": "Delete {name} from the contact register?",
+    "deleteAction": "Delete the contact"
+  },
+  "details": {
+    "title": "Details",
+    "customerSince": "Customer since",
+    "contactSince": "Contact since"
+  },
+  "persons": {
+    "primary": "Primary",
+    "call": "Call",
+    "email": "Email"
+  },
+  "quickCreate": {
+    "name": "Name",
+    "phone": "Phone",
+    "email": "E-mail",
+    "emailInvalid": "Invalid e-mail address",
+    "orgNumber": "Org. number",
+    "existsTitle": "Already exists",
+    "useExisting": "Use this one",
+    "similarTitle": "Looks like an existing contact",
+    "createAnyway": "Create anyway",
+    "save": "Save contact",
+    "createdToast": "The contact was added.",
+    "saveError": "Could not save the contact."
+  },
+  "picker": {
+    "searchPlaceholder": "Search by name, e-mail, phone or org. number",
+    "empty": "No contacts yet",
+    "noMatches": "No contacts match “{query}”",
+    "suggested": "Suggested",
+    "allContacts": "All contacts",
+    "showMore": "Show more",
+    "becomesRole": "Becomes {role}",
+    "view": "View",
+    "viewList": "List",
+    "viewCards": "Cards",
+    "selected": "Selected",
+    "change": "Change",
+    "titleFor": {
+      "customer": "Select customer",
+      "vendor": "Select supplier",
+      "subcontractor": "Select subcontractor",
+      "contact": "Select contact"
+    },
+    "createFor": {
+      "customer": "New customer",
+      "vendor": "New supplier",
+      "subcontractor": "New subcontractor",
+      "contact": "New contact"
+    },
+    "clearFor": {
+      "customer": "Remove customer",
+      "vendor": "Remove supplier",
+      "subcontractor": "Remove subcontractor",
+      "contact": "Remove contact"
+    }
+  },
+  "common": {
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "save": "Save",
+    "loading": "Loading…",
+    "close": "Close"
+  }
+}

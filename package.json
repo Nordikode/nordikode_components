@@ -1,6 +1,6 @@
 {
   "name": "@nordikode/components",
-  "version": "0.96.0",
+  "version": "0.99.0",
   "private": false,
   "repository": {
     "type": "git",
@@ -21,6 +21,7 @@
     "web.d.ts",
     "bell.d.ts",
     "floor-plan.d.ts",
+    "contacts.d.ts",
     "style.css"
   ],
   "exports": {
@@ -43,6 +44,10 @@
     "./floor-plan": {
       "types": "./floor-plan.d.ts",
       "import": "./dist/floor-plan.js"
+    },
+    "./contacts": {
+      "types": "./contacts.d.ts",
+      "import": "./dist/contacts.js"
     },
     "./style.css": "./style.css"
   },

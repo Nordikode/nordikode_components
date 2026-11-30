@@ -30,6 +30,9 @@ export default defineConfig({
         'floor-plan/fields': resolve(__dirname, 'src/floor-plan/fields.ts'),
         'floor-plan/editor': resolve(__dirname, 'src/floor-plan/editor.ts'),
         'floor-plan/view3d': resolve(__dirname, 'src/floor-plan/view3d.ts'),
+        // Kontaktregisteret (SIGN-2048): listen, skjemaet, kortene, hurtigopprettelsen
+        // og kontaktfeltet, delt av Sign og Sketch.
+        contacts: resolve(__dirname, 'src/contacts/index.ts'),
       },
       formats: ['es'],
       fileName: (_format, entryName) => `${entryName}.js`,

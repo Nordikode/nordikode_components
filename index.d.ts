@@ -1057,3 +1057,60 @@ export const NkLineChart: DefineComponent<Record<string, unknown>, Record<string
 export declare function niceStep(rawStep: number): number
 /** Trinnene på y-aksen fra 0 til første pene verdi over `max`. */
 export declare function niceTicks(max: number, count?: number): number[]
+
+// --- Adressefeltet (SIGN-2048) -----------------------------------------------
+/** Ett adresseforslag: `primary` er gate og nummer, `secondary` sted (og land når det er et annet enn firmaets). */
+export interface NkAddressSuggestion {
+  /** Leverandørens id for stedet; sendes til `resolve`. Lagres aldri. */
+  placeId: string
+  primary: string
+  secondary: string | null
+}
+export interface NkAddressSuggestions {
+  /** False når oppslaget ikke kan brukes akkurat nå: feltet er da et vanlig tekstfelt. */
+  available: boolean
+  /** Teksten leverandøren krever ved forslagene. Vises som den er, oversettes aldri. */
+  attribution: string | null
+  suggestions: NkAddressSuggestion[]
+}
+/** Delene av adressen bak ett forslag. */
+export interface NkAddressDetails {
+  /** Gatelinjen, slik landet skriver den. */
+  address: string | null
+  postalCode: string | null
+  city: string | null
+  /** ISO 3166-1 alpha-2. */
+  countryCode: string | null
+  /** Hele adressen på én linje, slik et prosjekt lagrer den. */
+  singleLine: string | null
+}
+/**
+ * Oppslaget bak `NkAddressField`. `createAddressLookup()` i `@nordikode/app-core`
+ * spør plattformen; en app kan gi sitt eget med samme form.
+ */
+export interface NkAddressLookup {
+  /** `sessionToken` er den samme i hele skriveøkten. `countryCode` sendes bare når personen har valgt land. */
+  suggest(query: string, sessionToken: string, countryCode?: string | null): Promise<NkAddressSuggestions>
+  /** Adressen bak forslaget som ble valgt; avslutter skriveøkten. Null når stedet er ukjent. */
+  resolve(placeId: string, sessionToken: string): Promise<NkAddressDetails | null>
+}
+/** Tekstene `NkAddressField` tar fra appens i18n. Begge er valgfrie. */
+export interface NkAddressFieldLabels {
+  /** Navnet på forslagslisten for skjermlesere, f.eks. «Adresseforslag». */
+  suggestions?: string
+  /** Vises i listen når oppslaget svarte uten treff, f.eks. «Fant ingen adresser». Uten den står listen lukket. */
+  noMatches?: string
+}
+/**
+ * NkAddressField (SIGN-2048): adressefeltet med forslag, for alle apper. En `v-combobox`
+ * der fritekst alltid gjelder. Props: `modelValue` (`string | null`), `label`, `lookup`
+ * (`NkAddressLookup`, uten den er feltet et vanlig tekstfelt), `countryCode` (bare når
+ * personen har valgt land), `fill` (`'singleLine'` standard: hele adressen; `'street'`:
+ * bare gatelinjen), `labels` (`NkAddressFieldLabels`) og `name` (påkrevd: feltet stopper
+ * nettleserens egne adresseforslag med `autocomplete="suppress"`, SIGN-1907). Emits
+ * `update:modelValue`, `update:search` (teksten mens det skrives) og `pick(NkAddressDetails)`.
+ * Oppslaget spørres 300 ms etter at skrivingen stopper, fra tre tegn, med ett
+ * øktnummer per skriveøkt; et svar på en eldre tekst forkastes. Alt annet
+ * (`density`, `variant`, `hint`, `clearable`, ikoner …) går rett til comboboxen.
+ */
+export const NkAddressField: DefineComponent<Record<string, unknown>, Record<string, unknown>, unknown>

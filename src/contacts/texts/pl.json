@@ -1,0 +1,149 @@
+{
+  "roles": {
+    "customer": "Klient",
+    "subcontractor": "Podwykonawca",
+    "vendor": "Dostawca",
+    "formLabel": "Role",
+    "formHint": "System dodaje role także wtedy, gdy kontakt jest używany jako klient, podwykonawca lub dostawca."
+  },
+  "kind": {
+    "person": "Osoba prywatna",
+    "company": "Firma",
+    "label": "Typ"
+  },
+  "list": {
+    "title": "Kontakty",
+    "newContact": "Nowy kontakt",
+    "countOf": "{count} z {total}",
+    "sort": "A-Å",
+    "sectionContacts": "Kontakty",
+    "pageOf": "Strona {page} z {lastPage}",
+    "previousPage": "Poprzednia strona",
+    "nextPage": "Następna strona",
+    "scopes": {
+      "all": {
+        "label": "Wszystkie",
+        "searchPlaceholder": "Szukaj we wszystkich kontaktach",
+        "empty": "Brak kontaktów.",
+        "noMatches": "Żaden kontakt nie pasuje do wyszukiwania."
+      },
+      "customers": {
+        "label": "Klienci",
+        "searchPlaceholder": "Szukaj po nazwie, e-mailu lub telefonie",
+        "empty": "Brak zarejestrowanych klientów.",
+        "noMatches": "Żaden klient nie pasuje do wyszukiwania."
+      },
+      "suppliers": {
+        "label": "Podwykonawcy",
+        "searchPlaceholder": "Szukaj po nazwie, kontakcie, e-mailu lub branży",
+        "empty": "Brak podwykonawców. Dodaj pierwszego.",
+        "noMatches": "Żaden podwykonawca nie pasuje do wyszukiwania."
+      },
+      "vendors": {
+        "label": "Dostawcy",
+        "searchPlaceholder": "Szukaj dostawcy…",
+        "empty": "Brak dostawców. Dodaj pierwszego.",
+        "noMatches": "Żaden dostawca nie pasuje do wyszukiwania."
+      }
+    }
+  },
+  "fields": {
+    "name": "Nazwa",
+    "companyName": "Nazwa firmy",
+    "contactName": "Osoba kontaktowa",
+    "email": "E-mail",
+    "phone": "Telefon",
+    "switchboard": "Centrala",
+    "orgNumber": "Nr org.",
+    "website": "Strona www",
+    "company": "Firma",
+    "address": "Adres",
+    "postalCode": "Kod pocztowy",
+    "city": "Miasto",
+    "tags": "Etykiety",
+    "notes": "Notatki",
+    "contactPersons": "Osoby kontaktowe",
+    "personRole": "Rola",
+    "addContactPerson": "Dodaj osobę kontaktową",
+    "personChannelHint": "Osoba musi mieć e-mail lub telefon."
+  },
+  "phone": {
+    "countryLabel": "Kraj",
+    "countryPlaceholder": "Szukaj kraju",
+    "countryNoResults": "Brak pasujących krajów",
+    "invalid": "Nieprawidłowy numer telefonu dla wybranego kraju"
+  },
+  "form": {
+    "addContact": "Nowy kontakt",
+    "createdToast": "Kontakt został dodany.",
+    "updatedToast": "Kontakt został zaktualizowany.",
+    "deletedToast": "Kontakt został usunięty.",
+    "saveError": "Nie udało się zapisać kontaktu.",
+    "deleteError": "Nie udało się usunąć kontaktu.",
+    "deleteConfirm": "Usunąć {name} z rejestru kontaktów?",
+    "deleteAction": "Usuń kontakt"
+  },
+  "details": {
+    "title": "Szczegóły",
+    "customerSince": "Klient od",
+    "contactSince": "Kontakt od"
+  },
+  "persons": {
+    "primary": "Główna",
+    "call": "Zadzwoń",
+    "email": "E-mail"
+  },
+  "quickCreate": {
+    "name": "Nazwa",
+    "phone": "Telefon",
+    "email": "E-mail",
+    "emailInvalid": "Nieprawidłowy adres e-mail",
+    "orgNumber": "Numer org.",
+    "existsTitle": "Już istnieje",
+    "useExisting": "Użyj tego",
+    "similarTitle": "Przypomina istniejący kontakt",
+    "createAnyway": "Utwórz mimo to",
+    "save": "Zapisz kontakt",
+    "createdToast": "Kontakt został dodany.",
+    "saveError": "Nie udało się zapisać kontaktu."
+  },
+  "picker": {
+    "searchPlaceholder": "Szukaj po nazwie, e-mailu, telefonie lub numerze org.",
+    "empty": "Brak kontaktów",
+    "noMatches": "Brak kontaktów pasujących do „{query}”",
+    "suggested": "Sugerowane",
+    "allContacts": "Wszystkie kontakty",
+    "showMore": "Pokaż więcej",
+    "becomesRole": "Zostanie: {role}",
+    "view": "Widok",
+    "viewList": "Lista",
+    "viewCards": "Karty",
+    "selected": "Wybrano",
+    "change": "Zmień",
+    "titleFor": {
+      "customer": "Wybierz klienta",
+      "vendor": "Wybierz dostawcę",
+      "subcontractor": "Wybierz podwykonawcę",
+      "contact": "Wybierz kontakt"
+    },
+    "createFor": {
+      "customer": "Nowy klient",
+      "vendor": "Nowy dostawca",
+      "subcontractor": "Nowy podwykonawca",
+      "contact": "Nowy kontakt"
+    },
+    "clearFor": {
+      "customer": "Usuń klienta",
+      "vendor": "Usuń dostawcę",
+      "subcontractor": "Usuń podwykonawcę",
+      "contact": "Usuń kontakt"
+    }
+  },
+  "common": {
+    "delete": "Usuń",
+    "cancel": "Anuluj",
+    "save": "Zapisz",
+    "loading": "Ładowanie…",
+    "close": "Zamknij"
+  }
+}
