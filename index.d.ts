@@ -1110,7 +1110,8 @@ export interface NkAddressFieldLabels {
  * nettleserens egne adresseforslag med `autocomplete="suppress"`, SIGN-1907). Emits
  * `update:modelValue`, `update:search` (teksten mens det skrives) og `pick(NkAddressDetails)`.
  * Oppslaget spørres 300 ms etter at skrivingen stopper, fra tre tegn, med ett
- * øktnummer per skriveøkt; et svar på en eldre tekst forkastes. Alt annet
+ * øktnummer per skriveøkt; et svar på en eldre tekst forkastes. En tom streng er et tomt
+ * felt, som `null`: etiketten står nede i feltet. Alt annet
  * (`density`, `variant`, `hint`, `clearable`, ikoner …) går rett til comboboxen.
  */
 export const NkAddressField: DefineComponent<Record<string, unknown>, Record<string, unknown>, unknown>

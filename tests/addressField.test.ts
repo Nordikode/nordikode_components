@@ -123,6 +123,36 @@ describe('NkAddressField', () => {
     expect(field.options()).toEqual([])
   })
 
+  it('an empty string is an empty value: the label rests in the field, as with null', async () => {
+    const floated = (): boolean => {
+      const field = host?.querySelector('.v-field')
+
+      return Boolean(field?.classList.contains('v-field--dirty') || field?.classList.contains('v-field--active'))
+    }
+
+    // The owners that keep the address as text hand in an empty string for «no address».
+    const field = mount(null, { modelValue: '' })
+    await settle()
+    expect(field.input.value).toBe('')
+    expect(floated()).toBe(false)
+
+    field.state.modelValue = null
+    await settle()
+    expect(floated()).toBe(false)
+
+    // A real address floats the label, and an owner that empties it again gets the label back in the field.
+    field.state.modelValue = 'Storgata 12, 0155 Oslo'
+    await settle()
+    expect(field.input.value).toBe('Storgata 12, 0155 Oslo')
+    expect(floated()).toBe(true)
+
+    field.state.modelValue = ''
+    await settle()
+    expect(field.input.value).toBe('')
+    expect(floated()).toBe(false)
+    expect(events).toEqual([])
+  })
+
   it('carries a name and never the browser\'s own address suggestions (SIGN-1907)', () => {
     const field = mount(null)
 

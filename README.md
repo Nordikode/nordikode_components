@@ -691,6 +691,8 @@ import { ContactForm, ContactListPane, contactTexts, type Contact } from '@nordi
   `sortAscending`, `selectedId`, `detailOpen`; emits `filter`, `select`,
   `create`, `page`, `toggleSort`. Slots `#actions`, `#row-meta="{ contact }"`
   and `#extra-list` (with `combined` + `extraCount`) for what only one app has.
+  The chip of the filter that is on (`panel-filter--active`) is styled by the
+  list itself, from tokens: an app has no rule for it in its own stylesheet.
 - **`ContactForm`** — new and changed contact. Starts from `contact` or
   `initialValues`/`initialRoles`, emits `submit(ContactInput)`. `editableRoles`
   says which roles the person may switch; `#role-fields="{ roles, hasRole }"`
@@ -744,6 +746,9 @@ asks the provider — no app holds a key or calls a third party from the browser
   results). Without it the platform prefers the company's country.
 - `name` is required: the field stops the browser's own address suggestions
   with Vuetify's `autocomplete="suppress"`, which needs a name (SIGN-1907).
+- An empty field is `null` or an empty string: an owner that keeps the address
+  as text can hand in `''`, and the label rests in the field as it does for
+  `null` (to the combobox itself an empty string is a value).
 - `labels.suggestions` names the list for screen readers; `labels.noMatches`
   turns on a «no addresses» row. Both are optional.
 
