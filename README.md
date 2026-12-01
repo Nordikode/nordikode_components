@@ -475,7 +475,14 @@ import { FloorPlanDrawing, FloorPlanEditorWorkspace, useFloorPlanEditor, type Fl
   its container is at least 960 px wide, so the page gives it a container
   (`container-type: inline-size`).
 - **3D** — `FloorPlan3dView` (`plan`, `label`, `locale`, `marks`; exposes
-  `snapshot()` and `status`) draws the scene `buildFloorPlan3d` computes.
+  `snapshot()`, `snapshotWithCamera()` and `status`) draws the scene
+  `buildFloorPlan3d` computes. `snapshotWithCamera()` (since 0.104.0 —
+  SIGN-2054) gives the same PNG together with where the camera stood, in the
+  PLAN's coordinates (`FloorPlanCameraView`: `position` and `target` as metres
+  with x to the right, y downwards and `height` above the floor, and the
+  vertical `fieldOfView` in degrees). The scene is built with the plan's x as
+  its x, the plan's y as its z and the height as its y, with nothing moved or
+  scaled, so `scenePointInPlan` / `planPointInScene` are the whole conversion.
   **three.js is an optional peer dependency** and is never part of what an app
   starts with: the view fetches its renderer the first time it is shown. An app
   that shows the 3D view installs `three`; an app that does not needs nothing.
@@ -494,6 +501,11 @@ import { FloorPlanDrawing, FloorPlanEditorWorkspace, useFloorPlanEditor, type Fl
   heading and a legend. The app gives the words (`heading`, the legend's
   `label`s) in the person's language; `magnification` is 2 by default
   (`PLAN_IMAGE_MAGNIFICATION`), so the measurements can be read in the picture.
+  `plain: true` (since 0.104.0 — SIGN-2054) gives a map without words instead:
+  the walls, the openings and the objects from straight above, filling the
+  picture, with no heading, legend, room names or measurements
+  (`FloorPlanDrawing`'s `withoutTexts`) — the map that goes along with a
+  snapshot of the 3D view.
 - **Texts live in this package**, one file per language in
   `src/floor-plan/texts/<set>/` (`names`, `view3d`, `editor`) — the same
   arrangement as the support session and e-mail verification texts. The

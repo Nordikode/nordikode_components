@@ -1151,3 +1151,40 @@ export const fitCamera = (bounds: FloorPlan3dBounds, aspect: number, fov = CAMER
     far: reach * 10 + radius,
   }
 }
+
+/** A point in the plan's own numbers: metres, x to the right, y downwards, and `height` above the floor. */
+export interface FloorPlanViewPoint {
+  x: number
+  y: number
+  height: number
+}
+
+/**
+ * Where the camera of the 3D view stands, in the PLAN's coordinates
+ * (SIGN-2054) — what goes along with a snapshot, so the one who reads the
+ * picture knows where it was taken from: where the camera is, the point it
+ * looks at, and its vertical field of view in degrees.
+ */
+export interface FloorPlanCameraView {
+  position: FloorPlanViewPoint
+  target: FloorPlanViewPoint
+  fieldOfView: number
+}
+
+/**
+ * A point of the scene as a point of the plan — the exact inverse of how the
+ * scene is built: the plan's x is the scene's x, the plan's y is the scene's
+ * z and the height is the scene's y, in metres, with nothing moved, scaled or
+ * centred on the way.
+ */
+export const scenePointInPlan = (point: Readonly<Vec3>): FloorPlanViewPoint => ({ x: point[0], y: point[2], height: point[1] })
+
+/** A point of the plan as a point of the scene. */
+export const planPointInScene = (point: FloorPlanViewPoint): Vec3 => [point.x, point.height, point.y]
+
+/** The camera of the scene in the plan's coordinates. */
+export const cameraViewInPlan = (camera: Pick<FloorPlan3dCamera, 'position' | 'target'>, fieldOfView = CAMERA_FOV): FloorPlanCameraView => ({
+  position: scenePointInPlan(camera.position),
+  target: scenePointInPlan(camera.target),
+  fieldOfView,
+})

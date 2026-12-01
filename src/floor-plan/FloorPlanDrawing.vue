@@ -138,6 +138,11 @@ const props = withDefaults(
      * (`place`) instead of a selection; `path` is the places set so far, drawn with the stretch to where the pointer is.
      */
     tool?: { kind: 'point' | 'run' | 'zone'; layer: string; path: readonly FloorPlanPoint[] } | null
+    /**
+     * Draws the plan as a map without words (SIGN-2054): no measurements, no room names and no names on the furniture —
+     * the walls, the openings and the objects alone, with the lines as they are. Off by default.
+     */
+    withoutTexts?: boolean
   }>(),
   {
     compact: false,
@@ -150,6 +155,7 @@ const props = withDefaults(
     showCeilingColor: false,
     hiddenLayers: () => [],
     tool: null,
+    withoutTexts: false,
   },
 )
 
@@ -234,6 +240,8 @@ const CORNER_RADIUS = 5
 const OBJECT_DETAIL_MIN = 18
 
 /** The drawing takes the pointer and the keyboard: as the editor's work surface, or only to point (`pick`). */
+/** Drawn without measurements and names: a miniature, or a map asked for without words. */
+const wordless = computed(() => props.compact || props.withoutTexts)
 const live = computed(() => props.interactive !== false)
 /** The work surface of the editor: corners, dragging and the editing keys. */
 const editing = computed(() => props.interactive === true)
@@ -533,7 +541,7 @@ interface WallLabel {
 const wallLabels = computed<WallLabel[]>(() => {
   const drawing = frame.value
 
-  if (!drawing || props.compact) {
+  if (!drawing || wordless.value) {
     return []
   }
 
@@ -625,7 +633,7 @@ const objectCorners = (object: FloorPlanDocument['rooms'][number]['objects'][num
 const labelObstacles = computed<PixelBox[]>(() => {
   const drawing = frame.value
 
-  if (!drawing || props.compact) {
+  if (!drawing || wordless.value) {
     return []
   }
 
@@ -700,7 +708,7 @@ const labelSpot = (
 const roomLabels = computed<RoomLabel[]>(() => {
   const drawing = frame.value
 
-  if (!drawing || props.compact) {
+  if (!drawing || wordless.value) {
     return []
   }
 
@@ -1410,7 +1418,7 @@ const onKeydown = (event: KeyboardEvent): void => {
           :style="object.ink ? { color: object.ink } : undefined"
           :transform="object.frame"
         >
-          <title v-if="!compact">{{ object.name }}</title>
+          <title v-if="!wordless">{{ object.name }}</title>
           <template v-for="(shape, index) in object.shapes" :key="index">
             <rect
               v-if="shape.kind === 'rect'"
@@ -1685,7 +1693,7 @@ const onKeydown = (event: KeyboardEvent): void => {
         <text dominant-baseline="central" text-anchor="middle" :x="end.x" :y="end.y">{{ end.letter }}</text>
       </g>
 
-      <template v-if="!compact">
+      <template v-if="!wordless">
         <text
           v-for="wallLabel in wallLabels"
           :key="wallLabel.key"
