@@ -9,6 +9,12 @@
  * What an app adds stays with the app, in slots:
  * - `#actions`: buttons before «New contact» (Sign: import).
  * - `#row-meta="{ contact }"`: at the right of a row (Sign: project chips).
+ * - `#sort`: another order to choose, before the A–Z button (Sign: the
+ *   ranked orders). With `ranked`, the server's order stands: no letter
+ *   heads, and no A–Z button.
+ * - `#list-head`: above the rows (Sign: the column heads) and
+ *   `#row-columns="{ contact }"`: columns on a row, between the text and
+ *   the right side (Sign: last contact, open offers, won).
  * - `#extra-list`: more rows under the contacts (Sign: colleagues). With
  *   `combined`, the contacts get a head of their own, and the list is empty
  *   only when both it and the extra rows (`extraCount`) are.
@@ -40,6 +46,8 @@ const props = withDefaults(
     /** The row marked as chosen. With the list first (SIGN-1888) none is. */
     selectedId?: string
     sortAscending?: boolean
+    /** The page is ranked by the server (SIGN-1991): its order stands, without letter heads. */
+    ranked?: boolean
     /** A contact is open — the list is hidden but stays mounted. */
     detailOpen?: boolean
     /** False hides the contacts and their count (the owner shows only its own rows). */
@@ -59,6 +67,7 @@ const props = withDefaults(
     canCreate: false,
     selectedId: undefined,
     sortAscending: true,
+    ranked: false,
     detailOpen: false,
     showContacts: true,
     combined: false,
@@ -85,6 +94,10 @@ const allEmpty = computed(() => props.combined && !props.loading && props.contac
 // server delivers the page in alphabetical order; the direction is turned
 // here, inside the page.
 const groupedContacts = computed(() => {
+  if (props.ranked) {
+    return [{ letter: '', items: props.contacts }]
+  }
+
   const sorted = [...props.contacts].sort((a, b) =>
     props.sortAscending ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name),
   )
@@ -148,11 +161,16 @@ const shownEmptyText = computed(
 
     <div v-if="showContacts" class="panel-count-row">
       <span class="panel-count">{{ fillContactText(texts.list.countOf, { count: contacts.length, total: meta?.total ?? contacts.length }) }}</span>
-      <button class="panel-sort" type="button" @click="emit('toggleSort')">
-        {{ texts.list.sort }}
-        <v-icon :icon="sortAscending ? 'mdi-arrow-down' : 'mdi-arrow-up'" size="13" />
-      </button>
+      <div class="panel-sort-group">
+        <slot name="sort" />
+        <button v-if="!ranked" class="panel-sort" type="button" @click="emit('toggleSort')">
+          {{ texts.list.sort }}
+          <v-icon :icon="sortAscending ? 'mdi-arrow-down' : 'mdi-arrow-up'" size="13" />
+        </button>
+      </div>
     </div>
+
+    <slot v-if="showContacts" name="list-head" />
 
     <div class="contact-items">
       <p v-if="allEmpty" class="panel-state">{{ shownEmptyText }}</p>
@@ -169,7 +187,7 @@ const shownEmptyText = computed(
 
         <template v-else>
           <template v-for="group in groupedContacts" :key="group.letter">
-            <span class="letter-head">{{ group.letter }}</span>
+            <span v-if="group.letter" class="letter-head">{{ group.letter }}</span>
             <button
               v-for="contact in group.items"
               :key="contact.id"
@@ -190,6 +208,7 @@ const shownEmptyText = computed(
                   <ContactRoleChip v-for="role in rolesOf(contact)" :key="role" :locale="locale" :role="role" />
                 </span>
               </span>
+              <slot name="row-columns" :contact="contact" />
               <span class="contact-item-side">
                 <span v-if="contactHasRole(contact, 'SUBCONTRACTOR') && contact.rating !== null" class="contact-item-rating">
                   <v-icon icon="mdi-star" size="13" />
@@ -379,6 +398,12 @@ const shownEmptyText = computed(
   font-weight: 700;
   letter-spacing: 0.06em;
   cursor: pointer;
+}
+
+.panel-sort-group {
+  align-items: center;
+  display: flex;
+  gap: 6px;
 }
 
 .letter-head {
