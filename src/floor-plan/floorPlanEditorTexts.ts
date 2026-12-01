@@ -103,6 +103,8 @@ export interface FloorPlanEditorTexts {
     cornerSpot: string
     /** `{from}`, `{to}`, `{length}`. */
     edgeSpot: string
+    /** `{number}`: the corner the distance along the wall is measured from. */
+    distance: string
   }
   merge: {
     action: string

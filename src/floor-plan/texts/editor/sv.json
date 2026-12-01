@@ -70,14 +70,15 @@
   "split": {
     "action": "Dela rummet",
     "first": "Välj platsen på väggen där skiljelinjen ska börja.",
-    "second": "Välj var den ska sluta, på en annan vägg.",
+    "second": "Klicka inne i rummet för att göra en knäck, eller på en vägg för att avsluta linjen. Backsteg tar bort den sista punkten.",
     "from": "Från",
     "to": "Till",
     "confirm": "Dela",
     "refused": "Kunde inte dela rummet där. Linjen måste gå genom rummet, från en vägg till en annan.",
     "newRoomName": "Rum {number}",
     "cornerSpot": "Hörn {number}",
-    "edgeSpot": "Mitt på väggen mellan hörn {from} och {to} · {length}"
+    "edgeSpot": "Väggen mellan hörn {from} och {to} · {length}",
+    "distance": "Avstånd från hörn {number}"
   },
   "merge": {
     "action": "Slå ihop med"

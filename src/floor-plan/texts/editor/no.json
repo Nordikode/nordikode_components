@@ -70,14 +70,15 @@
   "split": {
     "action": "Del rommet",
     "first": "Velg stedet på veggen der skillelinja skal starte.",
-    "second": "Velg stedet der den skal slutte, på en annen vegg.",
+    "second": "Trykk inne i rommet for å lage en knekk, eller på en vegg for å avslutte linja. Backspace tar bort det siste punktet.",
     "from": "Fra",
     "to": "Til",
     "confirm": "Del",
     "refused": "Kunne ikke dele rommet der. Linja må gå gjennom rommet, fra én vegg til en annen.",
     "newRoomName": "Rom {number}",
     "cornerSpot": "Hjørne {number}",
-    "edgeSpot": "Midt på veggen mellom hjørne {from} og {to} · {length}"
+    "edgeSpot": "Veggen mellom hjørne {from} og {to} · {length}",
+    "distance": "Avstand fra hjørne {number}"
   },
   "merge": {
     "action": "Slå sammen med"

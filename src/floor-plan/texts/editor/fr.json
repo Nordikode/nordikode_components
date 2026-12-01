@@ -70,14 +70,15 @@
   "split": {
     "action": "Diviser la pièce",
     "first": "Choisissez l’endroit du mur où commence la ligne de séparation.",
-    "second": "Choisissez où elle se termine, sur un autre mur.",
+    "second": "Cliquez dans la pièce pour faire un angle, ou sur un mur pour terminer la ligne. Retour arrière supprime le dernier point.",
     "from": "De",
     "to": "À",
     "confirm": "Diviser",
     "refused": "Impossible de diviser la pièce à cet endroit. La ligne doit traverser la pièce, d’un mur à un autre.",
     "newRoomName": "Pièce {number}",
     "cornerSpot": "Angle {number}",
-    "edgeSpot": "Milieu du mur entre les angles {from} et {to} · {length}"
+    "edgeSpot": "Mur entre les angles {from} et {to} · {length}",
+    "distance": "Distance depuis l’angle {number}"
   },
   "merge": {
     "action": "Fusionner avec"

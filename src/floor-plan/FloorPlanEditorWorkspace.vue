@@ -99,9 +99,9 @@ const splitRefused = (): void => {
   emit('splitRefused', text.value.split.refused)
 }
 
-/** Et sted i tegningen er valgt for skillelinja: det første huskes, det andre deler rommet. */
-const pickSplitPoint = (point: { x: number; y: number }): void => {
-  if (editor.pickSplitPoint(point, newRoomName()) === 'refused') {
+/** Et sted i tegningen er valgt for skillelinja: det første huskes, steder inne i rommet er knekkpunkter, og et sted ved omrisset deler rommet. */
+const pickSplitPoint = (point: { x: number; y: number }, reach?: number): void => {
+  if (editor.pickSplitPoint(point, newRoomName(), reach) === 'refused') {
     splitRefused()
   }
 }
@@ -243,6 +243,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onShortcut))
           @select="editor.select"
           @split-cancel="editor.cancelSplit"
           @split-pick="pickSplitPoint"
+          @split-undo="editor.undoSplitPoint"
           @undo="editor.undo"
         />
         <!-- Mens et rom deles, sier linja under tegningen hva neste trykk gjør. -->

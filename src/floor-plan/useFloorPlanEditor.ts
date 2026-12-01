@@ -12,7 +12,7 @@ import {
   moveOpening,
   newFloorPlanId,
   openingDistanceAt,
-  outlineSpot,
+  splitTarget,
   selectionExists,
   snapCorner,
   splitRoom,
@@ -65,20 +65,24 @@ export interface FloorPlanEditor<P extends FloorPlanDocument = FloorPlanDocument
   addOpening: (roomId: string, wallId: string, kind: FloorPlanOpeningKind) => void
   /** Nytt inventar midt i rommet; det nye blir valgt. */
   addObject: (roomId: string, category: FloorPlanObjectCategory) => void
-  /** Delingen som pågår (SIGN-1982): rommet som deles, og stedet skillelinja starter når det er valgt. */
+  /** Delingen som pågår (SIGN-1982): rommet som deles, stedet skillelinja starter når det er valgt, og knekkpunktene etter det (SIGN-2056). */
   split: Ref<FloorPlanSplit | null>
   /** Starter delingen av et rom: de to neste stedene som velges, er skillelinjas ender. */
   startSplit: (roomId: string) => void
   cancelSplit: () => void
   /**
-   * Et sted for skillelinja er valgt. Det første legges på rommets omriss og
-   * huskes (`started`); det andre deler rommet (`split`) — eller ikke, når
-   * linja ikke går gjennom rommet (`refused`, og delingen står klar for et
-   * nytt forsøk fra samme start). `name` er navnet det nye rommet får.
+   * Et sted for skillelinja er valgt (`splitTarget`). Det første legges på
+   * rommets omriss og huskes (`started`). Et sted inne i rommet er et
+   * knekkpunkt (`bend`, SIGN-2056). Et sted ved omrisset — nærmere enn
+   * `reach` meter — avslutter linja og deler rommet (`split`), eller ikke,
+   * når linja ikke går gjennom rommet (`refused`, og delingen står klar for
+   * et nytt forsøk fra samme sted). `name` er navnet det nye rommet får.
    */
-  pickSplitPoint: (point: FloorPlanPoint, name: string) => 'started' | 'split' | 'refused' | 'idle'
-  /** Deler rommet med en skillelinje mellom to steder på omrisset; det nye rommet blir valgt. Usann når rommet ikke kunne deles slik. */
-  splitRoom: (roomId: string, from: FloorPlanPoint, to: FloorPlanPoint, name: string) => boolean
+  pickSplitPoint: (point: FloorPlanPoint, name: string, reach?: number) => 'started' | 'bend' | 'split' | 'refused' | 'idle'
+  /** Tar bort det siste punktet i skillelinja som tegnes: et knekkpunkt, eller starten. */
+  undoSplitPoint: () => void
+  /** Deler rommet med en skillelinje mellom to steder på omrisset, rett eller med knekkpunktene `via`; det nye rommet blir valgt. Usann når rommet ikke kunne deles slik. */
+  splitRoom: (roomId: string, from: FloorPlanPoint, to: FloorPlanPoint, name: string, via?: readonly FloorPlanPoint[]) => boolean
   /** Slår rommet sammen med et rom det møter langs en kant; rommet som består blir valgt. Usann når de ikke møtes. */
   mergeRooms: (roomId: string, otherRoomId: string) => boolean
 }
@@ -86,6 +90,8 @@ export interface FloorPlanEditor<P extends FloorPlanDocument = FloorPlanDocument
 export interface FloorPlanSplit {
   roomId: string
   from: FloorPlanPoint | null
+  /** Knekkpunktene som er satt etter starten, i rekkefølge. */
+  via: FloorPlanPoint[]
 }
 
 export interface FloorPlanEditorOptions<P extends FloorPlanDocument> {
@@ -158,11 +164,11 @@ export const useFloorPlanEditor = <P extends FloorPlanDocument = FloorPlanDocume
 
   const editRoom: FloorPlanEditor<P>['editRoom'] = (roomId, edit, coalesceKey) => apply((current) => updateRoom(current, roomId, edit), coalesceKey)
 
-  const splitSelectedRoom: FloorPlanEditor<P>['splitRoom'] = (roomId, from, to, name) => {
+  const splitSelectedRoom: FloorPlanEditor<P>['splitRoom'] = (roomId, from, to, name, via = []) => {
     const before = plan.value
     const newRoomId = newFloorPlanId()
 
-    apply((current) => splitRoom(current, roomId, from, to, { name, roomId: newRoomId }))
+    apply((current) => splitRoom(current, roomId, from, to, { name, roomId: newRoomId, via }))
 
     if (plan.value === before || !(plan.value?.rooms.some((room) => room.id === newRoomId) ?? false)) {
       return false
@@ -277,14 +283,14 @@ export const useFloorPlanEditor = <P extends FloorPlanDocument = FloorPlanDocume
     split,
     startSplit: (roomId) => {
       if (plan.value?.rooms.some((room) => room.id === roomId)) {
-        split.value = { roomId, from: null }
+        split.value = { roomId, from: null, via: [] }
         selection.value = { kind: 'room', roomId }
       }
     },
     cancelSplit: () => {
       split.value = null
     },
-    pickSplitPoint: (point, name) => {
+    pickSplitPoint: (point, name, reach) => {
       const current = split.value
       const room = current === null ? undefined : plan.value?.rooms.find((candidate) => candidate.id === current.roomId)
 
@@ -292,19 +298,36 @@ export const useFloorPlanEditor = <P extends FloorPlanDocument = FloorPlanDocume
         return 'idle'
       }
 
-      const spot = outlineSpot(room, point)
+      const target = splitTarget(room, current.from === null ? [] : [current.from, ...current.via], point, reach)
 
-      if (spot === null) {
+      if (target === null) {
         return 'refused'
       }
 
-      if (current.from === null) {
-        split.value = { roomId: current.roomId, from: { x: spot.point.x, y: spot.point.y } }
+      const picked = { x: target.point.x, y: target.point.y }
+
+      if (target.kind === 'start' || current.from === null) {
+        split.value = { roomId: current.roomId, from: picked, via: [] }
 
         return 'started'
       }
 
-      return splitSelectedRoom(current.roomId, current.from, spot.point, name) ? 'split' : 'refused'
+      if (target.kind === 'bend') {
+        split.value = { ...current, via: [...current.via, picked] }
+
+        return 'bend'
+      }
+
+      return splitSelectedRoom(current.roomId, current.from, picked, name, current.via) ? 'split' : 'refused'
+    },
+    undoSplitPoint: () => {
+      const current = split.value
+
+      if (current === null || current.from === null) {
+        return
+      }
+
+      split.value = current.via.length > 0 ? { ...current, via: current.via.slice(0, -1) } : { ...current, from: null }
     },
     splitRoom: splitSelectedRoom,
     mergeRooms: (roomId, otherRoomId) => {

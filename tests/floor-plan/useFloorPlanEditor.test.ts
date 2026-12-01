@@ -253,12 +253,12 @@ describe('useFloorPlanEditor: dele og slå sammen rom (SIGN-1982)', () => {
     expect(editor.pickSplitPoint({ x: 1.8, y: 0 }, 'Rom 4')).toBe('idle')
 
     editor.startSplit('room-bad')
-    expect(editor.split.value).toEqual({ roomId: 'room-bad', from: null })
+    expect(editor.split.value).toEqual({ roomId: 'room-bad', from: null, via: [] })
     expect(editor.selection.value).toEqual({ kind: 'room', roomId: 'room-bad' })
 
     // Det første stedet legges på veggen og huskes.
     expect(editor.pickSplitPoint({ x: 1.8, y: -0.4 }, 'Rom 4')).toBe('started')
-    expect(editor.split.value).toEqual({ roomId: 'room-bad', from: { x: 1.8, y: 0 } })
+    expect(editor.split.value).toEqual({ roomId: 'room-bad', from: { x: 1.8, y: 0 }, via: [] })
     expect(editor.dirty.value).toBe(false)
 
     expect(editor.pickSplitPoint({ x: 1.8, y: 3 }, 'Rom 4')).toBe('split')
@@ -277,13 +277,45 @@ describe('useFloorPlanEditor: dele og slå sammen rom (SIGN-1982)', () => {
     expect(editor.selection.value).toBeNull()
   })
 
+  it('trykk inne i rommet er knekkpunkter, og Backspace tar bort det siste (SIGN-2056)', () => {
+    const editor = loaded()
+    editor.startSplit('room-bad')
+
+    expect(editor.pickSplitPoint({ x: 1.4, y: 0.1 }, 'Rom 4')).toBe('started')
+    expect(editor.pickSplitPoint({ x: 1.42, y: 1 }, 'Rom 4')).toBe('bend')
+    expect(editor.split.value).toEqual({ roomId: 'room-bad', from: { x: 1.4, y: 0 }, via: [{ x: 1.4, y: 1 }] })
+    expect(editor.dirty.value).toBe(false)
+
+    // Det siste punktet tas bort, og settes på nytt.
+    editor.undoSplitPoint()
+    expect(editor.split.value).toEqual({ roomId: 'room-bad', from: { x: 1.4, y: 0 }, via: [] })
+    expect(editor.pickSplitPoint({ x: 1.4, y: 1 }, 'Rom 4')).toBe('bend')
+
+    // Ved østveggen ender linja, i rett vinkel fra knekken.
+    expect(editor.pickSplitPoint({ x: 2.3, y: 1.05 }, 'Rom 4')).toBe('split')
+    expect(editor.split.value).toBeNull()
+    expect(room(editor, editor.selection.value!.roomId)).toMatchObject({ name: 'Rom 4', outline: [{ x: 1.4, y: 0 }, { x: 2.4, y: 0 }, { x: 2.4, y: 1 }, { x: 1.4, y: 1 }] })
+    expect(room(editor, 'room-bad').measurements.floorArea).toBe(5.24)
+
+    // Én deling, ett steg å angre.
+    editor.undo()
+    expect(editor.plan.value!.rooms).toHaveLength(3)
+
+    // Uten et startpunkt er det ingenting å ta bort; med bare starten går delingen tilbake til første trykk.
+    editor.startSplit('room-bad')
+    editor.undoSplitPoint()
+    editor.pickSplitPoint({ x: 1.4, y: 0 }, 'Rom 4')
+    editor.undoSplitPoint()
+    expect(editor.split.value).toEqual({ roomId: 'room-bad', from: null, via: [] })
+  })
+
   it('en linje som ikke går gjennom rommet deler ingenting, og delingen står klar for et nytt forsøk', () => {
     const editor = loaded()
     editor.startSplit('room-bad')
     editor.pickSplitPoint({ x: 0.5, y: 0 }, 'Rom 4')
 
     expect(editor.pickSplitPoint({ x: 1.5, y: 0 }, 'Rom 4')).toBe('refused')
-    expect(editor.split.value).toEqual({ roomId: 'room-bad', from: { x: 0.5, y: 0 } })
+    expect(editor.split.value).toEqual({ roomId: 'room-bad', from: { x: 0.5, y: 0 }, via: [] })
     expect(editor.dirty.value).toBe(false)
     expect(editor.canUndo.value).toBe(false)
 
@@ -300,7 +332,7 @@ describe('useFloorPlanEditor: dele og slå sammen rom (SIGN-1982)', () => {
     expect(editor.splitRoom('room-bad', { x: 1.8, y: 0 }, { x: 1.8, y: 2.6 }, 'Rom 4')).toBe(true)
     const added = editor.selection.value!.roomId
     editor.startSplit(added)
-    expect(editor.split.value).toEqual({ roomId: added, from: null })
+    expect(editor.split.value).toEqual({ roomId: added, from: null, via: [] })
 
     // Angringen tar bort rommet som var i ferd med å deles.
     editor.undo()

@@ -1726,8 +1726,170 @@ export interface SplitRoomOptions {
   name: string
   /** Id-en det nye rommet får. */
   roomId?: string
+  /**
+   * Knekkpunktene til skillelinja, inne i rommet, i rekkefølge fra `from` til
+   * `to` (SIGN-2056). Uten dem er linja rett.
+   */
+  via?: readonly FloorPlanPoint[]
   /** Lager id-er til de nye veggene. */
   newId?: () => string
+}
+
+/** Hvor nær omrisset et trykk må være for å avslutte en skillelinje som har startet, når den som kaller ikke sier noe annet. Meter. */
+export const SPLIT_END_REACH = 0.25
+
+/** Så nær en rett vinkel eller et hjørnes linje fester et knekkpunkt seg. Meter. */
+export const SPLIT_ALIGN_TOLERANCE = 0.15
+
+/** De flest knekkpunktene en skillelinje kan ha. */
+export const SPLIT_MAX_BENDS = 12
+
+export interface SplitTarget {
+  /** `start`: linja starter her, på omrisset. `bend`: et knekkpunkt inne i rommet. `end`: linja ender her, på omrisset. */
+  kind: 'start' | 'bend' | 'end'
+  point: FloorPlanPoint
+}
+
+/** Retningene rommets kanter går i, og vinkelrett på dem: det en skillelinje fester seg etter. */
+const edgeDirections = (outline: readonly FloorPlanPoint[]): FloorPlanPoint[] => {
+  const directions: FloorPlanPoint[] = []
+
+  outline.forEach((corner, index) => {
+    const next = outline[(index + 1) % outline.length]
+    const length = distance(corner, next)
+
+    if (length <= EPSILON) {
+      return
+    }
+
+    const along = { x: (next.x - corner.x) / length, y: (next.y - corner.y) / length }
+
+    for (const direction of [along, { x: -along.y, y: along.x }]) {
+      // Samme linje den ene eller den andre veien er én retning.
+      if (!directions.some((known) => Math.abs(known.x * direction.y - known.y * direction.x) <= 1e-6)) {
+        directions.push(direction)
+      }
+    }
+  })
+
+  return directions
+}
+
+/**
+ * Hva et trykk i tegningen betyr mens et rom deles (SIGN-2056). `path` er
+ * linja så langt: stedet den startet og knekkpunktene etter det.
+ *
+ * - Uten noe i `path` starter linja på omrisset, nærmest trykket (`outlineSpot`).
+ * - Et trykk innenfor `reach` fra omrisset, eller utenfor rommet, avslutter
+ *   linja på omrisset. Går en rett
+ *   vinkel fra forrige punkt inn på samme kant like ved, ender linja i den —
+ *   så veggen blir vinkelrett uten at det må treffes på centimeteren.
+ * - Ellers er trykket et knekkpunkt inne i rommet. Det fester seg til en
+ *   retning rommets vegger har (langs eller vinkelrett på en vegg) fra forrige
+ *   punkt, og til linja ut fra et hjørne, når det er nærmere enn 0,15 m.
+ *
+ * Null når trykket ikke kan være et knekkpunkt (for nær forrige punkt eller omrisset, eller for mange).
+ */
+export const splitTarget = (
+  room: Pick<FloorPlanRoom, 'outline'> & Partial<Pick<FloorPlanRoom, 'openings'>>,
+  path: readonly FloorPlanPoint[],
+  point: FloorPlanPoint,
+  reach: number = SPLIT_END_REACH,
+): SplitTarget | null => {
+  const spot = outlineSpot(room, point)
+
+  if (spot === null) {
+    return null
+  }
+
+  if (path.length === 0) {
+    return { kind: 'start', point: spot.point }
+  }
+
+  const previous = path[path.length - 1]
+  const directions = edgeDirections(room.outline)
+
+  // Ved omrisset, eller utenfor rommet: linja ender på omrisset.
+  if (distance(point, spot.point) <= reach + EPSILON || !isInside(point, room.outline)) {
+    const start = room.outline[spot.edge]
+    const end = room.outline[(spot.edge + 1) % room.outline.length]
+    const edgeLength = distance(start, end)
+    let best: FloorPlanPoint | null = null
+
+    if (edgeLength > EPSILON) {
+      const along = { x: (end.x - start.x) / edgeLength, y: (end.y - start.y) / edgeLength }
+
+      for (const direction of directions) {
+        const cross = direction.x * along.y - direction.y * along.x
+
+        // Linja fra forrige punkt i denne retningen, der den treffer kanten.
+        if (Math.abs(cross) <= 1e-6) {
+          continue
+        }
+
+        const share = ((previous.x - start.x) * direction.y - (previous.y - start.y) * direction.x) / (along.x * direction.y - along.y * direction.x) / edgeLength
+
+        if (share < -EPSILON || share > 1 + EPSILON) {
+          continue
+        }
+
+        const foot = { x: start.x + (end.x - start.x) * share, y: start.y + (end.y - start.y) * share }
+
+        if (distance(foot, spot.point) <= Math.max(reach, SPLIT_ALIGN_TOLERANCE) + EPSILON && (best === null || distance(foot, spot.point) < distance(best, spot.point))) {
+          best = foot
+        }
+      }
+    }
+
+    // Også det rette endepunktet legges på omrisset, så det aldri havner midt i en dør.
+    const squared = best === null ? null : outlineSpot(room, best)
+
+    return { kind: 'end', point: squared !== null && distance(squared.point, best as FloorPlanPoint) <= GRID + EPSILON ? squared.point : spot.point }
+  }
+
+  if (path.length > SPLIT_MAX_BENDS) {
+    return null
+  }
+
+  // Fest til den retningen trykket ligger nærmest, sett fra forrige punkt.
+  let bend = point
+  let chosen: FloorPlanPoint | null = null
+  let nearest = SPLIT_ALIGN_TOLERANCE + EPSILON
+
+  for (const direction of directions) {
+    const along = (point.x - previous.x) * direction.x + (point.y - previous.y) * direction.y
+    const off = Math.abs((point.x - previous.x) * direction.y - (point.y - previous.y) * direction.x)
+
+    if (off < nearest && Math.abs(along) > off) {
+      nearest = off
+      chosen = direction
+      bend = { x: previous.x + direction.x * along, y: previous.y + direction.y * along }
+    }
+  }
+
+  // Og langs den retningen: til linja ut fra et hjørne, vinkelrett på retningen.
+  if (chosen !== null) {
+    const direction = chosen
+    const at = (target: FloorPlanPoint): number => (target.x - previous.x) * direction.x + (target.y - previous.y) * direction.y
+    const here = at(bend)
+    let step = SPLIT_ALIGN_TOLERANCE + EPSILON
+    let aligned = here
+
+    for (const corner of room.outline) {
+      if (Math.abs(at(corner) - here) < step && Math.abs(at(corner)) > CORNER_TOLERANCE) {
+        step = Math.abs(at(corner) - here)
+        aligned = at(corner)
+      }
+    }
+
+    bend = { x: previous.x + direction.x * aligned, y: previous.y + direction.y * aligned }
+  }
+
+  bend = snapPoint(bend, bend.x, bend.y)
+
+  const inside = isInside(bend, room.outline) && distanceToPath(bend, [...room.outline, room.outline[0]]) > CORNER_TOLERANCE + EPSILON
+
+  return inside && distance(bend, previous) > CORNER_TOLERANCE + EPSILON ? { kind: 'bend', point: bend } : null
 }
 
 /**
@@ -1735,6 +1897,10 @@ export interface SplitRoomOptions {
  * `from` og `to` legges på omrisset (`outlineSpot`), og linja må gå gjennom
  * rommet: den kan ikke følge en kant, krysse omrisset eller gå utenfor, og
  * hvert av de to rommene må få et gulv på minst 0,01 m².
+ *
+ * Linja er rett, eller den knekker i punktene `options.via` inne i rommet
+ * (SIGN-2056) — slik skilles et hjørne av et vinklet rom ut. Hvert stykke av
+ * linja må gå gjennom rommet, og linja kan ikke krysse seg selv.
  *
  * - Omrisset deles i to langs linja. Rommet med størst gulv beholder id,
  *   navn, romtype og farger; det andre er nytt, med navnet fra `options`,
@@ -1744,7 +1910,8 @@ export interface SplitRoomOptions {
  * - Vegger og åpninger følger rommet de står i: det rommet hvis egne kanter
  *   (ikke skillelinja) midtpunktet er nærmest, når det er innenfor 0,15 m;
  *   ellers rommet midtpunktet ligger inne i. Inventar følger midtpunktet sitt.
- * - Skillelinja blir en vegg i hvert av rommene. Under skråtak får den takets
+ * - Skillelinja blir en vegg i hvert av rommene — én per stykke når den
+ *   knekker. Under skråtak får den takets
  *   høyde langs linja som overkant; ellers rommets takhøyde (medianen av
  *   veggenes høyder), eller ingen høyde når ingen vegg har en.
  *
@@ -1808,28 +1975,62 @@ export const splitRoom = <P extends FloorPlanDocument>(plan: P, roomId: string, 
     }
   }
 
+  const a = outline[start]
+  const b = outline[end]
+  const via = (options.via ?? []).map((point) => snapPoint(point, point.x, point.y))
+
+  // Et knekkpunkt står inne i rommet, klar av omrisset.
+  if (via.length > SPLIT_MAX_BENDS || via.some((point) => !isInside(point, room.outline) || distanceToPath(point, [...outline, outline[0]]) <= CORNER_TOLERANCE + EPSILON)) {
+    return plan
+  }
+
+  // Skillelinja, fra det ene stedet på omrisset til det andre.
+  const line = [a, ...via, b]
+  // Den delen av omrisset hvert rom beholder: det en vegg eller en åpning står på.
+  const walks = [walk(start, end), walk(end, start)]
   // Hvert rom er sin vei rundt omrisset; skillelinja lukker begge.
-  const paths = [walk(start, end), walk(end, start)]
+  const paths = [[...walks[0], ...[...via].reverse()], [...walks[1], ...via]]
 
   if (paths.some((path) => path.length < 3 || path.length > ROOM_MAX_OUTLINE_POINTS || polygonArea(path) < ROOM_MIN_AREA)) {
     return plan
   }
 
-  const a = outline[start]
-  const b = outline[end]
-  const crossesOutline = outline.some((point, index) => {
-    const next = (index + 1) % outline.length
+  for (let piece = 0; piece + 1 < line.length; piece += 1) {
+    const from = line[piece]
+    const to = line[piece + 1]
 
-    return index !== start && index !== end && next !== start && next !== end && segmentsMeet(a, b, point, outline[next])
-  })
+    if (distance(from, to) <= CORNER_TOLERANCE + EPSILON) {
+      return plan
+    }
 
-  if (crossesOutline || !isInside({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, room.outline)) {
-    return plan
+    // Stykket kan ikke krysse omrisset — bare stå på det der linja starter og ender.
+    const crossesOutline = outline.some((point, index) => {
+      const next = (index + 1) % outline.length
+      const atStart = piece === 0 && (index === start || next === start)
+      const atEnd = piece === line.length - 2 && (index === end || next === end)
+
+      return !atStart && !atEnd && segmentsMeet(from, to, point, outline[next])
+    })
+
+    if (crossesOutline || !isInside({ x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 }, room.outline)) {
+      return plan
+    }
+
+    // Og ikke et annet stykke av linja selv; to stykker etter hverandre møtes bare i knekken.
+    for (let other = piece + 2; other + 1 < line.length; other += 1) {
+      if (segmentsMeet(from, to, line[other], line[other + 1])) {
+        return plan
+      }
+    }
+
+    if (piece + 2 < line.length && distanceToSegment(line[piece + 2], from, to).distance <= EPSILON) {
+      return plan
+    }
   }
 
   // Hvilket av de to rommene et punkt hører til: 0 eller 1.
   const partOf = (point: FloorPlanPoint): number => {
-    const gaps = paths.map((path) => distanceToPath(point, path))
+    const gaps = walks.map((kept) => distanceToPath(point, kept))
 
     if (Math.min(gaps[0], gaps[1]) <= OPENING_WALL_TOLERANCE + EPSILON) {
       return gaps[1] < gaps[0] - EPSILON ? 1 : 0
@@ -1851,7 +2052,7 @@ export const splitRoom = <P extends FloorPlanDocument>(plan: P, roomId: string, 
     })
   }
 
-  if (walls.length + 2 > ROOM_MAX_WALLS * 2) {
+  if (walls.length + (line.length - 1) * 2 > ROOM_MAX_WALLS * 2) {
     return plan
   }
 
@@ -1871,7 +2072,11 @@ export const splitRoom = <P extends FloorPlanDocument>(plan: P, roomId: string, 
 
   const parts = paths.map((path, part) => ({
     outline: path,
-    walls: [...walls.filter((wall) => partOf(middleOf(wall)) === part), part === 0 ? divider(a, b) : divider(b, a)],
+    walls: [
+      ...walls.filter((wall) => partOf(middleOf(wall)) === part),
+      // Skilleveggen, ett stykke per strekk av linja: den ene veien i det ene rommet, den andre i det andre.
+      ...(part === 0 ? line : [...line].reverse()).slice(1).map((point, index, rest) => divider(index === 0 ? (part === 0 ? a : b) : rest[index - 1], point)),
+    ],
     openings: room.openings.filter((opening) => partOf(middleOf(opening)) === part),
     objects: room.objects.filter((object) => (isInside(object.center, paths[0]) ? 0 : 1) === part),
   }))
