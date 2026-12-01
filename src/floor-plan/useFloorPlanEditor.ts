@@ -20,6 +20,26 @@ import {
   type FloorPlanSelection,
 } from './floorPlanEditing'
 import { roomMeasurements } from './floorPlanGeometry'
+import {
+  addLayerPoint,
+  addLayerRun,
+  addLayerZone,
+  addLayerZoneOnWall,
+  addLayerZoneOnWholeSurface,
+  deleteLayerElement,
+  findLayerElement,
+  layerElementMiddle,
+  LAYER_WALL_REACH,
+  moveLayerElement,
+  nearestWall,
+  roomAt,
+  RUN_PATH_RANGE,
+  updateLayerElement,
+  withLayerMeasures,
+  ZONE_OUTLINE_RANGE,
+  type FloorPlanLayerKind,
+  type LayerElementChange,
+} from './floorPlanLayers'
 import { canRedo, canUndo, commit, createHistory, isDirty, redo, undo, type EditHistory } from './floorPlanHistory'
 
 /**
@@ -85,6 +105,44 @@ export interface FloorPlanEditor<P extends FloorPlanDocument = FloorPlanDocument
   splitRoom: (roomId: string, from: FloorPlanPoint, to: FloorPlanPoint, name: string, via?: readonly FloorPlanPoint[]) => boolean
   /** Slår rommet sammen med et rom det møter langs en kant; rommet som består blir valgt. Usann når de ikke møtes. */
   mergeRooms: (roomId: string, otherRoomId: string) => boolean
+  /** The trades' layers (SIGN-2034): the layer the person draws in. Null until one is picked. */
+  activeLayer: Ref<string | null>
+  /** The layers that are not shown. The app keeps them between visits. */
+  hiddenLayers: Ref<string[]>
+  /** Shows a hidden layer, hides a shown one. The layer that is drawn in is always shown. */
+  toggleLayer: (layer: string) => void
+  /** What is being drawn in a layer; null when the drawing selects as usual. */
+  tool: Ref<FloorPlanLayerTool | null>
+  /** Starts drawing: every place pressed in the drawing is now a place of this element. The layer becomes the one drawn in, and is shown. */
+  startTool: (tool: Omit<FloorPlanLayerTool, 'path'>) => void
+  /**
+   * A place is pressed while a tool is on. A point is put there at once (and the tool stays on, for the next one). A
+   * run and a zone get one more place. A zone on a wall is put on the wall nearest the place (within `reach`).
+   */
+  placeAt: (point: FloorPlanPoint, reach?: number) => void
+  /** The run or the zone that is drawn is done; it is selected and the tool stays on. False when it has too few places. */
+  finishTool: () => boolean
+  /** Takes the last place of what is drawn away. */
+  undoToolPlace: () => void
+  /** Stops drawing. */
+  stopTool: () => void
+  /** A zone on the whole floor or the whole ceiling of a room; it is selected. */
+  addZoneOnWholeSurface: (roomId: string, element: { layer: string; type: string | null; label?: string | null }, surface: 'floor' | 'ceiling') => void
+  /** Changes the selected point, run or zone. */
+  updateLayerElement: (selection: FloorPlanSelection, change: LayerElementChange) => void
+}
+
+/** An element of a layer that is being drawn. */
+export interface FloorPlanLayerTool {
+  kind: FloorPlanLayerKind
+  layer: string
+  /** A key from the catalogue of the kind; null = only the label. */
+  type: string | null
+  label?: string | null
+  /** A zone: the surface it is on. `wall`: one press on a wall puts it there. */
+  surface?: 'floor' | 'ceiling' | 'wall'
+  /** The places set so far — of a run, or of a zone on a floor or a ceiling. */
+  path: FloorPlanPoint[]
 }
 
 export interface FloorPlanSplit {
@@ -113,7 +171,7 @@ const withPreview = <P extends FloorPlanDocument>(before: P, after: P): P =>
     ? after
     : {
         ...after,
-        rooms: after.rooms.map((room) => (before.rooms.includes(room) ? room : { ...room, measurements: { ...room.measurements, ...roomMeasurements(room) } })),
+        rooms: after.rooms.map((room) => (before.rooms.includes(room) ? room : withLayerMeasures({ ...room, measurements: { ...room.measurements, ...roomMeasurements(room) } }))),
       }
 
 /** Nøkkelen som slår sammen endringer av samme håndtak til ett steg. */
@@ -129,14 +187,24 @@ const handleKey = (selection: FloorPlanSelection): string => {
       return `wall:${selection.roomId}:${selection.wallId}`
     case 'room':
       return `room:${selection.roomId}`
+    case 'point':
+    case 'run':
+    case 'zone':
+      return `${selection.kind}:${selection.roomId}:${selection.elementId}`
   }
 }
+
+const isLayerSelection = (selection: FloorPlanSelection): selection is Extract<FloorPlanSelection, { elementId: string }> =>
+  selection.kind === 'point' || selection.kind === 'run' || selection.kind === 'zone'
 
 export const useFloorPlanEditor = <P extends FloorPlanDocument = FloorPlanDocument>(options: FloorPlanEditorOptions<P> = {}): FloorPlanEditor<P> => {
   const signature = options.signature ?? roomsSignature
   const history = shallowRef<EditHistory<P> | null>(null)
   const selection = ref<FloorPlanSelection | null>(null)
   const split = ref<FloorPlanSplit | null>(null)
+  const activeLayer = ref<string | null>(null)
+  const hiddenLayers = ref<string[]>([])
+  const tool = ref<FloorPlanLayerTool | null>(null)
 
   const plan = computed(() => history.value?.present ?? null)
 
@@ -180,6 +248,21 @@ export const useFloorPlanEditor = <P extends FloorPlanDocument = FloorPlanDocume
     return true
   }
 
+  /** One new element of a layer in a room; it is selected when the room took it. */
+  const addAndSelect = (roomId: string, kind: FloorPlanLayerKind, elementId: string, add: (room: FloorPlanRoom) => FloorPlanRoom): boolean => {
+    const added: FloorPlanSelection = { kind, roomId, elementId }
+
+    editRoom(roomId, add)
+
+    if (plan.value === null || !selectionExists(plan.value, added)) {
+      return false
+    }
+
+    selection.value = added
+
+    return true
+  }
+
   return {
     plan,
     selection,
@@ -214,6 +297,8 @@ export const useFloorPlanEditor = <P extends FloorPlanDocument = FloorPlanDocume
         editRoom(target.roomId, (room) => moveCorner(room, target.index, snapCorner(room, target.index, to)), handleKey(target))
       } else if (target.kind === 'object') {
         editRoom(target.roomId, (room) => moveObject(room, target.objectId, to), handleKey(target))
+      } else if (isLayerSelection(target)) {
+        editRoom(target.roomId, (room) => moveLayerElement(room, target.kind, target.elementId, to), handleKey(target))
       } else if (target.kind === 'opening') {
         editRoom(
           target.roomId,
@@ -247,6 +332,22 @@ export const useFloorPlanEditor = <P extends FloorPlanDocument = FloorPlanDocume
           },
           handleKey(target),
         )
+      } else if (isLayerSelection(target)) {
+        editRoom(
+          target.roomId,
+          (room) => {
+            const element = findLayerElement(room, target.kind, target.elementId)
+
+            if (element === null) {
+              return room
+            }
+
+            const middle = layerElementMiddle(target.kind, element)
+
+            return moveLayerElement(room, target.kind, target.elementId, { x: middle.x + dx, y: middle.y + dy })
+          },
+          handleKey(target),
+        )
       }
     },
     remove: (target) => {
@@ -254,6 +355,8 @@ export const useFloorPlanEditor = <P extends FloorPlanDocument = FloorPlanDocume
         editRoom(target.roomId, (room) => deleteOpening(room, target.openingId))
       } else if (target.kind === 'object') {
         editRoom(target.roomId, (room) => deleteObject(room, target.objectId))
+      } else if (isLayerSelection(target)) {
+        editRoom(target.roomId, (room) => deleteLayerElement(room, target.kind, target.elementId))
       } else {
         return
       }
@@ -282,6 +385,8 @@ export const useFloorPlanEditor = <P extends FloorPlanDocument = FloorPlanDocume
     },
     split,
     startSplit: (roomId) => {
+      tool.value = null
+
       if (plan.value?.rooms.some((room) => room.id === roomId)) {
         split.value = { roomId, from: null, via: [] }
         selection.value = { kind: 'room', roomId }
@@ -343,6 +448,85 @@ export const useFloorPlanEditor = <P extends FloorPlanDocument = FloorPlanDocume
       selection.value = { kind: 'room', roomId }
 
       return true
+    },
+    activeLayer,
+    hiddenLayers,
+    toggleLayer: (layer) => {
+      hiddenLayers.value = hiddenLayers.value.includes(layer) ? hiddenLayers.value.filter((hidden) => hidden !== layer) : [...hiddenLayers.value, layer]
+
+      // Nobody draws in a layer they cannot see.
+      if (hiddenLayers.value.includes(layer) && tool.value?.layer === layer) {
+        tool.value = null
+      }
+    },
+    tool,
+    startTool: (next) => {
+      split.value = null
+      activeLayer.value = next.layer
+      hiddenLayers.value = hiddenLayers.value.filter((hidden) => hidden !== next.layer)
+      tool.value = { ...next, path: [] }
+    },
+    placeAt: (point, reach = LAYER_WALL_REACH) => {
+      const current = tool.value
+      const room = plan.value === null ? null : roomAt(plan.value, point)
+
+      if (current === null || room === null) {
+        return
+      }
+
+      const id = newFloorPlanId()
+      const element = { id, layer: current.layer, type: current.type, label: current.label ?? null }
+
+      if (current.kind === 'point') {
+        addAndSelect(room.id, 'point', id, (target) => addLayerPoint(target, element, point))
+      } else if (current.kind === 'zone' && current.surface === 'wall') {
+        const seat = nearestWall(room, point, Math.max(reach, LAYER_WALL_REACH))
+
+        if (seat !== null) {
+          addAndSelect(room.id, 'zone', id, (target) => addLayerZoneOnWall(target, element, seat.wall.id))
+        }
+      } else if (current.path.length < (current.kind === 'run' ? RUN_PATH_RANGE.max : ZONE_OUTLINE_RANGE.max)) {
+        tool.value = { ...current, path: [...current.path, { x: Math.round(point.x * 100) / 100, y: Math.round(point.y * 100) / 100 }] }
+      }
+    },
+    finishTool: () => {
+      const current = tool.value
+      const room = current === null || current.path.length === 0 || plan.value === null ? null : roomAt(plan.value, current.path[0])
+
+      if (current === null || room === null || current.kind === 'point' || current.path.length < (current.kind === 'run' ? RUN_PATH_RANGE.min : ZONE_OUTLINE_RANGE.min)) {
+        return false
+      }
+
+      const id = newFloorPlanId()
+      const element = { id, layer: current.layer, type: current.type, label: current.label ?? null }
+      const added =
+        current.kind === 'run'
+          ? addAndSelect(room.id, 'run', id, (target) => addLayerRun(target, element, current.path))
+          : addAndSelect(room.id, 'zone', id, (target) => addLayerZone(target, element, current.surface === 'ceiling' ? 'ceiling' : 'floor', current.path))
+
+      if (added) {
+        tool.value = { ...current, path: [] }
+      }
+
+      return added
+    },
+    undoToolPlace: () => {
+      if (tool.value !== null && tool.value.path.length > 0) {
+        tool.value = { ...tool.value, path: tool.value.path.slice(0, -1) }
+      }
+    },
+    stopTool: () => {
+      tool.value = null
+    },
+    addZoneOnWholeSurface: (roomId, element, surface) => {
+      const id = newFloorPlanId()
+
+      addAndSelect(roomId, 'zone', id, (room) => addLayerZoneOnWholeSurface(room, { id, ...element }, surface))
+    },
+    updateLayerElement: (target, change) => {
+      if (isLayerSelection(target)) {
+        editRoom(target.roomId, (room) => updateLayerElement(room, target.kind, target.elementId, change), `${handleKey(target)}:${Object.keys(change).sort().join(',')}`)
+      }
     },
   }
 }

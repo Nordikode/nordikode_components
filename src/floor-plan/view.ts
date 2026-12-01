@@ -10,6 +10,7 @@
  * download the rest.
  */
 export { default as FloorPlanDrawing } from './FloorPlanDrawing.vue'
+export { default as FloorPlanLayerLegend } from './FloorPlanLayerLegend.vue'
 
 export * from './model'
 export * from './floorPlanGeometry'
@@ -20,4 +21,7 @@ export * from './floorPlanColors'
 export * from './sketchMarks'
 export * from './measurements'
 export * from './floorPlanNames'
+export * from './floorPlanLayers'
+export * from './floorPlanLayerTexts'
+export * from './floorPlanLayerOptions'
 export { fillFloorPlanText } from './textFiles'

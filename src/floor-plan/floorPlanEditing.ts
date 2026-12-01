@@ -22,6 +22,7 @@ import {
 import { ceilingProfileAlong, isSlopedRoom, levelHeight, profileHeight, PROFILE_MAX_POINTS, slopedProfile } from './floorPlanCeiling'
 import { toFloorPlanObjectVariant } from './floorPlanFurniture'
 import { distance, distanceToSegment, isInside, leftNormal, polygonArea, roomCenter } from './floorPlanGeometry'
+import { findLayerElement, layersFollowingWalls, layersInPart, layersMerged, type FloorPlanLayerKind } from './floorPlanLayers'
 
 /**
  * Redigeringsreglene for plantegninger (SIGN-1980), som rene funksjoner på
@@ -89,6 +90,8 @@ export type FloorPlanSelection =
   | { kind: 'corner'; roomId: string; index: number }
   | { kind: 'opening'; roomId: string; openingId: string }
   | { kind: 'object'; roomId: string; objectId: string }
+  // The trades' layers (SIGN-2034): a point, a run or a zone, by its id.
+  | { kind: FloorPlanLayerKind; roomId: string; elementId: string }
 
 const EPSILON = 1e-9
 
@@ -598,6 +601,8 @@ export const moveCorner = (room: FloorPlanRoom, cornerIndex: number, to: FloorPl
     outline: room.outline.map((point, index) => (index === cornerIndex ? target : point)),
     walls,
     openings: reseatOpenings(room, walls, moved, seats),
+    // What sits on a wall that moved follows it (SIGN-2034).
+    ...layersFollowingWalls(room, walls, moved),
   }
 }
 
@@ -881,7 +886,8 @@ const shiftOutlineEdge = (
           return { ...object, center: snapPoint(object.center, object.center.x + inward.x * (push - depth), object.center.y + inward.y * (push - depth)) }
         })
 
-  return { room: { ...room, outline, walls, openings, objects }, from, to }
+  // What the trades drew on the walls that changed follows them, like the openings (SIGN-2034).
+  return { room: { ...room, outline, walls, openings, objects, ...layersFollowingWalls(room, walls, new Set(startShift.keys()), startShift) }, from, to }
 }
 
 interface WallResize {
@@ -976,7 +982,7 @@ const resizeWall = (room: FloorPlanRoom, wallId: string, length: number): WallRe
     return candidate
   })
 
-  return { room: { ...room, walls, openings: reseatOpenings(room, walls, changed, seats) }, pushed: null, refused: false }
+  return { room: { ...room, walls, openings: reseatOpenings(room, walls, changed, seats), ...layersFollowingWalls(room, walls, changed) }, pushed: null, refused: false }
 }
 
 /**
@@ -2079,6 +2085,8 @@ export const splitRoom = <P extends FloorPlanDocument>(plan: P, roomId: string, 
     ],
     openings: room.openings.filter((opening) => partOf(middleOf(opening)) === part),
     objects: room.objects.filter((object) => (isInside(object.center, paths[0]) ? 0 : 1) === part),
+    // The trades' layers: each element to the part it lies in.
+    ...layersInPart(room, part, (place) => (isInside(place, paths[0]) ? 0 : 1)),
   }))
 
   if (parts.some((part) => part.walls.length > ROOM_MAX_WALLS)) {
@@ -2306,11 +2314,13 @@ export const mergeRooms = <P extends FloorPlanDocument>(plan: P, roomId: string,
   ]
   const objects = [...room.objects, ...other.objects]
 
-  if (walls.length > ROOM_MAX_WALLS || openings.length > ROOM_MAX_OPENINGS || objects.length > ROOM_MAX_OBJECTS) {
+  const layers = layersMerged(room, other)
+
+  if (walls.length > ROOM_MAX_WALLS || openings.length > ROOM_MAX_OPENINGS || objects.length > ROOM_MAX_OBJECTS || layers === null) {
     return plan
   }
 
-  const merged: FloorPlanRoom = { ...room, outline, walls, openings, objects }
+  const merged: FloorPlanRoom = { ...room, outline, walls, openings, objects, ...layers }
 
   return { ...plan, rooms: plan.rooms.flatMap((candidate) => (candidate.id === otherRoomId ? [] : candidate.id === roomId ? [merged] : [candidate])) }
 }
@@ -2435,5 +2445,9 @@ export const selectionExists = (plan: FloorPlanDocument, selection: FloorPlanSel
       return room.openings.some((opening) => opening.id === selection.openingId)
     case 'object':
       return room.objects.some((object) => object.id === selection.objectId)
+    case 'point':
+    case 'run':
+    case 'zone':
+      return findLayerElement(room, selection.kind, selection.elementId) !== null
   }
 }

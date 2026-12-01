@@ -1,0 +1,129 @@
+{
+  "points": {
+    "socket": "Stikkontakt",
+    "socket_double": "Dobbel stikkontakt",
+    "switch": "Bryter",
+    "dimmer": "Dimmer",
+    "light_ceiling": "Taklampe",
+    "light_wall": "Vegglampe",
+    "spotlight": "Spot",
+    "junction_box": "Koblingsboks",
+    "distribution_board": "Sikringsskap",
+    "data_outlet": "Datauttak",
+    "thermostat": "Termostat",
+    "smoke_detector": "Røykvarsler",
+    "ev_charger": "Elbillader",
+    "water_tap": "Kran",
+    "water_outlet": "Vannuttak",
+    "drain_outlet": "Avløpsuttak",
+    "floor_drain": "Sluk",
+    "stop_valve": "Stoppekran",
+    "water_meter": "Vannmåler",
+    "water_heater": "Varmtvannsbereder",
+    "manifold_cabinet": "Rørskap",
+    "radiator": "Radiator",
+    "supply_valve": "Tilluftsventil",
+    "extract_valve": "Avtrekksventil",
+    "wall_vent": "Veggventil",
+    "roof_hood": "Takhatt",
+    "ventilation_unit": "Ventilasjonsaggregat",
+    "kitchen_hood": "Kjøkkenvifte",
+    "heat_pump_indoor": "Varmepumpe, innedel",
+    "heat_pump_outdoor": "Varmepumpe, utedel",
+    "blocking": "Spikerslag"
+  },
+  "runs": {
+    "cable": "Kabel",
+    "conduit": "Elrør",
+    "cable_tray": "Kabelbro",
+    "water_pipe_cold": "Kaldtvannsrør",
+    "water_pipe_hot": "Varmtvannsrør",
+    "waste_pipe": "Avløpsrør",
+    "heating_pipe": "Varmerør",
+    "duct_supply": "Tilluftskanal",
+    "duct_extract": "Avtrekkskanal",
+    "refrigerant_pipe": "Kjølerør"
+  },
+  "zones": {
+    "tiles": "Flis",
+    "membrane": "Membran",
+    "paint": "Maling",
+    "wallpaper": "Tapet",
+    "filler": "Sparkel",
+    "flooring": "Gulvbelegg",
+    "underfloor_heating": "Gulvvarme",
+    "panelling": "Panel",
+    "insulation": "Isolasjon",
+    "demolition": "Riving"
+  },
+  "kinds": {
+    "point": "Punkt",
+    "run": "Føring",
+    "zone": "Sone"
+  },
+  "custom": {
+    "point": "Eget punkt",
+    "run": "Egen føring",
+    "zone": "Egen sone"
+  },
+  "mounts": {
+    "wall": "På veggen",
+    "floor": "I gulvet",
+    "ceiling": "I taket"
+  },
+  "surfaces": {
+    "wall": "Vegg",
+    "floor": "Gulv",
+    "ceiling": "Tak"
+  },
+  "panel": {
+    "title": "Lag",
+    "empty": "Velg et lag for å tegne i det.",
+    "more": "Flere fag",
+    "show": "Vis {layer}",
+    "hide": "Skjul {layer}",
+    "drawIn": "Tegn i {layer}",
+    "active": "Du tegner i dette laget",
+    "count": "{count} tegnet"
+  },
+  "legend": "Lag i tegningen",
+  "tools": {
+    "title": "Tegn i laget",
+    "point": "Punkt",
+    "run": "Føring",
+    "zone": "Sone",
+    "type": "Type",
+    "where": "Hvor",
+    "wholeFloor": "Hele gulvet",
+    "wholeCeiling": "Hele taket",
+    "partOfFloor": "En del av gulvet",
+    "partOfCeiling": "En del av taket",
+    "onWall": "En vegg",
+    "label": "Hva er det?",
+    "done": "Ferdig",
+    "stop": "Avslutt tegning",
+    "selectLayerFirst": "Velg et lag først"
+  },
+  "hints": {
+    "point": "Trykk der det sitter. Nær en vegg legges det på veggen.",
+    "run": "Trykk sted for sted. Trykk Ferdig eller Enter når føringen er tegnet.",
+    "zone": "Trykk hjørne for hjørne. Trykk Ferdig eller Enter når sonen er tegnet.",
+    "wall": "Trykk på veggen sonen ligger på.",
+    "undo": "Backspace tar bort det siste stedet. Esc avslutter."
+  },
+  "fields": {
+    "layer": "Lag",
+    "type": "Type",
+    "noType": "Ingen type, bare tekst",
+    "label": "Tekst",
+    "mount": "Sitter",
+    "notStated": "Ikke oppgitt",
+    "height": "Høyde over gulvet",
+    "bottom": "Fra høyde",
+    "top": "Til høyde",
+    "length": "Lengde",
+    "area": "Areal",
+    "delete": "Slett"
+  },
+  "item": "{name} i {room}"
+}

@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import FloorPlan3dView from '../../floor-plan/FloorPlan3dView.vue'
 import FloorPlanDrawing from '../../floor-plan/FloorPlanDrawing.vue'
 import FloorPlanEditorWorkspace from '../../floor-plan/FloorPlanEditorWorkspace.vue'
+import FloorPlanLayerLegend from '../../floor-plan/FloorPlanLayerLegend.vue'
 import type { FloorPlanDocument, FloorPlanRoom } from '../../floor-plan/model'
 import { sketchMarks } from '../../floor-plan/sketchMarks'
 import { useFloorPlanEditor } from '../../floor-plan/useFloorPlanEditor'
@@ -198,6 +199,84 @@ const Redigerer = defineComponent({
 export const Redigering: Story = {
   parameters: { layout: 'fullscreen' },
   render: () => h(Redigerer),
+}
+
+// Fagenes lag (SIGN-2034): det elektrikeren, rørleggeren og flisleggeren
+// tegner oppå rommet. Hvert lag har én farge, og kan skjules og vises.
+const medLag = (): FloorPlanDocument => ({
+  rooms: [
+    {
+      ...bad,
+      points: [
+        { id: 'stikk', layer: 'electrical', type: 'socket_double', label: null, position: { x: 1.5, y: 0 }, mount: 'wall', height: 0.3 },
+        { id: 'bryter', layer: 'electrical', type: 'switch', label: null, position: { x: 1.9, y: 2.6 }, mount: 'wall', height: 1 },
+        { id: 'taklampe', layer: 'electrical', type: 'light_ceiling', label: null, position: { x: 1.2, y: 1.3 }, mount: 'ceiling', height: null },
+        { id: 'sluk', layer: 'plumbing', type: 'floor_drain', label: null, position: { x: 0.5, y: 2.1 }, mount: 'floor', height: null },
+        { id: 'stoppekran', layer: 'plumbing', type: 'stop_valve', label: null, position: { x: 2.4, y: 2.2 }, mount: 'wall', height: 0.5 },
+        { id: 'avtrekk', layer: 'ventilation', type: 'extract_valve', label: null, position: { x: 0.6, y: 0.9 }, mount: 'ceiling', height: null },
+      ],
+      runs: [
+        { id: 'avlop', layer: 'plumbing', type: 'waste_pipe', label: null, path: [{ x: 0.5, y: 2.1 }, { x: 0.5, y: 0.6 }, { x: 2, y: 0.6 }], mount: 'floor', height: null, length: 3 },
+        { id: 'kaldt', layer: 'plumbing', type: 'water_pipe_cold', label: null, path: [{ x: 2.4, y: 2.2 }, { x: 2.4, y: 0.3 }, { x: 0.9, y: 0 }], mount: 'wall', height: 0.5, length: 3.4 },
+        { id: 'kanal', layer: 'ventilation', type: 'duct_extract', label: null, path: [{ x: 0.6, y: 0.9 }, { x: 2.4, y: 0.9 }], mount: 'ceiling', height: null, length: 1.8 },
+      ],
+      zones: [
+        { id: 'flis-vegg', layer: 'tiling', type: 'tiles', label: null, surface: 'wall', outline: null, start: { x: 0, y: 0 }, end: { x: 2.4, y: 0 }, bottom: 0, top: 1.2, area: 2.88 },
+        { id: 'gulvvarme', layer: 'electrical', type: 'underfloor_heating', label: null, surface: 'floor', outline: [{ x: 0.2, y: 1 }, { x: 2.2, y: 1 }, { x: 2.2, y: 2.4 }, { x: 0.2, y: 2.4 }], start: null, end: null, bottom: null, top: null, area: 2.8 },
+      ],
+    },
+    kjokken,
+    gang,
+  ],
+})
+
+// Fagene er plattformens egne: appen henter dem fra core med navn på brukerens språk.
+const fag = [
+  { key: 'electrical', name: 'Elektriker' },
+  { key: 'plumbing', name: 'Rørlegger' },
+  { key: 'ventilation', name: 'Ventilasjon' },
+  { key: 'tiling', name: 'Flislegger' },
+]
+const flereFag = [
+  { key: 'painting', name: 'Maler' },
+  { key: 'carpentry', name: 'Tømrer' },
+  { key: 'roofing', name: 'Taktekker' },
+]
+const fagnavn = Object.fromEntries([...fag, ...flereFag].map((option) => [option.key, option.name]))
+
+const MedTegnforklaring = defineComponent({
+  setup() {
+    const skjult = ref<string[]>([])
+
+    return () =>
+      h('div', { style: 'display: grid; gap: 12px' }, [
+        h(FloorPlanDrawing, { plan: medLag(), label: 'Skisse: Bad', locale: 'no', hiddenLayers: skjult.value }),
+        h(FloorPlanLayerLegend, { plan: medLag(), locale: 'no', names: fagnavn, hidden: skjult.value, toggle: true, 'onUpdate:hidden': (next: string[]) => (skjult.value = next) }),
+      ])
+  },
+})
+
+export const Faglag: Story = {
+  render: () => h(MedTegnforklaring),
+}
+
+const RedigererMedLag = defineComponent({
+  setup() {
+    const editor = useFloorPlanEditor()
+
+    editor.load(medLag())
+
+    return () => h('div', { style: 'container-type: inline-size; padding: 16px' }, [h(FloorPlanEditorWorkspace, { editor, drawingLabel: 'Skisse: Bad', locale: 'no', layers: fag, moreLayers: flereFag })])
+  },
+})
+
+export const RedigeringMedLag: Story = {
+  parameters: { layout: 'fullscreen' },
+  render: () => h(RedigererMedLag),
+}
+
+export const TreDMedLag: Story = {
+  render: () => h(FloorPlan3dView, { plan: medLag(), label: '3D-visning av badet med fagenes lag', locale: 'no' }),
 }
 
 // 3D-visningen bygges av planens egne data. three.js hentes først når

@@ -1,4 +1,4 @@
-import type { ComputedRef, Ref } from 'vue'
+import type { ComputedRef, InjectionKey, Ref } from 'vue'
 import type { NkProductTheme } from './tokens'
 
 /**
@@ -109,6 +109,10 @@ export type FloorPlanRoom = {
   walls: FloorPlanWall[]
   openings: FloorPlanOpening[]
   objects: FloorPlanObject[]
+  /** The trades' layers (SIGN-2033). Left out = the room was read without them. */
+  points?: FloorPlanLayerPoint[]
+  runs?: FloorPlanLayerRun[]
+  zones?: FloorPlanLayerZone[]
   measurements: FloorPlanMeasurements
 }
 /**
@@ -131,6 +135,10 @@ export type FloorPlanRoomInput = {
   walls: FloorPlanWall[]
   openings: FloorPlanOpening[]
   objects: FloorPlanObject[]
+  /** Sent only when the room has the list: a list that is left out is kept by the server, an empty one removes its elements. */
+  points?: FloorPlanLayerPoint[]
+  runs?: FloorPlanLayerRun[]
+  zones?: FloorPlanLayerZone[]
 }
 /** Åpningstypene tegningen har egne tegn for; alt annet tegnes som en nøytral åpning. */
 export declare const FLOOR_PLAN_OPENING_KINDS: readonly ["door", "window", "opening"]
@@ -538,6 +546,11 @@ export type FloorPlanSelection = {
   kind: 'object'
   roomId: string
   objectId: string
+} | {
+  /** The trades' layers (SIGN-2034): a point, a run or a zone, by its id. */
+  kind: FloorPlanLayerKind
+  roomId: string
+  elementId: string
 }
 /**
  * En posisjon eller lengde lagt på nærmeste hele centimeter: `v × 100` rundet
@@ -907,6 +920,369 @@ corners?: boolean) => FloorPlanSelection | null
 export declare const selectionExists: (plan: FloorPlanDocument, selection: FloorPlanSelection | null) => boolean
 
 
+/* ---------- The trades' layers (floorPlanLayers.ts, floorPlanLayerTexts.ts, floorPlanLayerOptions.ts) ---------- */
+
+/**
+ * The trades' layers on a room (SIGN-2033, drawn since SIGN-2034): what an
+ * electrician, a plumber, a ventilation fitter, a painter or a tiler draws
+ * on top of the room the carpenter sees. Three lists per room:
+ *
+ * - `points` — something on a wall, in the ceiling or in the floor at a
+ *   height: a socket, a switch, a floor drain, a valve.
+ * - `runs`   — a line between places: a pipe, a cable, a duct. Schematic.
+ * - `zones`  — a surface or a part of one: tiles up to 1.2 m, underfloor
+ *   heating in a field of the floor.
+ *
+ * Every element belongs to one `layer` — a trade key from the platform's
+ * trade list, which the app has; this package has no list of trades — and
+ * has a `type` from the catalogue or no type and a `label` the person
+ * wrote. Layer and type are keys; the label is text and is never read to
+ * find out what the element is (SIGN-1899).
+ *
+ * The catalogue (`floorPlanLayers.json`) is the server's file, byte for
+ * byte (`nordikode/floor-plan`, `resources/layers.json`); the test locks
+ * its fingerprint. The symbols (`floorPlanLayerSymbols.json`) are this
+ * package's own.
+ *
+ * The rules here are the server's (`FloorPlanLayers`, `SketchLayerEditing`):
+ * the same limits, the same measures, and the same answer to what happens
+ * to an element when the room around it changes shape.
+ */
+export type FloorPlanLayerPoint = {
+    id: string;
+    /** A trade key from the platform's trade list. */
+    layer: string;
+    /** A key from the catalogue of points; null when the point has only a label. */
+    type: string | null;
+    label: string | null;
+    position: FloorPlanPoint;
+    /** `wall`, `floor` or `ceiling` — see `toFloorPlanLayerMount`. */
+    mount: string;
+    /** Metres above the floor. Null = nobody said. */
+    height: number | null;
+};
+export type FloorPlanLayerRun = {
+    id: string;
+    layer: string;
+    type: string | null;
+    label: string | null;
+    /** The places it goes through, 2–50, in order. */
+    path: FloorPlanPoint[];
+    mount: string | null;
+    height: number | null;
+    /** Metres, computed by the server on every save. */
+    length: number | null;
+};
+export type FloorPlanLayerZone = {
+    id: string;
+    layer: string;
+    type: string | null;
+    label: string | null;
+    /** `floor`, `ceiling` or `wall`. */
+    surface: string;
+    /** On a floor or a ceiling: the zone as a polygon. Null on a wall. */
+    outline: FloorPlanPoint[] | null;
+    /** On a wall: the stretch along the wall, and the heights it lies between. Null otherwise. */
+    start: FloorPlanPoint | null;
+    end: FloorPlanPoint | null;
+    bottom: number | null;
+    top: number | null;
+    /** m², computed by the server on every save. */
+    area: number | null;
+};
+/** The three lists of a room, as the room carries them. A room read without them has none. */
+export type FloorPlanLayers = {
+    points?: FloorPlanLayerPoint[];
+    runs?: FloorPlanLayerRun[];
+    zones?: FloorPlanLayerZone[];
+};
+export declare const FLOOR_PLAN_LAYER_LISTS: readonly ["points", "runs", "zones"];
+export type FloorPlanLayerList = (typeof FLOOR_PLAN_LAYER_LISTS)[number];
+/** What an element of a layer is, in a selection and in a change. */
+export declare const FLOOR_PLAN_LAYER_KINDS: readonly ["point", "run", "zone"];
+export type FloorPlanLayerKind = (typeof FLOOR_PLAN_LAYER_KINDS)[number];
+export declare const LAYER_LIST_OF: Record<FloorPlanLayerKind, FloorPlanLayerList>;
+export declare const FLOOR_PLAN_LAYER_MOUNTS: readonly ["wall", "floor", "ceiling"];
+export type FloorPlanLayerMount = (typeof FLOOR_PLAN_LAYER_MOUNTS)[number];
+export declare const toFloorPlanLayerMount: (mount: string | null | undefined) => FloorPlanLayerMount | null;
+/** The limits of the contract. */
+export declare const ROOM_MAX_POINTS = 300;
+export declare const ROOM_MAX_RUNS = 100;
+export declare const ROOM_MAX_ZONES = 100;
+export declare const RUN_PATH_RANGE: {
+    readonly min: 2;
+    readonly max: 50;
+};
+export declare const ZONE_OUTLINE_RANGE: {
+    readonly min: 3;
+    readonly max: 50;
+};
+export declare const LAYER_LABEL_MAX_LENGTH = 120;
+export declare const LAYER_HEIGHT_RANGE: {
+    readonly min: 0;
+    readonly max: 20;
+};
+/** How far from a wall's line something on the wall may be, in metres. */
+export declare const LAYER_WALL_TOLERANCE = 0.15;
+/** How near a wall a new point must be put to sit on it, in metres. */
+export declare const LAYER_WALL_REACH = 0.3;
+export interface FloorPlanLayerPointType {
+    /** The trade the type belongs to by default. */
+    layer: string;
+    mounts: readonly string[];
+    mount: string;
+    /** How high it usually sits; null = no usual height. */
+    height: number | null;
+}
+export interface FloorPlanLayerType {
+    layer: string;
+}
+/** The type keys of one list, in the catalogue's order. */
+export declare const layerTypes: (list: FloorPlanLayerList) => string[];
+/** What the catalogue knows about a point type; null for a type it does not have. */
+export declare const layerPointType: (type: string | null | undefined) => FloorPlanLayerPointType | null;
+/** The trade a type belongs to by default; null for a type the catalogue does not have. */
+export declare const layerOfType: (list: FloorPlanLayerList, type: string | null | undefined) => string | null;
+/** The type keys of a list that belong to a layer by default. */
+export declare const layerTypesOf: (list: FloorPlanLayerList, layer: string) => string[];
+/**
+ * The layers the catalogue has types for, in the order they first appear —
+ * the order that gives a layer its colour, so the same trade has the same
+ * colour in every drawing.
+ */
+export declare const CATALOG_LAYERS: readonly string[];
+/**
+ * The colours the layers are drawn in. Like a floor colour they are part
+ * of the drawing, not of the app's theme: the same in the editor, in a
+ * downloaded picture and in the offer's PDF (the server has the same list).
+ * Dark enough to read on a light drawing, light enough on a dark one.
+ */
+export declare const FLOOR_PLAN_LAYER_TONES: readonly string[];
+/** The colour of a layer: its place in the catalogue's layers, and for any other trade a place worked out from its key. */
+export declare const layerTone: (layer: string) => string;
+export type LayerGlyphShape = {
+    kind: 'circle';
+    cx: number;
+    cy: number;
+    r: number;
+    fill: boolean;
+} | {
+    kind: 'line';
+    x1: number;
+    y1: number;
+    x2: number;
+    y2: number;
+} | {
+    kind: 'path';
+    points: number[][];
+    closed: boolean;
+    fill: boolean;
+};
+export declare const RUN_STYLES: readonly ["solid", "dashed", "dotted", "dash_dot", "double", "double_dashed"];
+export type RunStyle = (typeof RUN_STYLES)[number];
+export declare const ZONE_PATTERNS: readonly ["plain", "lines", "diagonal", "cross", "grid", "dots", "waves"];
+export type ZonePattern = (typeof ZONE_PATTERNS)[number];
+/** The symbol of a point, in a box from −1 to 1 around its position. A point without a type the symbols know is a diamond. */
+export declare const pointGlyph: (type: string | null | undefined) => LayerGlyphShape[];
+/** How the line of a run is drawn. */
+export declare const runStyle: (type: string | null | undefined) => RunStyle;
+/** How the surface of a zone is filled. */
+export declare const zonePattern: (type: string | null | undefined) => ZonePattern;
+export declare const roomPoints: (room: FloorPlanLayers) => FloorPlanLayerPoint[];
+export declare const roomRuns: (room: FloorPlanLayers) => FloorPlanLayerRun[];
+export declare const roomZones: (room: FloorPlanLayers) => FloorPlanLayerZone[];
+/** Does the room have anything in the trades' layers? */
+export declare const hasLayers: (room: FloorPlanLayers) => boolean;
+/** Every layer key the plan uses, each once: the catalogue's layers first in their order, then the rest by key. */
+export declare const layersUsed: (plan: FloorPlanDocument) => string[];
+/** How many elements each layer has in the plan. */
+export declare const layerCounts: (plan: FloorPlanDocument) => Record<string, number>;
+/** The length of a path, in metres. */
+export declare const pathLength: (path: readonly FloorPlanPoint[]) => number;
+/** The area of a zone, in m². On a wall the openings that stand in the zone are taken out. */
+export declare const zoneArea: (zone: Pick<FloorPlanLayerZone, "surface" | "outline" | "start" | "end" | "bottom" | "top">, openings?: readonly FloorPlanOpening[]) => number;
+/** The room with the lengths of its runs and the areas of its zones computed from the geometry — for showing; the server's are the answer. */
+export declare const withLayerMeasures: <R extends FloorPlanRoom>(room: R) => R;
+/** The place an element is counted to lie at: a point's position, the middle of a run or a zone. */
+export declare const layerElementMiddle: (kind: FloorPlanLayerKind, element: FloorPlanLayerPoint | FloorPlanLayerRun | FloorPlanLayerZone) => FloorPlanPoint;
+/** The wall nearest a place and the place on it; null when no wall is within `reach`. */
+export declare const nearestWall: (room: Pick<FloorPlanRoom, "walls">, place: FloorPlanPoint, reach?: number) => {
+    wall: FloorPlanWall;
+    point: FloorPlanPoint;
+} | null;
+/**
+ * The room's layers after some of its walls moved: what sits on a wall — a
+ * point mounted on it, a zone on it, the places of a run that goes along
+ * it — follows the wall. What sits in the floor or the ceiling stays.
+ */
+export declare const layersFollowingWalls: (room: FloorPlanRoom, walls: readonly FloorPlanWall[], moved: ReadonlySet<string>, 
+/** Per wall: how far its start moved along the wall's own line — the same number the openings on it are put back with. */
+startShift?: ReadonlyMap<string, number>) => FloorPlanLayers;
+/** The layers of one part of a divided room: every element goes to the part it lies in. */
+export declare const layersInPart: (room: FloorPlanRoom, part: number, partOf: (place: FloorPlanPoint) => number) => FloorPlanLayers;
+/** The layers of two rooms that became one; null when the room would hold more than a room can. */
+export declare const layersMerged: (room: FloorPlanRoom, other: FloorPlanRoom) => FloorPlanLayers | null;
+/** What a new element is: its layer, and its type or — without one — the text the person wrote. */
+export interface NewLayerElement {
+    id: string;
+    layer: string;
+    type: string | null;
+    label?: string | null;
+}
+/**
+ * A new point at `at`. Near a wall (0.3 m) a type that can sit on a wall is
+ * put on the wall's line; otherwise it sits where the type usually does and
+ * is allowed to. The height is the type's usual one.
+ */
+export declare const addLayerPoint: <R extends FloorPlanRoom>(room: R, element: NewLayerElement, at: FloorPlanPoint) => R;
+/** Moves a point to `to`. A point on a wall stays on a wall: it goes to the nearest wall's line. */
+export declare const moveLayerPoint: <R extends FloorPlanRoom>(room: R, id: string, to: FloorPlanPoint) => R;
+/** Moves a run or a zone on a floor or a ceiling so that its middle stands at `to`. A zone on a wall is not moved this way. */
+export declare const moveLayerElement: <R extends FloorPlanRoom>(room: R, kind: FloorPlanLayerKind, id: string, to: FloorPlanPoint) => R;
+/** A new run through `path` (2–50 places). */
+export declare const addLayerRun: <R extends FloorPlanRoom>(room: R, element: NewLayerElement, path: readonly FloorPlanPoint[], mount?: FloorPlanLayerMount | null) => R;
+/** A new zone on the floor or the ceiling with the corners `outline` (3–50). */
+export declare const addLayerZone: <R extends FloorPlanRoom>(room: R, element: NewLayerElement, surface: "floor" | "ceiling", outline: readonly FloorPlanPoint[]) => R;
+/** A new zone on the whole floor or the whole ceiling of the room. */
+export declare const addLayerZoneOnWholeSurface: <R extends FloorPlanRoom>(room: R, element: NewLayerElement, surface: "floor" | "ceiling") => R;
+/** A new zone on a wall, end to end, from the floor up to 1.2 m — or to the wall's height when it is lower. */
+export declare const addLayerZoneOnWall: <R extends FloorPlanRoom>(room: R, element: NewLayerElement, wallId: string) => R;
+/** What a person can change about an element after it is drawn. */
+export interface LayerElementChange {
+    layer?: string;
+    type?: string | null;
+    label?: string | null;
+    mount?: FloorPlanLayerMount | null;
+    height?: number | null;
+    bottom?: number;
+    top?: number;
+}
+/**
+ * Changes an element. A type is a key from the element's own list, and an
+ * element is never left with neither a type nor a label. Heights are kept
+ * inside 0–20 m, and a wall zone's top stays above its bottom.
+ */
+export declare const updateLayerElement: <R extends FloorPlanRoom>(room: R, kind: FloorPlanLayerKind, id: string, change: LayerElementChange) => R;
+export declare const deleteLayerElement: <R extends FloorPlanRoom>(room: R, kind: FloorPlanLayerKind, id: string) => R;
+export declare const findLayerElement: (room: FloorPlanLayers, kind: FloorPlanLayerKind, id: string) => FloorPlanLayerPoint | FloorPlanLayerRun | FloorPlanLayerZone | null;
+export interface LayerHit {
+    kind: FloorPlanLayerKind;
+    roomId: string;
+    elementId: string;
+}
+/**
+ * The element of a layer at a place: a point first (it is the smallest),
+ * then a run, then a zone — the topmost of each. A zone on a floor is hit
+ * anywhere inside it, a zone on a wall along its line. Elements of a hidden
+ * layer are not there.
+ */
+export declare const hitLayerElement: (plan: FloorPlanDocument, place: FloorPlanPoint, tolerance: number, hidden?: ReadonlySet<string>) => LayerHit | null;
+/** The room a place is in: the one whose floor it lies on, otherwise the one whose middle is nearest. Null for a plan without rooms. */
+export declare const roomAt: (plan: FloorPlanDocument, place: FloorPlanPoint) => FloorPlanRoom | null;
+/**
+ * What the trades' layers are called (SIGN-2034): the types of the
+ * catalogue, and the texts of the layer panel and the drawing tools — one
+ * file per language in `texts/layers`. The names of the trades themselves
+ * are not here: the platform's trade list has them, and the app passes them
+ * in. A text with a placeholder (`{layer}`) is filled with
+ * `fillFloorPlanText`.
+ */
+export interface FloorPlanLayerTexts {
+    /** Per list: catalogue type → name. */
+    points: Record<string, string>;
+    runs: Record<string, string>;
+    zones: Record<string, string>;
+    kinds: Record<FloorPlanLayerKind, string>;
+    /** An element without a type: «Own point». */
+    custom: Record<FloorPlanLayerKind, string>;
+    mounts: Record<FloorPlanLayerMount, string>;
+    surfaces: Record<FloorPlanLayerMount, string>;
+    panel: {
+        title: string;
+        empty: string;
+        more: string;
+        /** `{layer}`. */
+        show: string;
+        hide: string;
+        drawIn: string;
+        active: string;
+        /** `{count}`. */
+        count: string;
+    };
+    legend: string;
+    tools: {
+        title: string;
+        point: string;
+        run: string;
+        zone: string;
+        type: string;
+        where: string;
+        wholeFloor: string;
+        wholeCeiling: string;
+        partOfFloor: string;
+        partOfCeiling: string;
+        onWall: string;
+        label: string;
+        done: string;
+        stop: string;
+        selectLayerFirst: string;
+    };
+    hints: {
+        point: string;
+        run: string;
+        zone: string;
+        wall: string;
+        undo: string;
+    };
+    fields: {
+        layer: string;
+        type: string;
+        noType: string;
+        label: string;
+        mount: string;
+        notStated: string;
+        height: string;
+        bottom: string;
+        top: string;
+        length: string;
+        area: string;
+        delete: string;
+    };
+    /** `{name}`, `{room}`. */
+    item: string;
+}
+/** The texts in the user's language (`no`, `sv`, `pt-BR`), with the source language as the reserve. */
+export declare const floorPlanLayerTexts: (locale?: string | null) => FloorPlanLayerTexts;
+/**
+ * What an element is called: the name of its type, the text the person
+ * wrote when it has no type, and «Own point» when it has neither a known
+ * type nor a text. The text is shown, never read (SIGN-1899).
+ */
+export declare const layerElementName: (texts: FloorPlanLayerTexts, kind: FloorPlanLayerKind, element: {
+    type: string | null;
+    label: string | null;
+}) => string;
+/** A layer a person can draw in: a trade from the platform's trade list, with its name in the user's language. */
+export interface FloorPlanLayerOption {
+    /** The trade key. */
+    key: string;
+    name: string;
+}
+/**
+ * The layers the editor offers (SIGN-2034), handed from the work surface to
+ * the parts that name a layer. The app owns the list — the trades are the
+ * platform's, read from core — and gives the company's own trades first.
+ */
+export interface FloorPlanLayerChoices {
+    /** The layers shown at once: the company's own trades. */
+    layers: readonly FloorPlanLayerOption[];
+    /** The rest of the platform's trades, behind «More trades». */
+    more: readonly FloorPlanLayerOption[];
+}
+export declare const FLOOR_PLAN_LAYER_CHOICES: InjectionKey<ComputedRef<FloorPlanLayerChoices | null>>;
+/** The name of a layer: the trade's name when the app has it, otherwise the key itself — never a guess. */
+export declare const layerName: (choices: FloorPlanLayerChoices | null, key: string) => string;
+
 /* ---------- The furniture symbols (floorPlanFurniture.ts) ---------- */
 
 /**
@@ -1059,7 +1435,9 @@ export declare const readableInk: (color: string | null | undefined) => string |
  * change the app does not know is left unmarked; it is not guessed.
  */
 /** What an element is (`elementType`). */
-export declare const SKETCH_ELEMENT_TYPES: readonly ["room", "wall", "opening", "object"]
+export declare const SKETCH_ELEMENT_TYPES: readonly ["room", "wall", "opening", "object", "point", "run", "zone"]
+/** The shape a mark on an element of a layer takes (SIGN-2034). */
+export declare const layerElementShape: (kind: FloorPlanLayerKind, element: FloorPlanLayerPoint | FloorPlanLayerRun | FloorPlanLayerZone) => FloorPlanGhost["shape"] | null
 export type SketchElementType = (typeof SKETCH_ELEMENT_TYPES)[number]
 export declare const toSketchElementType: (type: string | null | undefined) => SketchElementType | null
 /** How an element differs from the rooms the sketch started from (`change`). */
@@ -1489,6 +1867,43 @@ export interface FloorPlanEditor<P extends FloorPlanDocument = FloorPlanDocument
   splitRoom: (roomId: string, from: FloorPlanPoint, to: FloorPlanPoint, name: string, via?: readonly FloorPlanPoint[]) => boolean
   /** Slår rommet sammen med et rom det møter langs en kant; rommet som består blir valgt. Usann når de ikke møtes. */
   mergeRooms: (roomId: string, otherRoomId: string) => boolean
+  /** The trades' layers (SIGN-2034): the layer the person draws in. Null until one is picked. */
+  activeLayer: Ref<string | null>
+  /** The layers that are not shown. The app keeps them between visits. */
+  hiddenLayers: Ref<string[]>
+  /** Shows a hidden layer, hides a shown one. The layer that is drawn in is always shown. */
+  toggleLayer: (layer: string) => void
+  /** What is being drawn in a layer; null when the drawing selects as usual. */
+  tool: Ref<FloorPlanLayerTool | null>
+  /** Starts drawing: every place pressed in the drawing is now a place of this element. The layer becomes the one drawn in, and is shown. */
+  startTool: (tool: Omit<FloorPlanLayerTool, 'path'>) => void
+  /**
+   * A place is pressed while a tool is on. A point is put there at once (and the tool stays on, for the next one). A
+   * run and a zone get one more place. A zone on a wall is put on the wall nearest the place (within `reach`).
+   */
+  placeAt: (point: FloorPlanPoint, reach?: number) => void
+  /** The run or the zone that is drawn is done; it is selected and the tool stays on. False when it has too few places. */
+  finishTool: () => boolean
+  /** Takes the last place of what is drawn away. */
+  undoToolPlace: () => void
+  /** Stops drawing. */
+  stopTool: () => void
+  /** A zone on the whole floor or the whole ceiling of a room; it is selected. */
+  addZoneOnWholeSurface: (roomId: string, element: { layer: string; type: string | null; label?: string | null }, surface: 'floor' | 'ceiling') => void
+  /** Changes the selected point, run or zone. */
+  updateLayerElement: (selection: FloorPlanSelection, change: LayerElementChange) => void
+}
+/** An element of a layer that is being drawn. */
+export interface FloorPlanLayerTool {
+  kind: FloorPlanLayerKind
+  layer: string
+  /** A key from the catalogue of the kind; null = only the label. */
+  type: string | null
+  label?: string | null
+  /** A zone: the surface it is on. `wall`: one press on a wall puts it there. */
+  surface?: 'floor' | 'ceiling' | 'wall'
+  /** The places set so far — of a run, or of a zone on a floor or a ceiling. */
+  path: FloorPlanPoint[]
 }
 export interface FloorPlanSplit {
   roomId: string
@@ -1548,7 +1963,7 @@ export type Vec3 = [number, number, number]
 /** En farge som tre tall mellom 0 og 1 (sRGB). */
 export type Rgb = [number, number, number]
 /** `ghost` (SIGN-2014): a wall or an object a sketch has removed, drawn translucent where it stood. */
-export type FloorPlan3dMeshKind = 'floor' | 'wall' | 'pane' | 'object' | 'ceiling' | 'roof' | 'door' | 'ghost'
+export type FloorPlan3dMeshKind = 'floor' | 'wall' | 'pane' | 'object' | 'ceiling' | 'roof' | 'door' | 'ghost' | 'layer'
 export interface FloorPlan3dMesh {
   kind: FloorPlan3dMeshKind
   roomId: string
@@ -1683,6 +2098,8 @@ export declare const objectElevation: (object: Pick<FloorPlanObject, "elevation"
  */
 export declare const buildFloorPlan3d: (plan: FloorPlanDocument, tones?: FloorPlan3dTones, options?: {
   marks?: FloorPlan3dMarks | null
+  /** The trades' layers (SIGN-2034): with this the markers of their points, runs and zones are in the scene, but for the hidden layers. */
+  layers?: { hidden?: readonly string[] } | null
 }) => FloorPlan3dScene
 export interface FloorPlan3dCamera {
   position: Vec3
@@ -1790,6 +2207,10 @@ export interface PlanImageInput {
   theme: NkProductTheme
   /** How many times their size on a screen the drawing's texts and lines are drawn. Default `PLAN_IMAGE_MAGNIFICATION`. */
   magnification?: number
+  /** The trades' layers that are not shown (SIGN-2034): the picture shows what the person sees. */
+  hiddenLayers?: readonly string[]
+  /** Trade key → the trade's name in the person's language, for the legend of the layers the picture shows. */
+  layerNames?: Readonly<Record<string, string>>
 }
 /**
  * The plan as one standalone SVG of `PLAN_IMAGE_WIDTH` × `PLAN_IMAGE_HEIGHT`:
@@ -1939,7 +2360,37 @@ type FloorPlanDrawingProps = {
    * Off by default — a plan seen from above shows no ceiling, and the colour is seen in the 3D view.
    */
   showCeilingColor?: boolean
+  /** The trades' layers that are not shown (SIGN-2034): their points, runs and zones are neither drawn nor hit. */
+  hiddenLayers?: readonly string[]
+  /**
+   * Drawing mode (only with `interactive`, SIGN-2034): an element of a layer is being drawn. Every press is a place
+   * (`place`) instead of a selection; `path` is the places set so far.
+   */
+  tool?: { kind: 'point' | 'run' | 'zone'; layer: string; path: readonly FloorPlanPoint[] } | null
 }
+/**
+ * The legend of the trades' layers in a drawing (SIGN-2034): one entry per
+ * layer the plan uses — its colour and the trade's name (`names`: trade key
+ * → name, from the app). With `toggle` each entry hides or shows its layer
+ * (`update:hidden`). A plan without layers has no legend.
+ */
+type FloorPlanLayerLegendProps = {
+  plan: FloorPlanDocument
+  locale: string
+  names?: Readonly<Record<string, string>>
+  hidden?: readonly string[]
+  toggle?: boolean
+}
+export declare const FloorPlanLayerLegend: import("vue").DefineComponent<FloorPlanLayerLegendProps, {}, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {
+  "update:hidden": (hidden: string[]) => any
+}, string, import("vue").PublicProps, Readonly<FloorPlanLayerLegendProps> & Readonly<{
+  "onUpdate:hidden"?: ((hidden: string[]) => any) | undefined
+}>, {
+  toggle: boolean
+  hidden: readonly string[]
+  names: Readonly<Record<string, string>>
+}, {}, {}, {}, string, import("vue").ComponentProvideOptions, false, {}, any>
+
 export declare const FloorPlanDrawing: import("vue").DefineComponent<FloorPlanDrawingProps, {}, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {
   select: (selection: FloorPlanSelection | null) => any
   drag: (payload: {
@@ -1958,6 +2409,10 @@ export declare const FloorPlanDrawing: import("vue").DefineComponent<FloorPlanDr
   splitPick: (point: FloorPlanPoint, reach: number) => any
   splitUndo: () => any
   splitCancel: () => any
+  place: (point: FloorPlanPoint, reach: number) => any
+  toolDone: () => any
+  toolUndo: () => any
+  toolCancel: () => any
 }, string, import("vue").PublicProps, Readonly<FloorPlanDrawingProps> & Readonly<{
   onSelect?: ((selection: FloorPlanSelection | null) => any) | undefined
   onDrag?: ((payload: {
@@ -1976,6 +2431,10 @@ export declare const FloorPlanDrawing: import("vue").DefineComponent<FloorPlanDr
   onSplitPick?: ((point: FloorPlanPoint, reach: number) => any) | undefined
   onSplitUndo?: (() => any) | undefined
   onSplitCancel?: (() => any) | undefined
+  onPlace?: ((point: FloorPlanPoint, reach: number) => any) | undefined
+  onToolDone?: (() => any) | undefined
+  onToolUndo?: (() => any) | undefined
+  onToolCancel?: (() => any) | undefined
 }>, {
   compact: boolean
   maxHeight: number
@@ -1989,6 +2448,8 @@ export declare const FloorPlanDrawing: import("vue").DefineComponent<FloorPlanDr
   marks: FloorPlanMarks | null
   magnification: number
   showCeilingColor: boolean
+  hiddenLayers: readonly string[]
+  tool: { kind: 'point' | 'run' | 'zone'; layer: string; path: readonly FloorPlanPoint[] } | null
 }, {}, {}, {}, string, import("vue").ComponentProvideOptions, false, {}, any>
 
 /**
@@ -2024,6 +2485,8 @@ type FloorPlan3dViewProps = {
   locale: string
   /** What a sketch has changed (SIGN-2014). Without it nothing is marked. */
   marks?: FloorPlan3dMarks | null
+  /** The trades' layers that are not shown (SIGN-2034). */
+  hiddenLayers?: readonly string[]
 }
 type FloorPlan3dViewStatus = 'loading' | 'ready' | 'unavailable' | 'error'
 export declare const FloorPlan3dView: import("vue").DefineComponent<FloorPlan3dViewProps, {
@@ -2031,6 +2494,7 @@ export declare const FloorPlan3dView: import("vue").DefineComponent<FloorPlan3dV
   status: import("vue").Ref<FloorPlan3dViewStatus, FloorPlan3dViewStatus>
 }, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {}, string, import("vue").PublicProps, Readonly<FloorPlan3dViewProps> & Readonly<{}>, {
   marks: FloorPlan3dMarks | null
+  hiddenLayers: readonly string[]
 }, {}, {}, {}, string, import("vue").ComponentProvideOptions, false, {}, any>
 
 export declare const FloorPlanEditorWorkspace: <P extends FloorPlanDocument>(props: NonNullable<Awaited<typeof setup>>["props"], ctx?: FloorPlanPrettify<Pick<NonNullable<Awaited<typeof setup>>, "attrs" | "emit" | "slots">>, exposed?: NonNullable<Awaited<typeof setup>>["expose"], setup?: Promise<{
@@ -2040,6 +2504,13 @@ export declare const FloorPlanEditorWorkspace: <P extends FloorPlanDocument>(pro
     drawingLabel: string
     /** The user's UI locale (`no`, `sv`, `pt-BR`): the language of the texts, and how the measurements are written. */
     locale: string
+    /**
+     * The trades' layers the person can draw in (SIGN-2034): the company's own trades, with their names in the user's
+     * language. Without them the editor has no layer panel — the editor of a floor plan from the site survey.
+     */
+    layers?: readonly FloorPlanLayerOption[]
+    /** The rest of the platform's trades, offered behind «More trades». */
+    moreLayers?: readonly FloorPlanLayerOption[]
   } & {
     onSplitRefused?: ((message: string) => any) | undefined
     onSave?: (() => any) | undefined

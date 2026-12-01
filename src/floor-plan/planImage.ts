@@ -3,6 +3,7 @@ import { cssVariables } from '../tokens/css'
 import type { NkProductTheme } from '../tokens/types'
 import { buildVuetifyThemes } from '../tokens/vuetify'
 import FloorPlanDrawing from './FloorPlanDrawing.vue'
+import { layerTone, layersUsed } from './floorPlanLayers'
 import type { FloorPlanRoom } from './model'
 import type { FloorPlanMarks, SketchChangeTone } from './sketchMarks'
 
@@ -70,7 +71,19 @@ export interface PlanImageInput {
   theme: NkProductTheme
   /** How many times their size on a screen the drawing's texts and lines are drawn. Default `PLAN_IMAGE_MAGNIFICATION`. */
   magnification?: number
+  /** The trades' layers that are not shown (SIGN-2034): the picture shows what the person sees. */
+  hiddenLayers?: readonly string[]
+  /**
+   * Trade key → the trade's name in the person's language, for the legend of the layers the picture shows. The app
+   * has them from the platform's trade list. A layer without a name is shown by its key.
+   */
+  layerNames?: Readonly<Record<string, string>>
 }
+
+/** The room one layer gets in the legend: a dot and the trade's name. */
+const LAYER_LEGEND_SLOT = 245
+const LAYER_LEGEND_PER_ROW = 6
+const LAYER_LEGEND_ROW = 52
 
 /** The properties that decide how a piece of the drawing looks. Read from the screen, written into the copy. */
 const PAINT_PROPERTIES = [
@@ -225,7 +238,10 @@ export const renderPlanSvg = async (input: PlanImageInput): Promise<string> => {
   const legend = (input.legend ?? []).filter((entry) => entry.count > 0)
   const areaWidth = PLAN_IMAGE_WIDTH - MARGIN * 2
   const areaTop = MARGIN + HEADING_HEIGHT
-  const areaHeight = PLAN_IMAGE_HEIGHT - areaTop - MARGIN - (legend.length > 0 ? LEGEND_HEIGHT : 0)
+  const hiddenLayers = new Set(input.hiddenLayers ?? [])
+  const layers = layersUsed({ rooms: [...input.rooms] }).filter((layer) => !hiddenLayers.has(layer))
+  const layerRows = Math.ceil(layers.length / LAYER_LEGEND_PER_ROW)
+  const areaHeight = PLAN_IMAGE_HEIGHT - areaTop - MARGIN - (legend.length > 0 ? LEGEND_HEIGHT : 0) - layerRows * LAYER_LEGEND_ROW
 
   const host = createLightHost(areaWidth, input.theme)
 
@@ -238,6 +254,7 @@ export const renderPlanSvg = async (input: PlanImageInput): Promise<string> => {
         label: input.heading,
         locale: input.locale,
         marks: input.marks ?? null,
+        hiddenLayers: [...hiddenLayers],
         maxHeight: areaHeight,
         magnification: input.magnification ?? PLAN_IMAGE_MAGNIFICATION,
       }),
@@ -301,6 +318,18 @@ export const renderPlanSvg = async (input: PlanImageInput): Promise<string> => {
 
       label.textContent = `${entry.label} ${entry.count}`
       root.appendChild(line)
+      root.appendChild(label)
+    })
+
+    // The layers the picture shows, above the legend of what is changed: a dot in the layer's colour and the trade's name.
+    layers.forEach((layer, index) => {
+      const x = MARGIN + (index % LAYER_LEGEND_PER_ROW) * LAYER_LEGEND_SLOT
+      const y = PLAN_IMAGE_HEIGHT - MARGIN - 12 - (legend.length > 0 ? LEGEND_HEIGHT : 0) - (layerRows - 1 - Math.floor(index / LAYER_LEGEND_PER_ROW)) * LAYER_LEGEND_ROW
+      const dot = svgElement('circle', { cx: x + 12, cy: y - 10, r: 11, style: `fill: ${layerTone(layer)}` })
+      const label = svgElement('text', { x: x + 34, y, style: `fill: ${colours.secondary}; font-family: ${fontFamily}; font-size: 26px` })
+
+      label.textContent = input.layerNames?.[layer] ?? layer
+      root.appendChild(dot)
       root.appendChild(label)
     })
 

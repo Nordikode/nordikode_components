@@ -1,5 +1,8 @@
 <script setup lang="ts" generic="P extends FloorPlanDocument">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
+import FloorPlanLayerPanel from './FloorPlanLayerPanel.vue'
+import { FLOOR_PLAN_LAYER_CHOICES, type FloorPlanLayerOption } from './floorPlanLayerOptions'
+import { floorPlanLayerTexts } from './floorPlanLayerTexts'
 import FloorPlanDrawing from './FloorPlanDrawing.vue'
 import FloorPlanInspector from './FloorPlanInspector.vue'
 import type { FloorPlanEditor } from './useFloorPlanEditor'
@@ -31,6 +34,13 @@ const props = defineProps<{
   drawingLabel: string
   /** The user's UI locale (`no`, `sv`, `pt-BR`): the language of the texts, and how the measurements are written. */
   locale: string
+  /**
+   * The trades' layers the person can draw in (SIGN-2034): the company's own trades, with their names in the user's
+   * language. Without them the editor has no layer panel — the editor of a floor plan from the site survey.
+   */
+  layers?: readonly FloorPlanLayerOption[]
+  /** The rest of the platform's trades, offered behind «More trades». */
+  moreLayers?: readonly FloorPlanLayerOption[]
 }>()
 
 const emit = defineEmits<{
@@ -41,6 +51,27 @@ const emit = defineEmits<{
 }>()
 
 const text = computed(() => floorPlanEditorTexts(props.locale))
+const layerText = computed(() => floorPlanLayerTexts(props.locale))
+
+/** The layers, for every part of the editor that names one. Null: this editor has no layers. */
+const layerChoices = computed(() => (props.layers === undefined ? null : { layers: props.layers, more: props.moreLayers ?? [] }))
+
+provide(FLOOR_PLAN_LAYER_CHOICES, layerChoices)
+
+/** What the next press in the drawing does while something is drawn in a layer. */
+const toolHint = computed(() => {
+  const tool = props.editor.tool.value
+
+  if (tool === null) {
+    return null
+  }
+
+  if (tool.kind === 'zone' && tool.surface === 'wall') {
+    return layerText.value.hints.wall
+  }
+
+  return tool.kind === 'point' || tool.path.length === 0 ? layerText.value.hints[tool.kind] : `${layerText.value.hints[tool.kind]} ${layerText.value.hints.undo}`
+})
 const names = computed(() => floorPlanNames(props.locale))
 
 /** Ett trykk på en piltast i tegningen flytter så mange meter. */
@@ -234,8 +265,14 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onShortcut))
           :locale="locale"
           :max-height="640"
           :plan="plan"
+          :hidden-layers="editor.hiddenLayers.value"
           :selection="selection"
           :split="editor.split.value"
+          :tool="editor.tool.value"
+          @place="editor.placeAt"
+          @tool-cancel="editor.stopTool"
+          @tool-done="editor.finishTool"
+          @tool-undo="editor.undoToolPlace"
           @drag="editor.drag"
           @nudge="editor.nudge"
           @redo="editor.redo"
@@ -250,10 +287,14 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onShortcut))
         <p v-if="editor.split.value" aria-live="polite" class="floor-plan-edit-hint floor-plan-edit-hint--split" data-testid="floor-plan-edit-split-hint">
           {{ editor.split.value.from ? text.split.second : text.split.first }}
         </p>
+        <p v-else-if="toolHint" aria-live="polite" class="floor-plan-edit-hint floor-plan-edit-hint--split" data-testid="floor-plan-edit-tool-hint">{{ toolHint }}</p>
         <p v-else class="floor-plan-edit-hint">{{ fillFloorPlanText(text.keyboardHint, { step: formatLength(NUDGE_STEP, locale) }) }}</p>
       </div>
 
-      <FloorPlanInspector class="floor-plan-edit-inspector" :editor="editor" :locale="locale" @split-refused="splitRefused" />
+      <div class="floor-plan-edit-side">
+        <FloorPlanLayerPanel v-if="layerChoices" class="floor-plan-edit-inspector" :choices="layerChoices" :editor="editor" :locale="locale" />
+        <FloorPlanInspector class="floor-plan-edit-inspector" :editor="editor" :locale="locale" @split-refused="splitRefused" />
+      </div>
     </div>
   </div>
 </template>
@@ -312,6 +353,13 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onShortcut))
 .floor-plan-edit-hint--split {
   color: rgb(var(--v-theme-on-surface));
   font-weight: 600;
+}
+
+.floor-plan-edit-side {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--nk-space-unit) * 2);
+  min-width: 0;
 }
 
 .floor-plan-edit-inspector {

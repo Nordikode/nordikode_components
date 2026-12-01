@@ -14,7 +14,14 @@
  * whose API type drifts from them fails its own type check. They are type
  * aliases, not interfaces, so they behave exactly like the object types an
  * API client generates.
+ *
+ * A room can carry the trades' layers (SIGN-2033): `points`, `runs` and
+ * `zones` — see `floorPlanLayers`. They are optional here: a floor plan from
+ * the site survey has none, and a room read without them is saved without
+ * them, so the server keeps what it has.
  */
+import type { FloorPlanLayerPoint, FloorPlanLayerRun, FloorPlanLayerZone } from './floorPlanLayers'
+
 export type FloorPlanPoint = {
   x: number
   y: number
@@ -94,6 +101,10 @@ export type FloorPlanRoom = {
   walls: FloorPlanWall[]
   openings: FloorPlanOpening[]
   objects: FloorPlanObject[]
+  /** The trades' layers (SIGN-2033). Left out = the room was read without them. */
+  points?: FloorPlanLayerPoint[]
+  runs?: FloorPlanLayerRun[]
+  zones?: FloorPlanLayerZone[]
   measurements: FloorPlanMeasurements
 }
 
@@ -118,6 +129,10 @@ export type FloorPlanRoomInput = {
   walls: FloorPlanWall[]
   openings: FloorPlanOpening[]
   objects: FloorPlanObject[]
+  /** Sent only when the room has the list: a list that is left out is kept by the server, an empty one removes its elements. */
+  points?: FloorPlanLayerPoint[]
+  runs?: FloorPlanLayerRun[]
+  zones?: FloorPlanLayerZone[]
 }
 
 /** Åpningstypene tegningen har egne tegn for; alt annet tegnes som en nøytral åpning. */
@@ -294,4 +309,50 @@ export const toFloorPlanRoomInput = (room: FloorPlanRoom): FloorPlanRoomInput =>
     variant: object.variant ?? null,
     elevation: object.elevation ?? null,
   })),
+  ...(room.points === undefined
+    ? {}
+    : {
+        points: room.points.map((point) => ({
+          id: point.id,
+          layer: point.layer,
+          type: point.type ?? null,
+          label: point.label ?? null,
+          position: { x: point.position.x, y: point.position.y },
+          mount: point.mount,
+          height: point.height ?? null,
+        })),
+      }),
+  ...(room.runs === undefined
+    ? {}
+    : {
+        runs: room.runs.map((run) => ({
+          id: run.id,
+          layer: run.layer,
+          type: run.type ?? null,
+          label: run.label ?? null,
+          path: run.path.map(({ x, y }) => ({ x, y })),
+          mount: run.mount ?? null,
+          height: run.height ?? null,
+          // The server computes the length; it is not part of what is saved.
+          length: null,
+        })),
+      }),
+  ...(room.zones === undefined
+    ? {}
+    : {
+        zones: room.zones.map((zone) => ({
+          id: zone.id,
+          layer: zone.layer,
+          type: zone.type ?? null,
+          label: zone.label ?? null,
+          surface: zone.surface,
+          outline: zone.outline?.map(({ x, y }) => ({ x, y })) ?? null,
+          start: zone.start ? { x: zone.start.x, y: zone.start.y } : null,
+          end: zone.end ? { x: zone.end.x, y: zone.end.y } : null,
+          bottom: zone.bottom ?? null,
+          top: zone.top ?? null,
+          // The server computes the area.
+          area: null,
+        })),
+      }),
 })

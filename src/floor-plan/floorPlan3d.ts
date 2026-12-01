@@ -1,4 +1,5 @@
 import type { FloorPlanDocument, FloorPlanObject, FloorPlanOpening, FloorPlanPoint, FloorPlanRoom, FloorPlanWall } from './model'
+import { layerMeshes } from './floorPlan3dLayers'
 import { toFloorPlanObjectCategory, toFloorPlanOpeningKind, type FloorPlanObjectCategory, type FloorPlanOpeningKind } from './model'
 import { ceilingPieces, ceilingTriangles, profileHeight, slopedProfile } from './floorPlanCeiling'
 import { doorLeaf, openingSeat } from './floorPlanEditing'
@@ -46,7 +47,8 @@ export type Vec3 = [number, number, number]
 export type Rgb = [number, number, number]
 
 /** `ghost` (SIGN-2014): a wall or an object a sketch has removed, drawn translucent where it stood. */
-export type FloorPlan3dMeshKind = 'floor' | 'wall' | 'pane' | 'object' | 'ceiling' | 'roof' | 'door' | 'ghost'
+/** `layer` (SIGN-2034): the marker of a point, a run or a zone of a trade's layer, in the layer's colour. */
+export type FloorPlan3dMeshKind = 'floor' | 'wall' | 'pane' | 'object' | 'ceiling' | 'roof' | 'door' | 'ghost' | 'layer'
 
 export interface FloorPlan3dMesh {
   kind: FloorPlan3dMeshKind
@@ -1009,8 +1011,19 @@ const withMarks = (scene: FloorPlan3dScene, marks: FloorPlan3dMarks, tones: Floo
 export const buildFloorPlan3d = (
   plan: FloorPlanDocument,
   tones: FloorPlan3dTones = DEFAULT_3D_TONES,
-  options: { marks?: FloorPlan3dMarks | null } = {},
+  options: {
+    marks?: FloorPlan3dMarks | null
+    /** The trades' layers (SIGN-2034): with this the markers of their points, runs and zones are in the scene, but for the hidden layers. Without it there are none — the snapshot a picture is made from has none. */
+    layers?: { hidden?: readonly string[] } | null
+  } = {},
 ): FloorPlan3dScene => {
+  if (options.layers) {
+    const scene = buildFloorPlan3d(plan, tones, { marks: options.marks })
+    const all = [...scene.meshes, ...layerMeshes(plan, new Set(options.layers.hidden ?? []))]
+
+    return { meshes: all, bounds: boundsOf(all) }
+  }
+
   const marked = options.marks ?? null
 
   if (marked !== null) {

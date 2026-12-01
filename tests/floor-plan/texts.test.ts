@@ -19,6 +19,7 @@ const fileSets: Record<string, Record<string, Texts>> = {
   names: import.meta.glob<Texts>('../../src/floor-plan/texts/names/*.json', { eager: true, import: 'default' }),
   view3d: import.meta.glob<Texts>('../../src/floor-plan/texts/view3d/*.json', { eager: true, import: 'default' }),
   editor: import.meta.glob<Texts>('../../src/floor-plan/texts/editor/*.json', { eager: true, import: 'default' }),
+  layers: import.meta.glob<Texts>('../../src/floor-plan/texts/layers/*.json', { eager: true, import: 'default' }),
 }
 
 const SOURCE = 'en'
