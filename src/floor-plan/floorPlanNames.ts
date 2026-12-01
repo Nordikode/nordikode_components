@@ -17,6 +17,8 @@ export interface FloorPlanNames {
   furniture: string
   /** The ceiling, where a room's label says its colour (`showCeilingColor`, SIGN-2048). */
   ceiling: string
+  /** What is read aloud when a drawing is zoomed by the keyboard or the host's buttons (SIGN-2075): `{percent}` is the level, written as the language writes a percentage. */
+  zoom: string
   objects: Record<FloorPlanObjectCategory, string>
   openingKinds: Record<FloorPlanOpeningKind, string>
   roomKinds: Record<FloorPlanRoomCategory, string>

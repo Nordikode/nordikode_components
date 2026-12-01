@@ -1,6 +1,7 @@
 {
   "furniture": "Furniture",
   "ceiling": "Ceiling",
+  "zoom": "Zoom {percent}",
   "objects": {
     "storage": "Cabinet",
     "refrigerator": "Refrigerator",

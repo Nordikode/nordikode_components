@@ -1,6 +1,7 @@
 {
   "furniture": "Inventar",
   "ceiling": "Tak",
+  "zoom": "Zoom {percent}",
   "objects": {
     "storage": "Skap",
     "refrigerator": "Kjøleskap",
