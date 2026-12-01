@@ -56,6 +56,42 @@ describe('ContactForm', () => {
     })
   })
 
+  it('is laid out in sections with a heading each, and every section is a surface of its own on a page', () => {
+    const flat = mountForm()
+
+    for (const section of Object.values(texts.form.sections)) {
+      expect(flat.host.textContent).toContain(section.title)
+    }
+
+    expect(flat.host.querySelector('.contact-form--flat')).not.toBeNull()
+    expect(flat.host.querySelectorAll('h3.contact-form-title').length).toBe(5)
+
+    const cards = mountForm({ surface: 'cards', headingTag: 'h2' })
+
+    expect(cards.host.querySelector('.contact-form--cards')).not.toBeNull()
+    expect(cards.host.querySelectorAll('h2.contact-form-title').length).toBe(5)
+  })
+
+  it('neither shows nor sends the contact persons when the owner keeps them somewhere else', async () => {
+    const form = mountForm({
+      hideContactPersons: true,
+      contact: contact('c1', {
+        kind: 'company',
+        name: 'Hansen Bygg AS',
+        contact_persons: [{ name: 'Ola Nordmann', role: null, phone_number: null, email: null }],
+      }),
+    })
+
+    expect(form.host.textContent).not.toContain(texts.form.sections.persons.title)
+    expect(form.host.textContent).not.toContain(texts.fields.addContactPerson)
+
+    buttonByText(form.host, texts.common.save)?.click()
+    await settle()
+
+    // Not sent at all: a save of the form never touches the persons the contact has.
+    expect('contact_persons' in submitted(form)).toBe(false)
+  })
+
   it('starts from the roles and the prefill it is handed: a supplier is a company', () => {
     const form = mountForm({ initialRoles: ['VENDOR'], initialValues: { name: 'Byggkompaniet AS', org_number: '999888777' } })
 

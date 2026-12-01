@@ -16,6 +16,11 @@ export interface ContactListScopeTexts {
   noMatches: string
 }
 
+export interface ContactFormSectionTexts {
+  title: string
+  lead: string
+}
+
 export interface ContactTexts {
   roles: {
     customer: string
@@ -83,6 +88,14 @@ export interface ContactTexts {
     /** `{name}`. */
     deleteConfirm: string
     deleteAction: string
+    /** The form's sections: a heading and one explaining line each. */
+    sections: {
+      who: ContactFormSectionTexts
+      reach: ContactFormSectionTexts
+      address: ContactFormSectionTexts
+      more: ContactFormSectionTexts
+      persons: ContactFormSectionTexts
+    }
   }
   details: {
     title: string
@@ -93,6 +106,25 @@ export interface ContactTexts {
     primary: string
     call: string
     email: string
+    /** `{name}`: the company. */
+    lead: string
+    addTitle: string
+    editTitle: string
+    emptyTitle: string
+    emptyLead: string
+    makePrimary: string
+    edit: string
+    remove: string
+    /** `{name}`: the person. */
+    removeConfirm: string
+    /** `{company}`. */
+    removeMessage: string
+    removeAction: string
+    saveError: string
+    saved: string
+    showAll: string
+    noChannels: string
+    nameHint: string
   }
   quickCreate: {
     name: string
