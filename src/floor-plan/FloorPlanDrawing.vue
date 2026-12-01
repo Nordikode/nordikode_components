@@ -1158,9 +1158,9 @@ const onPointerDown = (event: PointerEvent): void => {
   }
 
   const tolerance = (event.pointerType === 'touch' ? HIT_TOLERANCE_TOUCH : HIT_TOLERANCE) / drawing.scale
-  // What a trade drew lies on top of the room, so it is what a press finds first.
-  // Where the drawing only picks — for the conversation — the layers are not picked yet (SIGN-2036): the room under them is.
-  const onLayer = editing.value ? hitLayerElement(props.plan, point, tolerance, hiddenLayerSet.value) : null
+  // What a trade drew lies on top of the room, so it is what a press finds first — also where the drawing only
+  // picks: the conversation of a sketch can be told «move this one» about a socket or a pipe (SIGN-2036).
+  const onLayer = hitLayerElement(props.plan, point, tolerance, hiddenLayerSet.value)
   // Where the drawing only picks, a corner is not something to pick — and nothing is dragged.
   const hit: FloorPlanSelection | null =
     onLayer !== null ? { kind: onLayer.kind, roomId: onLayer.roomId, elementId: onLayer.elementId } : hitTest(props.plan, point, tolerance, props.selection?.roomId ?? null, editing.value)

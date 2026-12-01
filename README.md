@@ -551,6 +551,10 @@ import { FloorPlanDrawing, FloorPlanEditorWorkspace, useFloorPlanEditor, type Fl
     holds the symbols and is this package's own. A new type is a line in the
     catalogue, a name in `texts/layers/<language>.json` and a symbol — never a
     rule that reads a label.
+  - With `interactive="pick"` a press finds a point, a run or a zone before the
+    room under it (since 0.106.0 — SIGN-2036), so the conversation of a sketch
+    can be told «move this one»; `marks.picked` outlines them like anything
+    else that is pointed at. A hidden layer is never hit.
   - The drawing and the 3D view draw the layers by themselves; `hiddenLayers`
     takes the layers that are not shown. `FloorPlanLayerLegend` is the legend
     (colour → the trade's name, with `toggle` to hide and show).

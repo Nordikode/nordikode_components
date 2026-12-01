@@ -358,6 +358,30 @@ describe('the drawing', () => {
     expect(hitLayerElement(plan, { x: 2, y: 2 }, 0.05)).toBeNull()
   })
 
+  it('where the drawing only picks, a press finds what a trade drew — and the room under a hidden layer (SIGN-2036)', async () => {
+    const numbers = (text: string | null | undefined): number[] => (text ?? '').match(/-?\d+(\.\d+)?/g)?.map(Number) ?? []
+    const pick = async (props: Record<string, unknown>) => {
+      const selected: unknown[] = []
+      const { el } = await mount(planOf(layeredBathroom()), { interactive: 'pick', onSelect: (selection: unknown) => selected.push(selection), ...props })
+      const svg = el.querySelector<SVGSVGElement>('svg')!
+      const [x, y, scale] = numbers(svg.querySelector('.fp-plan')?.getAttribute('transform'))
+
+      // The floor drain, in the middle of the floor.
+      svg.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerId: 1, pointerType: 'mouse', clientX: 1.2 * scale + x, clientY: 1.3 * scale + y }))
+      await flush()
+
+      return { selected, svg }
+    }
+
+    expect((await pick({})).selected).toEqual([{ kind: 'point', roomId: 'room-bad', elementId: 'point-drain' }])
+    expect((await pick({ hiddenLayers: ['plumbing'] })).selected).toEqual([{ kind: 'room', roomId: 'room-bad' }])
+
+    // What the person pointed at is outlined like anything else they point at.
+    const { svg } = await pick({ marks: { elements: {}, ghosts: [], attention: [], picked: ['point:point-drain', 'zone:zone-tiles'] } })
+
+    expect([...svg.querySelectorAll('.fp-picked')].map((mark) => mark.getAttribute('data-picked'))).toEqual(['point:point-drain', 'zone:zone-tiles'])
+  })
+
   it('marks a point a sketch has added and shows where a removed one sat', () => {
     const rooms = [layeredBathroom()]
     const baseRooms = [{ ...layeredBathroom(), points: [{ ...element('point-old', 'plumbing', 'stop_valve'), position: { x: 0.3, y: 2.3 }, mount: 'floor', height: null }] }]
