@@ -1,0 +1,129 @@
+{
+  "points": {
+    "socket": "Gniazdo",
+    "socket_double": "Gniazdo podwójne",
+    "switch": "Włącznik",
+    "dimmer": "Ściemniacz",
+    "light_ceiling": "Lampa sufitowa",
+    "light_wall": "Kinkiet",
+    "spotlight": "Oczko",
+    "junction_box": "Puszka rozgałęźna",
+    "distribution_board": "Rozdzielnica",
+    "data_outlet": "Gniazdo sieciowe",
+    "thermostat": "Termostat",
+    "smoke_detector": "Czujnik dymu",
+    "ev_charger": "Ładowarka do auta",
+    "water_tap": "Kran",
+    "water_outlet": "Punkt wodny",
+    "drain_outlet": "Odpływ",
+    "floor_drain": "Odpływ podłogowy",
+    "stop_valve": "Zawór odcinający",
+    "water_meter": "Wodomierz",
+    "water_heater": "Podgrzewacz wody",
+    "manifold_cabinet": "Szafka rozdzielacza",
+    "radiator": "Grzejnik",
+    "supply_valve": "Nawiewnik",
+    "extract_valve": "Wywiewnik",
+    "wall_vent": "Kratka ścienna",
+    "roof_hood": "Wywiewka dachowa",
+    "ventilation_unit": "Centrala wentylacyjna",
+    "kitchen_hood": "Okap",
+    "heat_pump_indoor": "Pompa ciepła, jednostka wewnętrzna",
+    "heat_pump_outdoor": "Pompa ciepła, jednostka zewnętrzna",
+    "blocking": "Wzmocnienie"
+  },
+  "runs": {
+    "cable": "Kabel",
+    "conduit": "Peszel",
+    "cable_tray": "Koryto kablowe",
+    "water_pipe_cold": "Rura zimnej wody",
+    "water_pipe_hot": "Rura ciepłej wody",
+    "waste_pipe": "Rura kanalizacyjna",
+    "heating_pipe": "Rura grzewcza",
+    "duct_supply": "Kanał nawiewny",
+    "duct_extract": "Kanał wywiewny",
+    "refrigerant_pipe": "Rura chłodnicza"
+  },
+  "zones": {
+    "tiles": "Płytki",
+    "membrane": "Hydroizolacja",
+    "paint": "Malowanie",
+    "wallpaper": "Tapeta",
+    "filler": "Szpachla",
+    "flooring": "Wykładzina podłogowa",
+    "underfloor_heating": "Ogrzewanie podłogowe",
+    "panelling": "Boazeria",
+    "insulation": "Izolacja",
+    "demolition": "Rozbiórka"
+  },
+  "kinds": {
+    "point": "Punkt",
+    "run": "Trasa",
+    "zone": "Strefa"
+  },
+  "custom": {
+    "point": "Własny punkt",
+    "run": "Własna trasa",
+    "zone": "Własna strefa"
+  },
+  "mounts": {
+    "wall": "Na ścianie",
+    "floor": "W podłodze",
+    "ceiling": "W suficie"
+  },
+  "surfaces": {
+    "wall": "Ściana",
+    "floor": "Podłoga",
+    "ceiling": "Sufit"
+  },
+  "panel": {
+    "title": "Warstwy",
+    "empty": "Wybierz warstwę, aby w niej rysować.",
+    "more": "Więcej branż",
+    "show": "Pokaż {layer}",
+    "hide": "Ukryj {layer}",
+    "drawIn": "Rysuj w {layer}",
+    "active": "Rysujesz w tej warstwie",
+    "count": "{count} narysowane"
+  },
+  "legend": "Warstwy na rysunku",
+  "tools": {
+    "title": "Rysuj w warstwie",
+    "point": "Punkt",
+    "run": "Trasa",
+    "zone": "Strefa",
+    "type": "Typ",
+    "where": "Gdzie",
+    "wholeFloor": "Cała podłoga",
+    "wholeCeiling": "Cały sufit",
+    "partOfFloor": "Część podłogi",
+    "partOfCeiling": "Część sufitu",
+    "onWall": "Ściana",
+    "label": "Co to jest?",
+    "done": "Gotowe",
+    "stop": "Zakończ rysowanie",
+    "selectLayerFirst": "Najpierw wybierz warstwę"
+  },
+  "hints": {
+    "point": "Naciśnij w miejscu montażu. Blisko ściany trafi na ścianę.",
+    "run": "Naciskaj punkt po punkcie. Naciśnij Gotowe lub Enter, gdy trasa jest narysowana.",
+    "zone": "Naciskaj narożnik po narożniku. Naciśnij Gotowe lub Enter, gdy strefa jest narysowana.",
+    "wall": "Naciśnij ścianę, na której leży strefa.",
+    "undo": "Backspace usuwa ostatni punkt. Esc kończy."
+  },
+  "fields": {
+    "layer": "Warstwa",
+    "type": "Typ",
+    "noType": "Bez typu, tylko tekst",
+    "label": "Tekst",
+    "mount": "Miejsce",
+    "notStated": "Nie podano",
+    "height": "Wysokość nad podłogą",
+    "bottom": "Od wysokości",
+    "top": "Do wysokości",
+    "length": "Długość",
+    "area": "Powierzchnia",
+    "delete": "Usuń"
+  },
+  "item": "{name} w {room}"
+}

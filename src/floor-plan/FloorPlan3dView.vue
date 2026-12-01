@@ -49,8 +49,10 @@ const props = withDefaults(
     locale: string
     /** What a sketch has changed (SIGN-2014). Without it nothing is marked. */
     marks?: FloorPlan3dMarks | null
+    /** The trades' layers that are not shown (SIGN-2034). */
+    hiddenLayers?: readonly string[]
   }>(),
-  { marks: null },
+  { marks: null, hiddenLayers: () => [] },
 )
 
 const text = computed(() => floorPlan3dTexts(props.locale))
@@ -109,7 +111,7 @@ const tones = computed<FloorPlan3dTones>(() => {
   }
 })
 
-const scene = computed(() => buildFloorPlan3d(props.plan, tones.value, { marks: props.marks }))
+const scene = computed(() => buildFloorPlan3d(props.plan, tones.value, { marks: props.marks, layers: { hidden: props.hiddenLayers } }))
 
 const show = (): void => {
   renderer.value?.setScene(scene.value, surface.value)

@@ -1,4 +1,35 @@
+import { findLayerElement, type FloorPlanLayerKind, type FloorPlanLayerPoint, type FloorPlanLayerRun, type FloorPlanLayerZone } from './floorPlanLayers'
 import type { FloorPlanPoint, FloorPlanRoom } from './model'
+
+/** How large the mark around a point of a layer is, in metres. */
+const POINT_MARK_SIZE = 0.3
+
+/**
+ * The shape a mark on an element of a layer takes (SIGN-2034): a small box
+ * around a point, the line of a run (out and back, so the outline closes
+ * on itself), the outline of a zone — on a wall, the stretch it covers.
+ */
+export const layerElementShape = (kind: FloorPlanLayerKind, element: FloorPlanLayerPoint | FloorPlanLayerRun | FloorPlanLayerZone): FloorPlanGhost['shape'] | null => {
+  if (kind === 'point') {
+    const position = (element as FloorPlanLayerPoint).position
+
+    return { kind: 'box', center: { x: position.x, y: position.y }, width: POINT_MARK_SIZE, depth: POINT_MARK_SIZE, rotation: 0 }
+  }
+
+  if (kind === 'run') {
+    const path = (element as FloorPlanLayerRun).path.map(({ x, y }) => ({ x, y }))
+
+    return path.length < 2 ? null : { kind: 'outline', points: [...path, ...path.slice(1, -1).reverse()] }
+  }
+
+  const zone = element as FloorPlanLayerZone
+
+  if (zone.surface === 'wall') {
+    return zone.start === null || zone.end === null ? null : { kind: 'line', of: 'opening', start: { x: zone.start.x, y: zone.start.y }, end: { x: zone.end.x, y: zone.end.y } }
+  }
+
+  return zone.outline === null ? null : { kind: 'outline', points: zone.outline.map(({ x, y }) => ({ x, y })) }
+}
 
 /**
  * What a sketch has changed, as marks for the drawings (SIGN-2014).
@@ -14,7 +45,7 @@ import type { FloorPlanPoint, FloorPlanRoom } from './model'
  */
 
 /** What an element is (`elementType`). */
-export const SKETCH_ELEMENT_TYPES = ['room', 'wall', 'opening', 'object'] as const
+export const SKETCH_ELEMENT_TYPES = ['room', 'wall', 'opening', 'object', 'point', 'run', 'zone'] as const
 export type SketchElementType = (typeof SKETCH_ELEMENT_TYPES)[number]
 
 export const toSketchElementType = (type: string | null | undefined): SketchElementType | null =>
@@ -95,11 +126,18 @@ const ghostShape = (rooms: readonly FloorPlanRoom[], elementType: SketchElementT
       if (opening !== undefined) {
         return { kind: 'line', of: 'opening', start: point(opening.start), end: point(opening.end) }
       }
-    } else {
+    } else if (elementType === 'object') {
       const object = room.objects.find((candidate) => candidate.id === elementId)
 
       if (object !== undefined) {
         return { kind: 'box', center: point(object.center), width: object.width, depth: object.depth, rotation: object.rotation }
+      }
+    } else {
+      // The trades' layers (SIGN-2034).
+      const element = findLayerElement(room, elementType, elementId)
+
+      if (element !== null) {
+        return layerElementShape(elementType, element)
       }
     }
   }
