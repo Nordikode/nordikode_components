@@ -1,4 +1,5 @@
 import type { FloorPlanDocument, FloorPlanObject, FloorPlanOpening, FloorPlanPoint, FloorPlanRoom, FloorPlanWall } from './model'
+import { layerMeshes } from './floorPlan3dLayers'
 import { toFloorPlanObjectCategory, toFloorPlanOpeningKind, type FloorPlanObjectCategory, type FloorPlanOpeningKind } from './model'
 import { ceilingPieces, ceilingTriangles, profileHeight, slopedProfile } from './floorPlanCeiling'
 import { doorLeaf, openingSeat } from './floorPlanEditing'
@@ -46,7 +47,8 @@ export type Vec3 = [number, number, number]
 export type Rgb = [number, number, number]
 
 /** `ghost` (SIGN-2014): a wall or an object a sketch has removed, drawn translucent where it stood. */
-export type FloorPlan3dMeshKind = 'floor' | 'wall' | 'pane' | 'object' | 'ceiling' | 'roof' | 'door' | 'ghost'
+/** `layer` (SIGN-2034): the marker of a point, a run or a zone of a trade's layer, in the layer's colour. */
+export type FloorPlan3dMeshKind = 'floor' | 'wall' | 'pane' | 'object' | 'ceiling' | 'roof' | 'door' | 'ghost' | 'layer'
 
 export interface FloorPlan3dMesh {
   kind: FloorPlan3dMeshKind
@@ -1009,8 +1011,19 @@ const withMarks = (scene: FloorPlan3dScene, marks: FloorPlan3dMarks, tones: Floo
 export const buildFloorPlan3d = (
   plan: FloorPlanDocument,
   tones: FloorPlan3dTones = DEFAULT_3D_TONES,
-  options: { marks?: FloorPlan3dMarks | null } = {},
+  options: {
+    marks?: FloorPlan3dMarks | null
+    /** The trades' layers (SIGN-2034): with this the markers of their points, runs and zones are in the scene, but for the hidden layers. Without it there are none — the snapshot a picture is made from has none. */
+    layers?: { hidden?: readonly string[] } | null
+  } = {},
 ): FloorPlan3dScene => {
+  if (options.layers) {
+    const scene = buildFloorPlan3d(plan, tones, { marks: options.marks })
+    const all = [...scene.meshes, ...layerMeshes(plan, new Set(options.layers.hidden ?? []))]
+
+    return { meshes: all, bounds: boundsOf(all) }
+  }
+
   const marked = options.marks ?? null
 
   if (marked !== null) {
@@ -1138,3 +1151,40 @@ export const fitCamera = (bounds: FloorPlan3dBounds, aspect: number, fov = CAMER
     far: reach * 10 + radius,
   }
 }
+
+/** A point in the plan's own numbers: metres, x to the right, y downwards, and `height` above the floor. */
+export interface FloorPlanViewPoint {
+  x: number
+  y: number
+  height: number
+}
+
+/**
+ * Where the camera of the 3D view stands, in the PLAN's coordinates
+ * (SIGN-2054) — what goes along with a snapshot, so the one who reads the
+ * picture knows where it was taken from: where the camera is, the point it
+ * looks at, and its vertical field of view in degrees.
+ */
+export interface FloorPlanCameraView {
+  position: FloorPlanViewPoint
+  target: FloorPlanViewPoint
+  fieldOfView: number
+}
+
+/**
+ * A point of the scene as a point of the plan — the exact inverse of how the
+ * scene is built: the plan's x is the scene's x, the plan's y is the scene's
+ * z and the height is the scene's y, in metres, with nothing moved, scaled or
+ * centred on the way.
+ */
+export const scenePointInPlan = (point: Readonly<Vec3>): FloorPlanViewPoint => ({ x: point[0], y: point[2], height: point[1] })
+
+/** A point of the plan as a point of the scene. */
+export const planPointInScene = (point: FloorPlanViewPoint): Vec3 => [point.x, point.height, point.y]
+
+/** The camera of the scene in the plan's coordinates. */
+export const cameraViewInPlan = (camera: Pick<FloorPlan3dCamera, 'position' | 'target'>, fieldOfView = CAMERA_FOV): FloorPlanCameraView => ({
+  position: scenePointInPlan(camera.position),
+  target: scenePointInPlan(camera.target),
+  fieldOfView,
+})

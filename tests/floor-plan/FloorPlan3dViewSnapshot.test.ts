@@ -21,10 +21,13 @@ interface FakeRenderer {
   setScene: ReturnType<typeof vi.fn>
   resize: ReturnType<typeof vi.fn>
   snapshot: ReturnType<typeof vi.fn>
+  camera: ReturnType<typeof vi.fn>
   dispose: ReturnType<typeof vi.fn>
 }
 
-const three = vi.hoisted(() => ({ webgl: true, renderers: [] as unknown[], blob: null as Blob | null }))
+const CAMERA = { position: { x: 1, y: 7.5, height: 6 }, target: { x: 3, y: 2.1, height: 1.2 }, fieldOfView: 40 }
+
+const three = vi.hoisted(() => ({ webgl: true, renderers: [] as unknown[], blob: null as Blob | null, camera: true }))
 
 vi.mock('../../src/floor-plan/webgl', () => ({ isWebGlAvailable: () => three.webgl }))
 
@@ -37,6 +40,13 @@ vi.mock('../../src/floor-plan/floorPlan3dRenderer', () => ({
       zoom: vi.fn(),
       reset: vi.fn(),
       dispose: vi.fn(),
+      camera: vi.fn(() => {
+        if (!three.camera) {
+          throw new Error('No camera.')
+        }
+
+        return { position: { x: 1, y: 7.5, height: 6 }, target: { x: 3, y: 2.1, height: 1.2 }, fieldOfView: 40 }
+      }),
       snapshot: vi.fn(async () => {
         if (three.blob === null) {
           throw new Error('The 3D view could not be read.')
@@ -51,7 +61,7 @@ vi.mock('../../src/floor-plan/floorPlan3dRenderer', () => ({
   },
 }))
 
-type View = { snapshot: () => Promise<Blob | null>; status: string }
+type View = { snapshot: () => Promise<Blob | null>; snapshotWithCamera: () => Promise<{ image: Blob; camera: typeof CAMERA } | null>; status: string }
 
 const mount = async (dark: boolean, marked = true) => {
   const view: Ref<View | null> = ref(null)
@@ -96,6 +106,7 @@ describe('FloorPlan3dView: snapshot (SIGN-2014)', () => {
     three.webgl = true
     three.renderers.length = 0
     three.blob = new Blob(['png'], { type: 'image/png' })
+    three.camera = true
   })
 
   it('is taken of the rooms without the marks, in light tones on a white ground — and the view is put back as it was', async () => {
@@ -168,6 +179,72 @@ describe('FloorPlan3dView: snapshot (SIGN-2014)', () => {
     expect(view.status).toBe('unavailable')
     expect(await view.snapshot()).toBeNull()
     expect(renderer).toBeUndefined()
+    unmount()
+  })
+})
+
+describe('FloorPlan3dView: the snapshot with its camera (SIGN-2054)', () => {
+  beforeEach(() => {
+    three.webgl = true
+    three.renderers.length = 0
+    three.blob = new Blob(['png'], { type: 'image/png' })
+    three.camera = true
+  })
+
+  it('gives the same picture and where the camera stood, read before the frame is drawn — and puts the view back', async () => {
+    const { view, renderer, current, unmount } = await mount(true)
+
+    const taken = await view.snapshotWithCamera()
+    const calls = renderer!.setScene.mock.calls
+
+    expect(taken).toEqual({ image: three.blob, camera: CAMERA })
+    expect(taken!.image).toBe(three.blob)
+    // Read from the light scene without marks, like the snapshot alone.
+    expect(calls).toHaveLength(3)
+    expect(calls[1][0]).toEqual(buildFloorPlan3d({ rooms: current.rooms }, ILLUSTRATION_3D_TONES))
+    expect(calls[1][1]).toBe(ILLUSTRATION_3D_BACKGROUND)
+    // The camera is read in the same task as the picture is asked for: after the scene is set, right before the snapshot.
+    expect(renderer!.camera.mock.invocationCallOrder[0]).toBeGreaterThan(renderer!.setScene.mock.invocationCallOrder[1])
+    expect(renderer!.camera.mock.invocationCallOrder[0]).toBeLessThan(renderer!.snapshot.mock.invocationCallOrder[0])
+    expect(calls[2]).toEqual(calls[0])
+    unmount()
+  })
+
+  it('the snapshot alone never asks for the camera', async () => {
+    const { view, renderer, unmount } = await mount(false)
+
+    three.camera = false
+
+    expect(await view.snapshot()).toBe(three.blob)
+    expect(renderer!.camera).not.toHaveBeenCalled()
+    unmount()
+  })
+
+  it('gives nothing when the picture or the camera could not be read, and puts the view back all the same', async () => {
+    const first = await mount(false)
+
+    three.blob = null
+    expect(await first.view.snapshotWithCamera()).toBeNull()
+    expect(first.renderer!.setScene.mock.calls).toHaveLength(3)
+    first.unmount()
+
+    three.blob = new Blob(['png'], { type: 'image/png' })
+    three.camera = false
+
+    const second = await mount(false)
+
+    expect(await second.view.snapshotWithCamera()).toBeNull()
+    expect(second.renderer!.snapshot).not.toHaveBeenCalled()
+    expect(hasGhosts(second.renderer!.setScene.mock.calls[2][0])).toBe(true)
+    second.unmount()
+  })
+
+  it('gives nothing when the view does not draw', async () => {
+    three.webgl = false
+
+    const { view, unmount } = await mount(false)
+
+    expect(await view.snapshotWithCamera()).toBeNull()
     unmount()
   })
 })

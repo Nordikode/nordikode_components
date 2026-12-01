@@ -1,0 +1,129 @@
+{
+  "points": {
+    "socket": "Eluttag",
+    "socket_double": "Dubbelt eluttag",
+    "switch": "Strömbrytare",
+    "dimmer": "Dimmer",
+    "light_ceiling": "Taklampa",
+    "light_wall": "Vägglampa",
+    "spotlight": "Spotlight",
+    "junction_box": "Kopplingsdosa",
+    "distribution_board": "Elcentral",
+    "data_outlet": "Datauttag",
+    "thermostat": "Termostat",
+    "smoke_detector": "Brandvarnare",
+    "ev_charger": "Laddbox",
+    "water_tap": "Kran",
+    "water_outlet": "Vattenuttag",
+    "drain_outlet": "Avloppsanslutning",
+    "floor_drain": "Golvbrunn",
+    "stop_valve": "Avstängningsventil",
+    "water_meter": "Vattenmätare",
+    "water_heater": "Varmvattenberedare",
+    "manifold_cabinet": "Fördelarskåp",
+    "radiator": "Radiator",
+    "supply_valve": "Tilluftsdon",
+    "extract_valve": "Frånluftsdon",
+    "wall_vent": "Väggventil",
+    "roof_hood": "Takhuv",
+    "ventilation_unit": "Ventilationsaggregat",
+    "kitchen_hood": "Köksfläkt",
+    "heat_pump_indoor": "Värmepump, innedel",
+    "heat_pump_outdoor": "Värmepump, utedel",
+    "blocking": "Kortling"
+  },
+  "runs": {
+    "cable": "Kabel",
+    "conduit": "Elrör",
+    "cable_tray": "Kabelstege",
+    "water_pipe_cold": "Kallvattenrör",
+    "water_pipe_hot": "Varmvattenrör",
+    "waste_pipe": "Avloppsrör",
+    "heating_pipe": "Värmerör",
+    "duct_supply": "Tilluftskanal",
+    "duct_extract": "Frånluftskanal",
+    "refrigerant_pipe": "Köldmedierör"
+  },
+  "zones": {
+    "tiles": "Kakel",
+    "membrane": "Tätskikt",
+    "paint": "Målning",
+    "wallpaper": "Tapet",
+    "filler": "Spackel",
+    "flooring": "Golvbeläggning",
+    "underfloor_heating": "Golvvärme",
+    "panelling": "Panel",
+    "insulation": "Isolering",
+    "demolition": "Rivning"
+  },
+  "kinds": {
+    "point": "Punkt",
+    "run": "Dragning",
+    "zone": "Zon"
+  },
+  "custom": {
+    "point": "Egen punkt",
+    "run": "Egen dragning",
+    "zone": "Egen zon"
+  },
+  "mounts": {
+    "wall": "På väggen",
+    "floor": "I golvet",
+    "ceiling": "I taket"
+  },
+  "surfaces": {
+    "wall": "Vägg",
+    "floor": "Golv",
+    "ceiling": "Tak"
+  },
+  "panel": {
+    "title": "Lager",
+    "empty": "Välj ett lager för att rita i det.",
+    "more": "Fler yrken",
+    "show": "Visa {layer}",
+    "hide": "Dölj {layer}",
+    "drawIn": "Rita i {layer}",
+    "active": "Du ritar i det här lagret",
+    "count": "{count} ritade"
+  },
+  "legend": "Lager i ritningen",
+  "tools": {
+    "title": "Rita i lagret",
+    "point": "Punkt",
+    "run": "Dragning",
+    "zone": "Zon",
+    "type": "Typ",
+    "where": "Var",
+    "wholeFloor": "Hela golvet",
+    "wholeCeiling": "Hela taket",
+    "partOfFloor": "En del av golvet",
+    "partOfCeiling": "En del av taket",
+    "onWall": "En vägg",
+    "label": "Vad är det?",
+    "done": "Klar",
+    "stop": "Sluta rita",
+    "selectLayerFirst": "Välj ett lager först"
+  },
+  "hints": {
+    "point": "Tryck där den sitter. Nära en vägg läggs den på väggen.",
+    "run": "Tryck plats för plats. Tryck Klar eller Enter när dragningen är ritad.",
+    "zone": "Tryck hörn för hörn. Tryck Klar eller Enter när zonen är ritad.",
+    "wall": "Tryck på väggen som zonen ligger på.",
+    "undo": "Backspace tar bort den senaste platsen. Esc avslutar."
+  },
+  "fields": {
+    "layer": "Lager",
+    "type": "Typ",
+    "noType": "Ingen typ, bara text",
+    "label": "Text",
+    "mount": "Sitter",
+    "notStated": "Inte angivet",
+    "height": "Höjd över golvet",
+    "bottom": "Från höjd",
+    "top": "Till höjd",
+    "length": "Längd",
+    "area": "Area",
+    "delete": "Ta bort"
+  },
+  "item": "{name} i {room}"
+}

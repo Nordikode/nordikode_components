@@ -178,6 +178,66 @@ describe('the plan as a standalone SVG', () => {
   })
 })
 
+// SIGN-2054: the map that goes along with a snapshot of the 3D view. The one
+// who reads it should see where the walls, the openings and the objects are —
+// and nothing to read: a name or a measurement in the map would be drawn into
+// the picture.
+describe('a map without words (plain)', () => {
+  const map = (overrides: Partial<PlanImageInput> = {}): PlanImageInput => after({ marks: null, legend: [], plain: true, ...overrides })
+
+  it('has the rooms — floors, walls, openings and objects — and not one text', async () => {
+    const svg = await renderPlanSvg(map())
+    const root = parse(svg).documentElement
+    const drawing = root.querySelector('svg')
+
+    expect(root.getAttribute('width')).toBe(String(PLAN_IMAGE_WIDTH))
+    expect(root.getAttribute('height')).toBe(String(PLAN_IMAGE_HEIGHT))
+    expect(drawing).not.toBeNull()
+    expect(drawing!.querySelectorAll('polygon').length).toBeGreaterThanOrEqual(3)
+    expect(root.querySelectorAll('text')).toHaveLength(0)
+    expect(root.querySelectorAll('tspan')).toHaveLength(0)
+    expect(root.querySelectorAll('title')).toHaveLength(0)
+    // Neither the heading, a room's name nor a measurement.
+    expect(svg).not.toContain('Kjøkken')
+    expect(svg).not.toContain('m²')
+    expect(root.textContent?.trim()).toBe('')
+  })
+
+  it('has the same walls, openings and objects as the picture with words — only the words are gone', async () => {
+    const shapes = (svg: string): Record<string, number> => {
+      const drawing = parse(svg).documentElement.querySelector('svg')!
+
+      return Object.fromEntries(['polygon', 'line', 'path', 'rect', 'circle'].map((tag) => [tag, drawing.querySelectorAll(tag).length]))
+    }
+
+    expect(shapes(await renderPlanSvg(map()))).toEqual(shapes(await renderPlanSvg(after({ marks: null, legend: [] }))))
+  })
+
+  it('fills the picture: the room the heading and the legend had goes to the drawing', async () => {
+    const withWords = parse(await renderPlanSvg(after())).documentElement.querySelector('svg')!
+    const plain = parse(await renderPlanSvg(map({ legend: after().legend }))).documentElement
+    const drawing = plain.querySelector('svg')!
+
+    expect(Number(drawing.getAttribute('y'))).toBeLessThan(Number(withWords.getAttribute('y')))
+    expect(Number(drawing.getAttribute('height'))).toBeGreaterThan(Number(withWords.getAttribute('height')))
+    // A legend that is given is not drawn either.
+    expect([...plain.children].filter((child) => child.tagName === 'line')).toHaveLength(0)
+  })
+
+  it('is off by default: the picture for downloads is as before', async () => {
+    expect(await renderPlanSvg(after({ plain: false }))).toBe(await renderPlanSvg(after()))
+    expect(await renderPlanSvg(after())).toContain('Kjøkken')
+  })
+
+  it('goes all the way to a PNG', async () => {
+    const { environment, image } = fakeEnvironment()
+    const blob = await renderPlanPng(map(), environment)
+
+    expect(blob.type).toBe('image/png')
+    expect(decodeURIComponent(image._src.split(',')[1]!)).toBe(await renderPlanSvg(map()))
+  })
+})
+
 /** A canvas and an image that do what the browser's do, as far as the helper asks. */
 const fakeEnvironment = (options: { loads?: boolean; context?: boolean; blob?: Blob | null } = {}) => {
   const drawImage = vi.fn()

@@ -475,7 +475,14 @@ import { FloorPlanDrawing, FloorPlanEditorWorkspace, useFloorPlanEditor, type Fl
   its container is at least 960 px wide, so the page gives it a container
   (`container-type: inline-size`).
 - **3D** — `FloorPlan3dView` (`plan`, `label`, `locale`, `marks`; exposes
-  `snapshot()` and `status`) draws the scene `buildFloorPlan3d` computes.
+  `snapshot()`, `snapshotWithCamera()` and `status`) draws the scene
+  `buildFloorPlan3d` computes. `snapshotWithCamera()` (since 0.104.0 —
+  SIGN-2054) gives the same PNG together with where the camera stood, in the
+  PLAN's coordinates (`FloorPlanCameraView`: `position` and `target` as metres
+  with x to the right, y downwards and `height` above the floor, and the
+  vertical `fieldOfView` in degrees). The scene is built with the plan's x as
+  its x, the plan's y as its z and the height as its y, with nothing moved or
+  scaled, so `scenePointInPlan` / `planPointInScene` are the whole conversion.
   **three.js is an optional peer dependency** and is never part of what an app
   starts with: the view fetches its renderer the first time it is shown. An app
   that shows the 3D view installs `three`; an app that does not needs nothing.
@@ -494,6 +501,11 @@ import { FloorPlanDrawing, FloorPlanEditorWorkspace, useFloorPlanEditor, type Fl
   heading and a legend. The app gives the words (`heading`, the legend's
   `label`s) in the person's language; `magnification` is 2 by default
   (`PLAN_IMAGE_MAGNIFICATION`), so the measurements can be read in the picture.
+  `plain: true` (since 0.104.0 — SIGN-2054) gives a map without words instead:
+  the walls, the openings and the objects from straight above, filling the
+  picture, with no heading, legend, room names or measurements
+  (`FloorPlanDrawing`'s `withoutTexts`) — the map that goes along with a
+  snapshot of the 3D view.
 - **Texts live in this package**, one file per language in
   `src/floor-plan/texts/<set>/` (`names`, `view3d`, `editor`) — the same
   arrangement as the support session and e-mail verification texts. The
@@ -525,6 +537,31 @@ import { FloorPlanDrawing, FloorPlanEditorWorkspace, useFloorPlanEditor, type Fl
 
   Check the app's build after wiring it up: `three` must be a chunk of its own
   that only the renderer chunk imports.
+- **The trades' layers (SIGN-2034).** A room can carry what an electrician, a
+  plumber, a ventilation fitter or a tiler draws on top of it: `points`
+  (a socket, a floor drain), `runs` (a pipe, a cable, a duct) and `zones`
+  (tiles on a wall, underfloor heating). Each element belongs to a `layer` — a
+  trade key from the platform's trade list — and has a `type` from the
+  catalogue or a `label` the person wrote. The lists are optional in
+  `FloorPlanRoom`: a floor plan from the site survey has none, and a room read
+  without a list is saved without it, so the server keeps what it has.
+  - `floorPlanLayers.json` is the server's catalogue, byte for byte
+    (`nordikode/floor-plan`, `resources/layers.json`); the test locks its
+    fingerprint. Changed there, it is copied here. `floorPlanLayerSymbols.json`
+    holds the symbols and is this package's own. A new type is a line in the
+    catalogue, a name in `texts/layers/<language>.json` and a symbol — never a
+    rule that reads a label.
+  - The drawing and the 3D view draw the layers by themselves; `hiddenLayers`
+    takes the layers that are not shown. `FloorPlanLayerLegend` is the legend
+    (colour → the trade's name, with `toggle` to hide and show).
+  - The editor gets its layer panel and the three drawing tools when the app
+    gives `layers` (the company's own trades) and `moreLayers` (the rest) to
+    `FloorPlanEditorWorkspace`. Without them there is no panel.
+  - **The app owns the trades:** the package has no list of them. It reads
+    the platform's trade list from core and passes each trade's key and its
+    name in the person's language.
+  - A layer's colour is `layerTone(key)`: the same in every drawing, on every
+    surface (the project service's PDF has the same list).
 - `floor-plan.d.ts` is written by hand like the other declaration files, but it
   is checked: `npm run type-check` fails when a declared value differs from what
   `src/floor-plan` exports (`src/floor-plan/declarations.check.ts`).

@@ -9,6 +9,9 @@ import { furniturePlan, type FurnitureShape } from './floorPlanFurniture'
 import { sketchElementKey, type FloorPlanGhost, type FloorPlanMarks } from './sketchMarks'
 import { floorPlanNames } from './floorPlanNames'
 import { formatArea, formatLength } from './measurements'
+import FloorPlanLayerShapes from './FloorPlanLayerShapes.vue'
+import { findLayerElement, hitLayerElement, layerElementMiddle, roomPoints, roomRuns, roomZones } from './floorPlanLayers'
+import { layerElementShape } from './sketchMarks'
 
 /**
  * Tegner én plantegning (SIGN-794) som SVG av rommenes geometri. Planens
@@ -128,8 +131,32 @@ const props = withDefaults(
      * Off by default — a plan seen from above shows no ceiling, and the colour is seen in the 3D view.
      */
     showCeilingColor?: boolean
+    /** The trades' layers that are not shown (SIGN-2034): their points, runs and zones are neither drawn nor hit. */
+    hiddenLayers?: readonly string[]
+    /**
+     * Drawing mode (only with `interactive`, SIGN-2034): an element of a layer is being drawn. Every press is a place
+     * (`place`) instead of a selection; `path` is the places set so far, drawn with the stretch to where the pointer is.
+     */
+    tool?: { kind: 'point' | 'run' | 'zone'; layer: string; path: readonly FloorPlanPoint[] } | null
+    /**
+     * Draws the plan as a map without words (SIGN-2054): no measurements, no room names and no names on the furniture —
+     * the walls, the openings and the objects alone, with the lines as they are. Off by default.
+     */
+    withoutTexts?: boolean
   }>(),
-  { compact: false, maxHeight: undefined, interactive: false, selection: null, split: null, marks: null, magnification: 1, showCeilingColor: false },
+  {
+    compact: false,
+    maxHeight: undefined,
+    interactive: false,
+    selection: null,
+    split: null,
+    marks: null,
+    magnification: 1,
+    showCeilingColor: false,
+    hiddenLayers: () => [],
+    tool: null,
+    withoutTexts: false,
+  },
 )
 
 const emit = defineEmits<{
@@ -152,6 +179,14 @@ const emit = defineEmits<{
   splitUndo: []
   /** Delemodus: Esc avbryter delingen. */
   splitCancel: []
+  /** Drawing mode: a place in the drawing is pressed, in the plan's numbers. `reach`: how near a wall counts as on it, in metres. */
+  place: [point: FloorPlanPoint, reach: number]
+  /** Drawing mode: Enter — the run or the zone that is drawn is done. */
+  toolDone: []
+  /** Drawing mode: Backspace — the last place is taken away. */
+  toolUndo: []
+  /** Drawing mode: Esc — stop drawing. */
+  toolCancel: []
 }>()
 
 const names = computed(() => floorPlanNames(props.locale))
@@ -205,6 +240,8 @@ const CORNER_RADIUS = 5
 const OBJECT_DETAIL_MIN = 18
 
 /** The drawing takes the pointer and the keyboard: as the editor's work surface, or only to point (`pick`). */
+/** Drawn without measurements and names: a miniature, or a map asked for without words. */
+const wordless = computed(() => props.compact || props.withoutTexts)
 const live = computed(() => props.interactive !== false)
 /** The work surface of the editor: corners, dragging and the editing keys. */
 const editing = computed(() => props.interactive === true)
@@ -504,7 +541,7 @@ interface WallLabel {
 const wallLabels = computed<WallLabel[]>(() => {
   const drawing = frame.value
 
-  if (!drawing || props.compact) {
+  if (!drawing || wordless.value) {
     return []
   }
 
@@ -596,7 +633,7 @@ const objectCorners = (object: FloorPlanDocument['rooms'][number]['objects'][num
 const labelObstacles = computed<PixelBox[]>(() => {
   const drawing = frame.value
 
-  if (!drawing || props.compact) {
+  if (!drawing || wordless.value) {
     return []
   }
 
@@ -671,7 +708,7 @@ const labelSpot = (
 const roomLabels = computed<RoomLabel[]>(() => {
   const drawing = frame.value
 
-  if (!drawing || props.compact) {
+  if (!drawing || wordless.value) {
     return []
   }
 
@@ -737,6 +774,8 @@ const roomLabels = computed<RoomLabel[]>(() => {
 /* Marks: what a sketch has changed (SIGN-2014)                        */
 /* ------------------------------------------------------------------ */
 
+const hiddenLayerSet = computed(() => new Set(props.hiddenLayers))
+
 type Overlay = {
   id: string
   /** `ghost` (a base element), `mark` (a changed element), `attention` (a candidate) or `picked` (pointed at). */
@@ -768,6 +807,17 @@ const elementShapes = computed(() => {
 
     for (const object of room.objects) {
       shapes.set(sketchElementKey('object', object.id), { kind: 'box', center: object.center, width: object.width, depth: object.depth, rotation: object.rotation })
+    }
+
+    // The trades' layers (SIGN-2034); a hidden layer has no marks either.
+    for (const [kind, elements] of [['point', roomPoints(room)], ['run', roomRuns(room)], ['zone', roomZones(room)]] as const) {
+      for (const element of elements) {
+        const shape = hiddenLayerSet.value.has(element.layer) ? null : layerElementShape(kind, element)
+
+        if (shape !== null) {
+          shapes.set(sketchElementKey(kind, element.id), shape)
+        }
+      }
     }
   }
 
@@ -916,6 +966,10 @@ const highlight = computed(() => {
       return object === undefined ? null : { kind: 'object' as const, object }
     }
     case 'corner':
+    // An element of a layer shows that it is selected itself (`FloorPlanLayerShapes`).
+    case 'point':
+    case 'run':
+    case 'zone':
       return null
   }
 })
@@ -1049,6 +1103,13 @@ const anchorOf = (selection: FloorPlanSelection): FloorPlanPoint | null => {
     return opening === undefined ? null : midpoint(opening.start, opening.end)
   }
 
+  if (selection.kind === 'point' || selection.kind === 'run' || selection.kind === 'zone') {
+    const element = findLayerElement(room, selection.kind, selection.elementId)
+
+    // A zone on a wall is not dragged: it follows its wall.
+    return element === null || (selection.kind === 'zone' && 'surface' in element && element.surface === 'wall') ? null : layerElementMiddle(selection.kind, element)
+  }
+
   return null
 }
 
@@ -1087,9 +1148,22 @@ const onPointerDown = (event: PointerEvent): void => {
     return
   }
 
+  // Drawing mode: the press is a place for what is drawn, nothing else.
+  if (drawingTool.value !== null) {
+    svgElement.value?.focus({ preventScroll: true })
+    emit('place', point, stroke(event.pointerType === 'touch' ? 22 : 14))
+    toolHover.value = null
+
+    return
+  }
+
   const tolerance = (event.pointerType === 'touch' ? HIT_TOLERANCE_TOUCH : HIT_TOLERANCE) / drawing.scale
+  // What a trade drew lies on top of the room, so it is what a press finds first.
+  // Where the drawing only picks — for the conversation — the layers are not picked yet (SIGN-2036): the room under them is.
+  const onLayer = editing.value ? hitLayerElement(props.plan, point, tolerance, hiddenLayerSet.value) : null
   // Where the drawing only picks, a corner is not something to pick — and nothing is dragged.
-  const hit = hitTest(props.plan, point, tolerance, props.selection?.roomId ?? null, editing.value)
+  const hit: FloorPlanSelection | null =
+    onLayer !== null ? { kind: onLayer.kind, roomId: onLayer.roomId, elementId: onLayer.elementId } : hitTest(props.plan, point, tolerance, props.selection?.roomId ?? null, editing.value)
 
   svgElement.value?.focus({ preventScroll: true })
   emit('select', hit)
@@ -1105,8 +1179,19 @@ const onPointerDown = (event: PointerEvent): void => {
   svgElement.value?.setPointerCapture?.(event.pointerId)
 }
 
+/** Drawing mode: what is being drawn, and where the pointer is. */
+const drawingTool = computed(() => (editing.value ? props.tool : null))
+const toolHover = ref<FloorPlanPoint | null>(null)
+const layerDraft = computed(() => (drawingTool.value === null ? null : { ...drawingTool.value, hover: toolHover.value }))
+
 const onPointerMove = (event: PointerEvent): void => {
   const drawing = frame.value
+
+  if (drawingTool.value !== null) {
+    toolHover.value = pointerPoint(event)
+
+    return
+  }
 
   if (splitRoom.value !== null) {
     const hovered = pointerPoint(event)
@@ -1216,6 +1301,21 @@ const onKeydown = (event: KeyboardEvent): void => {
     return
   }
 
+  // Drawing mode: Enter is done, Backspace takes the last place away, Esc stops.
+  if (drawingTool.value !== null && (event.key === 'Enter' || event.key === 'Backspace' || event.key === 'Escape')) {
+    handled()
+
+    if (event.key === 'Enter') {
+      emit('toolDone')
+    } else if (event.key === 'Backspace') {
+      emit('toolUndo')
+    } else {
+      emit('toolCancel')
+    }
+
+    return
+  }
+
   // Backspace tar bort det siste punktet i skillelinja.
   if (event.key === 'Backspace' && props.split?.from) {
     handled()
@@ -1238,14 +1338,14 @@ const onKeydown = (event: KeyboardEvent): void => {
 
   const arrow = ARROWS[event.key]
 
-  if (arrow !== undefined && (selection.kind === 'corner' || selection.kind === 'object')) {
+  if (arrow !== undefined && (selection.kind === 'corner' || selection.kind === 'object' || selection.kind === 'point' || selection.kind === 'run' || selection.kind === 'zone')) {
     handled()
     emit('nudge', { selection, ...arrow })
 
     return
   }
 
-  if ((event.key === 'Delete' || event.key === 'Backspace') && (selection.kind === 'opening' || selection.kind === 'object')) {
+  if ((event.key === 'Delete' || event.key === 'Backspace') && selection.kind !== 'room' && selection.kind !== 'wall' && selection.kind !== 'corner') {
     handled()
     emit('remove', selection)
   }
@@ -1260,7 +1360,7 @@ const onKeydown = (event: KeyboardEvent): void => {
       ref="svgElement"
       :aria-label="label"
       class="floor-plan__svg"
-      :class="{ 'floor-plan__svg--interactive': live, 'floor-plan__svg--picking': live && !editing, 'floor-plan__svg--splitting': splitGuide !== null }"
+      :class="{ 'floor-plan__svg--interactive': live, 'floor-plan__svg--picking': live && !editing, 'floor-plan__svg--splitting': splitGuide !== null || drawingTool !== null }"
       :height="frame.height"
       :role="live ? 'application' : 'img'"
       :style="svgStyle"
@@ -1318,7 +1418,7 @@ const onKeydown = (event: KeyboardEvent): void => {
           :style="object.ink ? { color: object.ink } : undefined"
           :transform="object.frame"
         >
-          <title v-if="!compact">{{ object.name }}</title>
+          <title v-if="!wordless">{{ object.name }}</title>
           <template v-for="(shape, index) in object.shapes" :key="index">
             <rect
               v-if="shape.kind === 'rect'"
@@ -1442,6 +1542,17 @@ const onKeydown = (event: KeyboardEvent): void => {
             :y2="opening.end.y"
           />
         </template>
+
+        <!-- The trades' layers (SIGN-2034): zones, runs and points on top of the room, under the marks of what is changed. -->
+        <FloorPlanLayerShapes
+          :compact="compact"
+          :draft="layerDraft"
+          :hidden="hiddenLayers"
+          :locale="locale"
+          :plan="plan"
+          :selection="live ? selection : null"
+          :unit="stroke(1)"
+        />
 
         <!-- What a sketch has changed (SIGN-2014): ghosts of what stood there, marks on what is new or different,
              and outlines on what the person has pointed at or is asked to choose between. -->
@@ -1582,7 +1693,7 @@ const onKeydown = (event: KeyboardEvent): void => {
         <text dominant-baseline="central" text-anchor="middle" :x="end.x" :y="end.y">{{ end.letter }}</text>
       </g>
 
-      <template v-if="!compact">
+      <template v-if="!wordless">
         <text
           v-for="wallLabel in wallLabels"
           :key="wallLabel.key"

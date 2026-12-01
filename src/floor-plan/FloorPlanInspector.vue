@@ -2,6 +2,9 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import FloorPlanColorField from './FloorPlanColorField.vue'
 import MeasurementField from './MeasurementField.vue'
+import FloorPlanLayerInspector from './FloorPlanLayerInspector.vue'
+import { FLOOR_PLAN_LAYER_KINDS, LAYER_LIST_OF } from './floorPlanLayers'
+import { floorPlanLayerTexts, layerElementName } from './floorPlanLayerTexts'
 import type { FloorPlanEditor } from './useFloorPlanEditor'
 import {
   FLOOR_PLAN_OBJECT_CATEGORIES,
@@ -113,6 +116,8 @@ const objectName = (category: string): string => {
 
 /* ---------- lista over alt i planen ---------- */
 
+const layerText = computed(() => floorPlanLayerTexts(props.locale))
+
 const keyOf = (target: FloorPlanSelection): string => {
   switch (target.kind) {
     case 'room':
@@ -125,6 +130,10 @@ const keyOf = (target: FloorPlanSelection): string => {
       return `opening|${target.roomId}|${target.openingId}`
     case 'object':
       return `object|${target.roomId}|${target.objectId}`
+    case 'point':
+    case 'run':
+    case 'zone':
+      return `${target.kind}|${target.roomId}|${target.elementId}`
   }
 }
 
@@ -150,6 +159,12 @@ const parts = computed(() =>
         item(
           { kind: 'object', roomId: entry.id, objectId: object.id },
           fillFloorPlanText(text.value.inspector.partItem, { room: entry.name, part: objectName(object.category) }),
+        ),
+      ),
+      // The trades' layers (SIGN-2034): every point, run and zone, by what it is.
+      ...FLOOR_PLAN_LAYER_KINDS.flatMap((kind) =>
+        ((entry[LAYER_LIST_OF[kind]] ?? []) as { id: string; type: string | null; label: string | null }[]).map((element) =>
+          item({ kind, roomId: entry.id, elementId: element.id }, fillFloorPlanText(layerText.value.item, { name: layerElementName(layerText.value, kind, element), room: entry.name })),
         ),
       ),
       ...entry.outline.map((_, index) =>
@@ -916,6 +931,15 @@ const heading = computed(() => {
     </div>
 
     <!-- Hjørne: dras i tegningen eller flyttes med piltastene; veggens lengde skrives på veggen. -->
+    <!-- A point, a run or a zone of a trade's layer (SIGN-2034). -->
+    <FloorPlanLayerInspector
+      v-else-if="selection.kind === 'point' || selection.kind === 'run' || selection.kind === 'zone'"
+      :editor="editor"
+      :locale="locale"
+      :room="room"
+      :selection="selection"
+    />
+
     <p v-else-if="selection.kind === 'corner'" class="inspector-hint" data-inspector="corner">
       {{ text.inspector.cornerHint }}
     </p>
