@@ -16,7 +16,7 @@ import {
   WebGLRenderer,
 } from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import { CAMERA_FOV, fitCamera, hexToRgb, type FloorPlan3dBounds, type FloorPlan3dScene } from './floorPlan3d'
+import { CAMERA_FOV, cameraViewInPlan, fitCamera, hexToRgb, type FloorPlan3dBounds, type FloorPlan3dScene, type FloorPlanCameraView } from './floorPlan3d'
 
 /**
  * Tegner 3D-visningen av en plantegning med three.js (SIGN-1981). Fila er
@@ -41,6 +41,11 @@ export interface FloorPlan3dRenderer {
   reset: () => void
   /** A PNG of what the camera sees now (SIGN-2014) — the snapshot «Lag bilde» sends. Rejects when nothing can be drawn. */
   snapshot: () => Promise<Blob>
+  /**
+   * Where the camera stands now, in the plan's own coordinates (SIGN-2054): metres, x to the right, y downwards,
+   * `height` above the floor. Read it in the same task as `snapshot()` is called, and the two describe the same frame.
+   */
+  camera: () => FloorPlanCameraView
   dispose: () => void
 }
 
@@ -257,6 +262,14 @@ export const createFloorPlan3dRenderer = (canvas: HTMLCanvasElement): FloorPlan3
           invalidate()
         }
       }),
+    camera: () =>
+      cameraViewInPlan(
+        {
+          position: [camera.position.x, camera.position.y, camera.position.z],
+          target: [controls.target.x, controls.target.y, controls.target.z],
+        },
+        camera.fov,
+      ),
     dispose: () => {
       disposed = true
 

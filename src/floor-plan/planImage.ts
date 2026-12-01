@@ -21,6 +21,8 @@ import type { FloorPlanMarks, SketchChangeTone } from './sketchMarks'
  *     a screen — and copied into one standalone SVG of a fixed size, with a
  *     heading and a small legend. Every colour is written into the copy, so
  *     the picture needs no stylesheet.
+ *     With `plain` it is a map without words (SIGN-2054): the rooms alone,
+ *     filling the picture — no heading, legend, room names or measurements.
  *  2. `rasterizeSvg`: the SVG is drawn on a canvas of that size and read as PNG.
  *
  * `printPlanSvgs` puts the same standalone SVGs on paper, one per page.
@@ -78,6 +80,13 @@ export interface PlanImageInput {
    * has them from the platform's trade list. A layer without a name is shown by its key.
    */
   layerNames?: Readonly<Record<string, string>>
+  /**
+   * A map for a reader that should see the rooms and nothing else (SIGN-2054): the walls, the openings and the
+   * objects from straight above, filling the picture — no heading, no legend, no room names and no measurements.
+   * The plan's x goes to the right and its y downwards, as in the room document. `heading` is then only the
+   * drawing's name and is not drawn. Off by default.
+   */
+  plain?: boolean
 }
 
 /** The room one layer gets in the legend: a dot and the trade's name. */
@@ -235,11 +244,14 @@ const legendLine = (tone: SketchChangeTone, colours: Record<'success' | 'primary
  * the legend. Empty rooms give a picture with the heading alone.
  */
 export const renderPlanSvg = async (input: PlanImageInput): Promise<string> => {
-  const legend = (input.legend ?? []).filter((entry) => entry.count > 0)
+  const plain = input.plain === true
+  const legend = plain ? [] : (input.legend ?? []).filter((entry) => entry.count > 0)
   const areaWidth = PLAN_IMAGE_WIDTH - MARGIN * 2
-  const areaTop = MARGIN + HEADING_HEIGHT
-  const hiddenLayers = new Set(input.hiddenLayers ?? [])
-  const layers = layersUsed({ rooms: [...input.rooms] }).filter((layer) => !hiddenLayers.has(layer))
+  const areaTop = MARGIN + (plain ? 0 : HEADING_HEIGHT)
+  const used = layersUsed({ rooms: [...input.rooms] })
+  // A plain map shows the rooms and nothing else: no trade's layer is drawn, and so none is named.
+  const hiddenLayers = new Set(plain ? used : (input.hiddenLayers ?? []))
+  const layers = used.filter((layer) => !hiddenLayers.has(layer))
   const layerRows = Math.ceil(layers.length / LAYER_LEGEND_PER_ROW)
   const areaHeight = PLAN_IMAGE_HEIGHT - areaTop - MARGIN - (legend.length > 0 ? LEGEND_HEIGHT : 0) - layerRows * LAYER_LEGEND_ROW
 
@@ -257,6 +269,7 @@ export const renderPlanSvg = async (input: PlanImageInput): Promise<string> => {
         hiddenLayers: [...hiddenLayers],
         maxHeight: areaHeight,
         magnification: input.magnification ?? PLAN_IMAGE_MAGNIFICATION,
+        withoutTexts: plain,
       }),
   })
 
@@ -285,14 +298,16 @@ export const renderPlanSvg = async (input: PlanImageInput): Promise<string> => {
 
     root.appendChild(svgElement('rect', { x: 0, y: 0, width: PLAN_IMAGE_WIDTH, height: PLAN_IMAGE_HEIGHT, style: `fill: ${colours.surface}` }))
 
-    const heading = svgElement('text', {
-      x: MARGIN,
-      y: MARGIN + 40,
-      style: `fill: ${colours.ink}; font-family: ${fontFamily}; font-size: 40px; font-weight: 700`,
-    })
+    if (!plain) {
+      const heading = svgElement('text', {
+        x: MARGIN,
+        y: MARGIN + 40,
+        style: `fill: ${colours.ink}; font-family: ${fontFamily}; font-size: 40px; font-weight: 700`,
+      })
 
-    heading.textContent = input.heading
-    root.appendChild(heading)
+      heading.textContent = input.heading
+      root.appendChild(heading)
+    }
 
     const drawing = host.querySelector('svg')
 

@@ -10,6 +10,7 @@ import {
   mixHex,
   type FloorPlan3dMarks,
   type FloorPlan3dTones,
+  type FloorPlanCameraView,
 } from './floorPlan3d'
 import type { FloorPlan3dRenderer } from './floorPlan3dRenderer'
 import { floorPlan3dRuntime } from './floorPlan3dRuntime'
@@ -38,7 +39,8 @@ import { floorPlan3dTexts } from './floorPlan3dTexts'
  * translucent ghosts in the error tone. `snapshot()` gives a PNG of what the
  * camera sees now, WITHOUT the marks and always in light tones, whatever the
  * theme: the picture «Lag bilde» is made from shows the rooms as they will
- * be, not how they were changed.
+ * be, not how they were changed. `snapshotWithCamera()` gives the same
+ * picture and where the camera stood (SIGN-2054).
  */
 const props = withDefaults(
   defineProps<{
@@ -187,12 +189,12 @@ const reset = (): void => {
 }
 
 /**
- * A PNG of what the camera sees now: the rooms as they are, from the angle
- * the person has set — without the marks, and in light tones on a white
- * ground also when the app is dark. Null when the view is not drawing (still
- * loading, no WebGL) or the picture could not be read.
+ * Reads something from the view while it shows the rooms as they are: without
+ * the marks, and in light tones on a white ground also when the app is dark.
+ * Null when the view is not drawing (still loading, no WebGL) or the reading
+ * failed. What the person looks at comes back afterwards.
  */
-const snapshot = async (): Promise<Blob | null> => {
+const readIllustration = async <T,>(read: (view: FloorPlan3dRenderer) => Promise<T>): Promise<T | null> => {
   const view = renderer.value
 
   if (view === null || status.value !== 'ready') {
@@ -202,7 +204,7 @@ const snapshot = async (): Promise<Blob | null> => {
   try {
     view.setScene(buildFloorPlan3d(props.plan, ILLUSTRATION_3D_TONES), ILLUSTRATION_3D_BACKGROUND)
 
-    return await view.snapshot()
+    return await read(view)
   } catch {
     return null
   } finally {
@@ -213,7 +215,27 @@ const snapshot = async (): Promise<Blob | null> => {
   }
 }
 
-defineExpose({ snapshot, status })
+/**
+ * A PNG of what the camera sees now: the rooms as they are, from the angle
+ * the person has set. Null when the view is not drawing or the picture could
+ * not be read.
+ */
+const snapshot = (): Promise<Blob | null> => readIllustration((view) => view.snapshot())
+
+/**
+ * The same picture together with where the camera stood when it was taken
+ * (SIGN-2054), in the plan's own coordinates: metres, x to the right, y
+ * downwards, `height` above the floor.
+ */
+const snapshotWithCamera = (): Promise<{ image: Blob; camera: FloorPlanCameraView } | null> =>
+  readIllustration(async (view) => {
+    // The camera is read in the same task as the frame is drawn: the two are the same moment.
+    const camera = view.camera()
+
+    return { image: await view.snapshot(), camera }
+  })
+
+defineExpose({ snapshot, snapshotWithCamera, status })
 
 const onKeydown = (event: KeyboardEvent): void => {
   const view = renderer.value

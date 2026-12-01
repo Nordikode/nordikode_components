@@ -2115,6 +2115,33 @@ export declare const CAMERA_FOV = 40
  * bildet uansett om det er bredt eller høyt.
  */
 export declare const fitCamera: (bounds: FloorPlan3dBounds, aspect: number, fov?: number) => FloorPlan3dCamera
+/** A point in the plan's own numbers: metres, x to the right, y downwards, and `height` above the floor. */
+export interface FloorPlanViewPoint {
+  x: number
+  y: number
+  height: number
+}
+/**
+ * Where the camera of the 3D view stands, in the PLAN's coordinates
+ * (SIGN-2054) — what goes along with a snapshot: where the camera is, the
+ * point it looks at, and its vertical field of view in degrees.
+ */
+export interface FloorPlanCameraView {
+  position: FloorPlanViewPoint
+  target: FloorPlanViewPoint
+  fieldOfView: number
+}
+/**
+ * A point of the scene as a point of the plan — the exact inverse of how the
+ * scene is built: the plan's x is the scene's x, the plan's y is the scene's
+ * z and the height is the scene's y, in metres, with nothing moved, scaled or
+ * centred on the way.
+ */
+export declare const scenePointInPlan: (point: Readonly<Vec3>) => FloorPlanViewPoint
+/** A point of the plan as a point of the scene. */
+export declare const planPointInScene: (point: FloorPlanViewPoint) => Vec3
+/** The camera of the scene in the plan's coordinates. */
+export declare const cameraViewInPlan: (camera: Pick<FloorPlan3dCamera, 'position' | 'target'>, fieldOfView?: number) => FloorPlanCameraView
 
 /**
  * Tegner 3D-visningen av en plantegning med three.js (SIGN-1981). Fila er
@@ -2139,6 +2166,11 @@ export interface FloorPlan3dRenderer {
   reset: () => void
   /** A PNG of what the camera sees now (SIGN-2014) — the snapshot «Lag bilde» sends. Rejects when nothing can be drawn. */
   snapshot: () => Promise<Blob>
+  /**
+   * Where the camera stands now, in the plan's own coordinates (SIGN-2054): metres, x to the right, y downwards,
+   * `height` above the floor. Read it in the same task as `snapshot()` is called, and the two describe the same frame.
+   */
+  camera: () => FloorPlanCameraView
   dispose: () => void
 }
 
@@ -2211,6 +2243,13 @@ export interface PlanImageInput {
   hiddenLayers?: readonly string[]
   /** Trade key → the trade's name in the person's language, for the legend of the layers the picture shows. */
   layerNames?: Readonly<Record<string, string>>
+  /**
+   * A map for a reader that should see the rooms and nothing else (SIGN-2054): the walls, the openings and the
+   * objects from straight above, filling the picture — no heading, no legend, no room names and no measurements.
+   * The plan's x goes to the right and its y downwards, as in the room document. `heading` is then only the
+   * drawing's name and is not drawn. Off by default.
+   */
+  plain?: boolean
 }
 /**
  * The plan as one standalone SVG of `PLAN_IMAGE_WIDTH` × `PLAN_IMAGE_HEIGHT`:
@@ -2367,6 +2406,11 @@ type FloorPlanDrawingProps = {
    * (`place`) instead of a selection; `path` is the places set so far.
    */
   tool?: { kind: 'point' | 'run' | 'zone'; layer: string; path: readonly FloorPlanPoint[] } | null
+  /**
+   * Draws the plan as a map without words (SIGN-2054): no measurements, no room names and no names on the furniture —
+   * the walls, the openings and the objects alone, with the lines as they are. Off by default.
+   */
+  withoutTexts?: boolean
 }
 /**
  * The legend of the trades' layers in a drawing (SIGN-2034): one entry per
@@ -2450,6 +2494,7 @@ export declare const FloorPlanDrawing: import("vue").DefineComponent<FloorPlanDr
   showCeilingColor: boolean
   hiddenLayers: readonly string[]
   tool: { kind: 'point' | 'run' | 'zone'; layer: string; path: readonly FloorPlanPoint[] } | null
+  withoutTexts: boolean
 }, {}, {}, {}, string, import("vue").ComponentProvideOptions, false, {}, any>
 
 /**
@@ -2475,7 +2520,8 @@ export declare const FloorPlanDrawing: import("vue").DefineComponent<FloorPlanDr
  * translucent ghosts in the error tone. `snapshot()` gives a PNG of what the
  * camera sees now, WITHOUT the marks and always in light tones, whatever the
  * theme: the picture «Lag bilde» is made from shows the rooms as they will
- * be, not how they were changed.
+ * be, not how they were changed. `snapshotWithCamera()` gives the same
+ * picture and where the camera stood (SIGN-2054).
  */
 type FloorPlan3dViewProps = {
   plan: FloorPlanDocument
@@ -2491,6 +2537,11 @@ type FloorPlan3dViewProps = {
 type FloorPlan3dViewStatus = 'loading' | 'ready' | 'unavailable' | 'error'
 export declare const FloorPlan3dView: import("vue").DefineComponent<FloorPlan3dViewProps, {
   snapshot: () => Promise<Blob | null>
+  /** The same picture with where the camera stood when it was taken (SIGN-2054), in the plan's own coordinates. */
+  snapshotWithCamera: () => Promise<{
+    image: Blob
+    camera: FloorPlanCameraView
+  } | null>
   status: import("vue").Ref<FloorPlan3dViewStatus, FloorPlan3dViewStatus>
 }, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {}, string, import("vue").PublicProps, Readonly<FloorPlan3dViewProps> & Readonly<{}>, {
   marks: FloorPlan3dMarks | null
