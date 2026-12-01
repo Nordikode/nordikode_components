@@ -711,6 +711,11 @@ import { ContactForm, ContactListPane, contactTexts, type Contact } from '@nordi
   lays the form straight on the page), `headingTag` sets the level of the
   section headings, and `hideContactPersons` leaves the contact persons out
   — neither shown nor sent — for an owner that keeps them somewhere else.
+  A company has no field for «the contact person»: its `contact_name` is its
+  primary contact person, the first in the list, kept in step by the register
+  (SIGN-2073). The form never sends it; a prefilled `contact_name` becomes the
+  first contact person. `contactRecipients` puts a primary person without
+  channels of their own on the company's channel, once.
 - **`ContactDetailsCard`**, **`ContactPersonsCard`** — the cards of a contact
   page. `ContactPersonsCard` has `#person-actions="{ person }"` and
   `#head-action` (the way to where the persons are kept).
