@@ -241,6 +241,63 @@ describe('FloorPlanEditorWorkspace (SIGN-2041)', () => {
     unmount()
   })
 
+  it('a corner of a room is divided off with a line that bends inside the room (SIGN-2056)', async () => {
+    const { el, editor, onSplitRefused, unmount } = await mount()
+
+    await press(el, { x: 1.2, y: 1.6 })
+    await click(el, 'room-split')
+    // From the north wall, a bend inside the room, and to the east wall.
+    await press(el, { x: 1.4, y: 0 })
+    expect(el.querySelector('[data-testid="floor-plan-edit-split-hint"]')?.textContent?.trim()).toBe(floorPlanEditorTexts('no').split.second)
+    await press(el, { x: 1.4, y: 1 })
+
+    expect(editor.split.value?.via).toEqual([{ x: 1.4, y: 1 }])
+    expect(el.querySelectorAll('[data-testid="floor-plan-split-bend"]')).toHaveLength(1)
+    expect(el.querySelector('[data-testid="floor-plan-split-line"]')?.getAttribute('points')).toContain('1.4,0 1.4,1')
+    expect(editor.plan.value?.rooms).toHaveLength(3)
+
+    await press(el, { x: 2.4, y: 1 })
+
+    expect(onSplitRefused).not.toHaveBeenCalled()
+    expect(editor.plan.value?.rooms).toHaveLength(4)
+    expect(editor.plan.value?.rooms[1]?.outline).toEqual([{ x: 1.4, y: 0 }, { x: 2.4, y: 0 }, { x: 2.4, y: 1 }, { x: 1.4, y: 1 }])
+    unmount()
+  })
+
+  it('the place on a wall is given as a distance from its corner in the fields', async () => {
+    const { el, editor, unmount } = await mount()
+    const text = floorPlanEditorTexts('no')
+    // Chooses a spot in one of the two lists.
+    const choose = async (testId: string, title: string): Promise<void> => {
+      el.querySelector<HTMLElement>(`[data-testid="${testId}"] .v-field`)!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+      await flush()
+      // The list that was opened last is the last one in the document.
+      const item = [...document.querySelectorAll<HTMLElement>('.v-list-item')].filter((candidate) => plain(candidate.textContent) === plain(title)).at(-1)
+      item!.click()
+      await flush()
+    }
+
+    await press(el, { x: 1.2, y: 1.6 })
+    await click(el, 'room-split')
+
+    // The north wall (corner 1 to 2) and the south wall (corner 3 to 4) of the bathroom, both 2.4 m.
+    await choose('room-split-from', text.split.edgeSpot.replace('{from}', '1').replace('{to}', '2').replace('{length}', '2,40 m'))
+    await choose('room-split-to', text.split.edgeSpot.replace('{from}', '3').replace('{to}', '4').replace('{length}', '2,40 m'))
+
+    // A wall starts with the spot in its middle, and says which corner the distance is from.
+    expect(field(el, 'room-split-from-distance').value).toBe('1,20')
+    expect(plain(el.querySelector('[data-testid="room-split-from-distance"] label')?.textContent)).toBe('Avstand fra hjørne 1')
+
+    // 0.6 m from corner 1 on the north wall, and 1.8 m from corner 3 on the south wall: straight across.
+    await type(el, 'room-split-from-distance', '0,6')
+    await type(el, 'room-split-to-distance', '1,8')
+    await click(el, 'room-split-confirm')
+
+    expect(editor.plan.value?.rooms).toHaveLength(4)
+    expect(editor.plan.value?.rooms.slice(0, 2).map((room) => room.measurements.floorArea)).toEqual([4.68, 1.56])
+    unmount()
+  })
+
   it('Cmd/Ctrl+S asks the page to save, and never opens the browser\'s own save dialog', async () => {
     const { onSave, unmount } = await mount()
     const event = new KeyboardEvent('keydown', { key: 's', ctrlKey: true, bubbles: true, cancelable: true })

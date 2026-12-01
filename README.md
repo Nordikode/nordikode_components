@@ -459,7 +459,10 @@ import { FloorPlanDrawing, FloorPlanEditorWorkspace, useFloorPlanEditor, type Fl
   app: `tests/floor-plan/floorPlanFurniture.test.ts` locks its SHA-256, and a
   change must be copied to the app with the new number.
 - **The editor** — `useFloorPlanEditor<P>({ signature })` holds the plan as it
-  stands, the selection, undo/redo and `dirty`. `signature` says what the app
+  stands, the selection, undo/redo and `dirty`. A room is divided with a line
+  that starts and ends on its outline and may bend inside the room
+  (`splitRoom` with `via`, `splitTarget` for what a press means, SIGN-2056):
+  a press inside the room is a bend, a press at a wall ends the line. `signature` says what the app
   saves (the default is the rooms; Sign adds the plan's name).
   `FloorPlanEditorWorkspace` (`editor`, `drawingLabel`, `locale`) is the work
   surface: toolbar, drawing and `FloorPlanInspector` (the fields for what is

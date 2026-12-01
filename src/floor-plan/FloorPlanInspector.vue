@@ -220,7 +220,11 @@ const splitting = computed(() => split.value !== null && split.value.roomId === 
 
 const newRoomName = (): string => newFloorPlanRoomName(plan.value, props.locale)
 
-/** Stedene en skillelinje kan gå mellom uten å peke i tegningen: hvert hjørne, og midten av hver kant. */
+/**
+ * Stedene en skillelinje kan gå mellom uten å peke i tegningen: hvert hjørne,
+ * og hver vegg — med avstanden fra veggens første hjørne skrevet inn
+ * (SIGN-2056; midt på veggen til noe annet er skrevet).
+ */
 const splitSpots = computed(() => {
   const outline = room.value?.outline ?? []
 
@@ -228,11 +232,14 @@ const splitSpots = computed(() => {
     const next = outline[(index + 1) % outline.length]
 
     return [
-      { value: `corner:${index}`, title: fillFloorPlanText(text.value.split.cornerSpot, { number: index + 1 }), point: corner },
+      { value: `corner:${index}`, title: fillFloorPlanText(text.value.split.cornerSpot, { number: index + 1 }), start: corner, end: corner, corner: index + 1, edge: false },
       {
         value: `edge:${index}`,
         title: fillFloorPlanText(text.value.split.edgeSpot, { from: index + 1, to: ((index + 1) % outline.length) + 1, length: length(distance(corner, next)) }),
-        point: midpoint(corner, next),
+        start: corner,
+        end: next,
+        corner: index + 1,
+        edge: true,
       },
     ]
   })
@@ -240,22 +247,53 @@ const splitSpots = computed(() => {
 
 const splitFrom = ref<string | null>(null)
 const splitTo = ref<string | null>(null)
+/** Avstanden langs veggen fra dens første hjørne, når stedet er en vegg. */
+const splitFromDistance = ref<number | null>(null)
+const splitToDistance = ref<number | null>(null)
+
+const splitSpot = (value: string | null) => splitSpots.value.find((spot) => spot.value === value)
 
 watch(splitting, () => {
   splitFrom.value = null
   splitTo.value = null
 })
 
+// En vegg som velges, står først med stedet midt på.
+watch(splitFrom, (value) => {
+  const spot = splitSpot(value)
+
+  splitFromDistance.value = spot?.edge ? distance(spot.start, spot.end) / 2 : null
+})
+
+watch(splitTo, (value) => {
+  const spot = splitSpot(value)
+
+  splitToDistance.value = spot?.edge ? distance(spot.start, spot.end) / 2 : null
+})
+
+/** Stedet på omrisset: hjørnet, eller så langt inn på veggen som det er skrevet — aldri forbi veggens ender. */
+const splitPoint = (spot: NonNullable<ReturnType<typeof splitSpot>>, along: number | null): { x: number; y: number } => {
+  const span = distance(spot.start, spot.end)
+
+  if (!spot.edge || span === 0) {
+    return spot.start
+  }
+
+  const share = Math.min(Math.max(along ?? span / 2, 0), span) / span
+
+  return { x: spot.start.x + (spot.end.x - spot.start.x) * share, y: spot.start.y + (spot.end.y - spot.start.y) * share }
+}
+
 const splitFromList = (): void => {
   const target = room.value
-  const from = splitSpots.value.find((spot) => spot.value === splitFrom.value)
-  const to = splitSpots.value.find((spot) => spot.value === splitTo.value)
+  const from = splitSpot(splitFrom.value)
+  const to = splitSpot(splitTo.value)
 
   if (target === null || from === undefined || to === undefined) {
     return
   }
 
-  if (!props.editor.splitRoom(target.id, from.point, to.point, newRoomName())) {
+  if (!props.editor.splitRoom(target.id, splitPoint(from, splitFromDistance.value), splitPoint(to, splitToDistance.value), newRoomName())) {
     emit('splitRefused')
   }
 }
@@ -485,7 +523,7 @@ const heading = computed(() => {
       <p v-if="ceilingRange" class="inspector-hint" data-testid="room-sloped-hint">
         {{ fillFloorPlanText(text.inspector.slopedCeiling, { range: ceilingRange }) }}
       </p>
-      <!-- Dele rommet: to steder på omrisset, valgt i tegningen eller her. -->
+      <!-- Dele rommet: i tegningen (også med knekk), eller her mellom to steder på omrisset med mål. -->
       <div v-if="splitting" class="inspector-group inspector-split" data-testid="room-split-panel">
         <span class="inspector-group-label">{{ text.split.action }}</span>
         <p aria-live="polite" class="inspector-hint" data-testid="room-split-step">
@@ -499,6 +537,14 @@ const heading = computed(() => {
           :items="splitSpots"
           :label="text.split.from"
         />
+        <MeasurementField
+          v-if="splitSpot(splitFrom)?.edge"
+          data-testid="room-split-from-distance"
+          :label="fillFloorPlanText(text.split.distance, { number: splitSpot(splitFrom)?.corner ?? 1 })"
+          :locale="locale"
+          :model-value="splitFromDistance"
+          @update:model-value="splitFromDistance = $event"
+        />
         <v-select
           v-model="splitTo"
           data-testid="room-split-to"
@@ -506,6 +552,14 @@ const heading = computed(() => {
           hide-details
           :items="splitSpots"
           :label="text.split.to"
+        />
+        <MeasurementField
+          v-if="splitSpot(splitTo)?.edge"
+          data-testid="room-split-to-distance"
+          :label="fillFloorPlanText(text.split.distance, { number: splitSpot(splitTo)?.corner ?? 1 })"
+          :locale="locale"
+          :model-value="splitToDistance"
+          @update:model-value="splitToDistance = $event"
         />
         <div class="inspector-actions">
           <v-btn color="primary" data-testid="room-split-confirm" :disabled="!splitFrom || !splitTo" size="small" variant="tonal" @click="splitFromList">

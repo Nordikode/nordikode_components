@@ -70,14 +70,15 @@
   "split": {
     "action": "Podziel pomieszczenie",
     "first": "Wybierz miejsce na ścianie, w którym zaczyna się linia podziału.",
-    "second": "Wybierz, gdzie ma się kończyć, na innej ścianie.",
+    "second": "Kliknij wewnątrz pomieszczenia, aby zrobić załamanie, albo na ścianie, aby zakończyć linię. Backspace usuwa ostatni punkt.",
     "from": "Od",
     "to": "Do",
     "confirm": "Podziel",
     "refused": "Nie udało się podzielić pomieszczenia w tym miejscu. Linia musi przechodzić przez pomieszczenie, od jednej ściany do drugiej.",
     "newRoomName": "Pomieszczenie {number}",
     "cornerSpot": "Narożnik {number}",
-    "edgeSpot": "Środek ściany między narożnikami {from} i {to} · {length}"
+    "edgeSpot": "Ściana między narożnikami {from} i {to} · {length}",
+    "distance": "Odległość od narożnika {number}"
   },
   "merge": {
     "action": "Połącz z"

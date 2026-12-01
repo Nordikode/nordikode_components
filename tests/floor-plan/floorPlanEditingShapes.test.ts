@@ -23,6 +23,7 @@ import {
   setWallProfileHeight,
   sliceProfile,
   splitRoom,
+  splitTarget,
   wallProfile,
 } from '../../src/floor-plan/floorPlanEditing'
 import { doorSwing, polygonArea, roomMeasurements } from '../../src/floor-plan/floorPlanGeometry'
@@ -391,6 +392,86 @@ describe('dele et rom i to (SIGN-1982)', () => {
     expect(room(split, 'room-ny').outline).toEqual([point(2.4, 2.6), point(0, 2.6), point(0, 0)])
     expect(room(split, 'room-bad').walls.map((candidate) => candidate.id)).toEqual(['bad-n', 'bad-e', 'new-1'])
     expect(room(split, 'room-ny').walls.map((candidate) => candidate.id)).toEqual(['bad-s', 'bad-w', 'new-2'])
+  })
+
+  it('en skillelinje med knekk skiller ut et hjørne av rommet (SIGN-2056)', () => {
+    // Fra nordveggen 1 m rett ned, og så 1 m bort til østveggen: hjørnet oppe til høyre blir et eget rom.
+    const split = splitRoom(floorPlan(), 'room-bad', point(1.4, 0), point(2.4, 1), { name: 'Rom 4', roomId: 'room-ny', newId: ids(), via: [point(1.4, 1)] })
+    const kept = room(split, 'room-bad')
+    const added = room(split, 'room-ny')
+
+    expect(split.rooms.map((candidate) => candidate.id)).toEqual(['room-bad', 'room-ny', 'room-kjokken', 'room-gang'])
+    // Det nye rommet er 1 × 1 m; badet er L-formet og har resten.
+    expect(added.outline).toEqual([point(1.4, 0), point(2.4, 0), point(2.4, 1), point(1.4, 1)])
+    expect(kept.outline).toEqual([point(2.4, 1), point(2.4, 2.6), point(0, 2.6), point(0, 0), point(1.4, 0), point(1.4, 1)])
+    expect([polygonArea(added.outline), polygonArea(kept.outline)].map((area) => Math.round(area * 100) / 100)).toEqual([1, 5.24])
+    // Skilleveggen er to stykker i hvert rom, like høye som rommet.
+    const dividers = (candidate: FloorPlanRoom): number[][] =>
+      candidate.walls.filter((entry) => entry.id.startsWith('new-') && [entry.start, entry.end].some((tip) => tip.x === 1.4 && tip.y === 1)).map((entry) => [entry.start.x, entry.start.y, entry.end.x, entry.end.y])
+    expect(dividers(added)).toEqual([[1.4, 0, 1.4, 1], [1.4, 1, 2.4, 1]])
+    expect(dividers(kept)).toEqual([[2.4, 1, 1.4, 1], [1.4, 1, 1.4, 0]])
+    expect(added.walls.filter((entry) => entry.id.startsWith('new-')).every((entry) => entry.height === 2.4)).toBe(true)
+    // Toalettet (2, 0,5) står i hjørnet og følger det nye rommet; vasken (0,9, 0,3) blir.
+    expect(added.objects.map((entry) => entry.id)).toEqual(['object-toilet'])
+    expect(kept.objects.map((entry) => entry.id)).toEqual(['object-sink'])
+    // Døra og vinduet står på vegger badet beholder.
+    expect(kept.openings.map((entry) => entry.id)).toEqual(['bad-door', 'bad-window'])
+  })
+
+  it('en skillelinje kan ha flere knekker, og går også i et vinklet rom', () => {
+    // Et L-formet rom: 4 × 4 m der hjørnet oppe til høyre (2 × 2 m) mangler.
+    const angled: FloorPlanRoom = {
+      ...bathroom(),
+      id: 'room-vinkel',
+      outline: [point(0, 0), point(2, 0), point(2, 2), point(4, 2), point(4, 4), point(0, 4)],
+      walls: [],
+      openings: [],
+      objects: [],
+    }
+    const plan: FloorPlanDocument = { ...floorPlan(), rooms: [angled] }
+
+    // Fra innerhjørnet rett ned til sørveggen: de to fløyene blir hvert sitt rom.
+    const straight = splitRoom(plan, 'room-vinkel', point(2, 2), point(2, 4), { name: 'Rom 2', roomId: 'room-ny', newId: ids() })
+    expect(straight.rooms.map((candidate) => Math.round(polygonArea(candidate.outline) * 100) / 100)).toEqual([8, 4])
+
+    // En bod på 1 × 1,5 m midt på sørveggen: tre stykker, to knekker.
+    const boxed = splitRoom(plan, 'room-vinkel', point(1, 4), point(2, 4), { name: 'Bod', roomId: 'room-ny', newId: ids(), via: [point(1, 2.5), point(2, 2.5)] })
+    expect(room(boxed, 'room-ny').outline).toEqual([point(2, 4), point(1, 4), point(1, 2.5), point(2, 2.5)])
+    expect(Math.round(polygonArea(room(boxed, 'room-ny').outline) * 100) / 100).toBe(1.5)
+    expect(Math.round(polygonArea(room(boxed, 'room-vinkel').outline) * 100) / 100).toBe(10.5)
+    expect(room(boxed, 'room-ny').walls).toHaveLength(3)
+  })
+
+  it('en skillelinje med knekk som ikke går gjennom rommet, deler ingenting', () => {
+    const plan = floorPlan()
+    const split = (from: FloorPlanPoint, to: FloorPlanPoint, via: FloorPlanPoint[]): FloorPlanDocument => splitRoom(plan, 'room-bad', from, to, { name: 'Rom 4', roomId: 'room-ny', newId: ids(), via })
+
+    // Et knekkpunkt utenfor rommet, og ett på selve veggen.
+    expect(split(point(1.4, 0), point(2.4, 1), [point(3, 1)])).toBe(plan)
+    expect(split(point(1.4, 0), point(2.4, 1), [point(2.4, 0.5)])).toBe(plan)
+    // Linja krysser seg selv.
+    expect(split(point(0.5, 0), point(1.5, 0), [point(0.5, 2), point(2, 1), point(0.2, 1), point(1.5, 2)])).toBe(plan)
+    // To punkter på samme sted.
+    expect(split(point(1.4, 0), point(2.4, 1), [point(1.4, 1), point(1.4, 1.02)])).toBe(plan)
+  })
+
+  it('et trykk mens rommet deles er en start, en knekk eller en ende — og fester seg i rett vinkel', () => {
+    const bath = bathroom()
+
+    // Først: stedet på omrisset nærmest trykket.
+    expect(splitTarget(bath, [], point(1.4, 0.3))).toEqual({ kind: 'start', point: point(1.4, 0) })
+    // Inne i rommet: en knekk. Tre centimeter ut av lodd rettes opp.
+    expect(splitTarget(bath, [point(1.4, 0)], point(1.43, 1.02))).toEqual({ kind: 'bend', point: point(1.4, 1.02) })
+    // Skrått er skrått når det ikke er nær en rett vinkel.
+    expect(splitTarget(bath, [point(1.4, 0)], point(0.8, 1))).toEqual({ kind: 'bend', point: point(0.8, 1) })
+    // Ved veggen: linja ender der en rett vinkel fra forrige punkt treffer den.
+    expect(splitTarget(bath, [point(1.4, 0), point(1.4, 1.02)], point(2.35, 1.1))).toEqual({ kind: 'end', point: point(2.4, 1.02) })
+    // Utenfor rommet ender linja på omrisset, som før.
+    expect(splitTarget(bath, [point(1.4, 0)], point(1.9, 3.4))).toEqual({ kind: 'end', point: point(1.9, 2.6) })
+    // Og aldri midt i døra (0,8–1,6 på sørveggen): enden legges ved siden av.
+    expect(splitTarget(bath, [point(1.2, 0)], point(1.2, 2.55))?.point.x).not.toBe(1.2)
+    // Et knekkpunkt oppå forrige punkt er ingenting.
+    expect(splitTarget(bath, [point(1.4, 0), point(1.4, 1)], point(1.41, 1.02))).toBeNull()
   })
 
   it('rommet kan deles flere ganger', () => {

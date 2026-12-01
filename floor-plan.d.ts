@@ -823,11 +823,33 @@ export interface OutlineSpot {
  * enden av åpningen — den nærmest kantens start når det er like langt.
  */
 export declare const outlineSpot: (room: Pick<FloorPlanRoom, "outline"> & Partial<Pick<FloorPlanRoom, "openings">>, point: FloorPlanPoint) => OutlineSpot | null
+/** Hvor nær omrisset et trykk må være for å avslutte en skillelinje som har startet, når den som kaller ikke sier noe annet. Meter. */
+export declare const SPLIT_END_REACH = 0.25
+/** Så nær en rett vinkel eller et hjørnes linje fester et knekkpunkt seg. Meter. */
+export declare const SPLIT_ALIGN_TOLERANCE = 0.15
+/** De flest knekkpunktene en skillelinje kan ha. */
+export declare const SPLIT_MAX_BENDS = 12
+export interface SplitTarget {
+  /** `start`: linja starter her, på omrisset. `bend`: et knekkpunkt inne i rommet. `end`: linja ender her, på omrisset. */
+  kind: 'start' | 'bend' | 'end'
+  point: FloorPlanPoint
+}
+/**
+ * Hva et trykk i tegningen betyr mens et rom deles (SIGN-2056). `path` er
+ * linja så langt: stedet den startet og knekkpunktene etter det. Null når
+ * trykket ikke kan være en start, et knekkpunkt eller en ende.
+ */
+export declare const splitTarget: (room: Pick<FloorPlanRoom, "outline"> & Partial<Pick<FloorPlanRoom, "openings">>, path: readonly FloorPlanPoint[], point: FloorPlanPoint, reach?: number) => SplitTarget | null
 export interface SplitRoomOptions {
   /** Navnet det nye rommet får: 1–120 tegn. Teksten kommer fra den som kaller (språkfilene). */
   name: string
   /** Id-en det nye rommet får. */
   roomId?: string
+  /**
+   * Knekkpunktene til skillelinja, inne i rommet, i rekkefølge fra `from` til
+   * `to` (SIGN-2056). Uten dem er linja rett.
+   */
+  via?: readonly FloorPlanPoint[]
   /** Lager id-er til de nye veggene. */
   newId?: () => string
 }
@@ -1375,6 +1397,8 @@ export interface FloorPlanEditorTexts {
     cornerSpot: string
     /** `{from}`, `{to}`, `{length}`. */
     edgeSpot: string
+    /** `{number}`: the corner the distance along the wall is measured from. */
+    distance: string
   }
   merge: {
     action: string
@@ -1458,15 +1482,19 @@ export interface FloorPlanEditor<P extends FloorPlanDocument = FloorPlanDocument
    * linja ikke går gjennom rommet (`refused`, og delingen står klar for et
    * nytt forsøk fra samme start). `name` er navnet det nye rommet får.
    */
-  pickSplitPoint: (point: FloorPlanPoint, name: string) => 'started' | 'split' | 'refused' | 'idle'
-  /** Deler rommet med en skillelinje mellom to steder på omrisset; det nye rommet blir valgt. Usann når rommet ikke kunne deles slik. */
-  splitRoom: (roomId: string, from: FloorPlanPoint, to: FloorPlanPoint, name: string) => boolean
+  pickSplitPoint: (point: FloorPlanPoint, name: string, reach?: number) => 'started' | 'bend' | 'split' | 'refused' | 'idle'
+  /** Tar bort det siste punktet i skillelinja som tegnes: et knekkpunkt, eller starten. */
+  undoSplitPoint: () => void
+  /** Deler rommet med en skillelinje mellom to steder på omrisset, rett eller med knekkpunktene `via`; det nye rommet blir valgt. Usann når rommet ikke kunne deles slik. */
+  splitRoom: (roomId: string, from: FloorPlanPoint, to: FloorPlanPoint, name: string, via?: readonly FloorPlanPoint[]) => boolean
   /** Slår rommet sammen med et rom det møter langs en kant; rommet som består blir valgt. Usann når de ikke møtes. */
   mergeRooms: (roomId: string, otherRoomId: string) => boolean
 }
 export interface FloorPlanSplit {
   roomId: string
   from: FloorPlanPoint | null
+  /** Knekkpunktene som er satt etter starten, i rekkefølge. */
+  via: FloorPlanPoint[]
 }
 export interface FloorPlanEditorOptions<P extends FloorPlanDocument> {
   /**
@@ -1897,6 +1925,7 @@ type FloorPlanDrawingProps = {
   split?: {
     roomId: string
     from: FloorPlanPoint | null
+    via?: readonly FloorPlanPoint[]
   } | null
   /** What a sketch has changed, drawn on top of the plan (SIGN-2014). Without it nothing is marked. */
   marks?: FloorPlanMarks | null
@@ -1926,7 +1955,8 @@ export declare const FloorPlanDrawing: import("vue").DefineComponent<FloorPlanDr
   remove: (selection: FloorPlanSelection) => any
   undo: () => any
   redo: () => any
-  splitPick: (point: FloorPlanPoint) => any
+  splitPick: (point: FloorPlanPoint, reach: number) => any
+  splitUndo: () => any
   splitCancel: () => any
 }, string, import("vue").PublicProps, Readonly<FloorPlanDrawingProps> & Readonly<{
   onSelect?: ((selection: FloorPlanSelection | null) => any) | undefined
@@ -1943,7 +1973,8 @@ export declare const FloorPlanDrawing: import("vue").DefineComponent<FloorPlanDr
   onRemove?: ((selection: FloorPlanSelection) => any) | undefined
   onUndo?: (() => any) | undefined
   onRedo?: (() => any) | undefined
-  onSplitPick?: ((point: FloorPlanPoint) => any) | undefined
+  onSplitPick?: ((point: FloorPlanPoint, reach: number) => any) | undefined
+  onSplitUndo?: (() => any) | undefined
   onSplitCancel?: (() => any) | undefined
 }>, {
   compact: boolean
@@ -1953,6 +1984,7 @@ export declare const FloorPlanDrawing: import("vue").DefineComponent<FloorPlanDr
   split: {
     roomId: string
     from: FloorPlanPoint | null
+    via?: readonly FloorPlanPoint[]
   } | null
   marks: FloorPlanMarks | null
   magnification: number

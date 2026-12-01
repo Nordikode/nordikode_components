@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef, useId } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useId } from 'vue'
 import type { FloorPlanDocument, FloorPlanPoint } from './model'
 import { floorPlanBounds, measured, toFloorPlanObjectCategory, toFloorPlanOpeningKind } from './model'
 import { distance, doorSwing, isInside, isSharedWall, midpoint, normalToward, readableAngle, roomCenter } from './floorPlanGeometry'
 import { readableInk } from './floorPlanColors'
-import { hitTest, outlineSpot, type FloorPlanSelection } from './floorPlanEditing'
+import { hitTest, SPLIT_END_REACH, splitTarget, type FloorPlanSelection } from './floorPlanEditing'
 import { furniturePlan, type FurnitureShape } from './floorPlanFurniture'
 import { sketchElementKey, type FloorPlanGhost, type FloorPlanMarks } from './sketchMarks'
 import { floorPlanNames } from './floorPlanNames'
@@ -115,7 +115,7 @@ const props = withDefaults(
     /** Det som er valgt (bare med `interactive`). */
     selection?: FloorPlanSelection | null
     /** Delemodus (bare med `interactive`): rommet som deles, og stedet skillelinja starter når det er valgt. */
-    split?: { roomId: string; from: FloorPlanPoint | null } | null
+    split?: { roomId: string; from: FloorPlanPoint | null; via?: readonly FloorPlanPoint[] } | null
     /** What a sketch has changed, drawn on top of the plan (SIGN-2014). Without it nothing is marked. */
     marks?: FloorPlanMarks | null
     /**
@@ -146,7 +146,10 @@ const emit = defineEmits<{
   undo: []
   redo: []
   /** Delemodus: et sted i tegningen er valgt for skillelinja, i planens tall. */
-  splitPick: [point: FloorPlanPoint]
+  /** `reach`: hvor nær omrisset trykket regnes som enden av linja, i meter — fingeren eller pekeren treffer like lett uansett forstørrelse. */
+  splitPick: [point: FloorPlanPoint, reach: number]
+  /** Det siste punktet i skillelinja tas bort (Backspace). */
+  splitUndo: []
   /** Delemodus: Esc avbryter delingen. */
   splitCancel: []
 }>()
@@ -952,8 +955,17 @@ const wallEnds = computed(() => {
 
 const splitRoom = computed(() => (editing.value && props.split ? (props.plan.rooms.find((room) => room.id === props.split?.roomId) ?? null) : null))
 
-/** Stedet på omrisset pekeren står nærmest, mens den beveger seg over tegningen. */
-const splitHover = ref<FloorPlanPoint | null>(null)
+/** Stedet neste trykk gir, mens pekeren beveger seg over tegningen: på omrisset, eller et knekkpunkt inne i rommet. */
+const splitHover = ref<{ point: FloorPlanPoint; kind: 'start' | 'bend' | 'end' } | null>(null)
+
+/** Skillelinja så langt: starten og knekkpunktene. */
+const splitPath = computed<FloorPlanPoint[]>(() => (props.split?.from ? [props.split.from, ...(props.split.via ?? [])] : []))
+
+/** Så nær omrisset avslutter et trykk linja: fjorten punkter på skjermen, aldri under det regelen selv bruker. */
+const splitReach = (): number => Math.max(SPLIT_END_REACH, stroke(14))
+
+const splitTargetAt = (point: FloorPlanPoint | null): { point: FloorPlanPoint; kind: 'start' | 'bend' | 'end' } | null =>
+  point === null || splitRoom.value === null ? null : splitTarget(splitRoom.value, splitPath.value, point, splitReach())
 
 const splitGuide = computed(() => {
   const room = splitRoom.value
@@ -962,10 +974,23 @@ const splitGuide = computed(() => {
     return null
   }
 
+  const path = splitPath.value
+  const hover = splitHover.value
+  const last = path[path.length - 1] ?? null
+  const reach = hover !== null && last !== null ? Math.hypot(hover.point.x - last.x, hover.point.y - last.y) : 0
+
   return {
     points: room.outline.map((point) => `${point.x},${point.y}`).join(' '),
     from: props.split?.from ?? null,
-    hover: splitHover.value,
+    bends: path.slice(1),
+    // Linja som er satt, og stykket videre til der pekeren står.
+    line: [...path, ...(hover !== null && path.length > 0 ? [hover.point] : [])].map((point) => `${point.x},${point.y}`).join(' '),
+    hover,
+    // Lengden på stykket som tegnes nå, midt på det.
+    measure:
+      hover !== null && last !== null && reach >= 0.1
+        ? { x: (hover.point.x + last.x) / 2, y: (hover.point.y + last.y) / 2, text: formatLength(reach, props.locale) }
+        : null,
   }
 })
 
@@ -1053,8 +1078,11 @@ const onPointerDown = (event: PointerEvent): void => {
   // Delemodus: trykket velger et sted for skillelinja, ingenting annet.
   if (splitRoom.value !== null) {
     svgElement.value?.focus({ preventScroll: true })
-    splitHover.value = outlineSpot(splitRoom.value, point)?.point ?? null
-    emit('splitPick', point)
+    emit('splitPick', point, splitReach())
+    // Linja har fått et punkt til (eller rommet er delt): det neste regnes fra det.
+    void nextTick(() => {
+      splitHover.value = splitTargetAt(point)
+    })
 
     return
   }
@@ -1083,7 +1111,7 @@ const onPointerMove = (event: PointerEvent): void => {
   if (splitRoom.value !== null) {
     const hovered = pointerPoint(event)
 
-    splitHover.value = hovered === null ? null : (outlineSpot(splitRoom.value, hovered)?.point ?? null)
+    splitHover.value = splitTargetAt(hovered)
 
     return
   }
@@ -1184,6 +1212,15 @@ const onKeydown = (event: KeyboardEvent): void => {
   if (event.key === 'Escape' && props.split) {
     handled()
     emit('splitCancel')
+
+    return
+  }
+
+  // Backspace tar bort det siste punktet i skillelinja.
+  if (event.key === 'Backspace' && props.split?.from) {
+    handled()
+    emit('splitUndo')
+    splitHover.value = null
 
     return
   }
@@ -1487,17 +1524,45 @@ const onKeydown = (event: KeyboardEvent): void => {
           <!-- Delemodus: rommet som deles, stedet linja starter, og linja til der pekeren står. -->
           <g v-if="splitGuide" class="fp-split" data-testid="floor-plan-split">
             <polygon class="fp-split-room" :points="splitGuide.points" :stroke-width="stroke(2.5)" />
-            <line
-              v-if="splitGuide.from && splitGuide.hover"
+            <polyline
+              v-if="splitGuide.from && splitGuide.line"
               class="fp-split-line"
+              data-testid="floor-plan-split-line"
+              fill="none"
+              :points="splitGuide.line"
               :stroke-dasharray="dashes"
               :stroke-width="stroke(2)"
-              :x1="splitGuide.from.x"
-              :x2="splitGuide.hover.x"
-              :y1="splitGuide.from.y"
-              :y2="splitGuide.hover.y"
             />
-            <circle v-if="splitGuide.hover" class="fp-split-spot" :cx="splitGuide.hover.x" :cy="splitGuide.hover.y" :r="stroke(5)" :stroke-width="stroke(2)" />
+            <text
+              v-if="splitGuide.measure"
+              class="fp-split-measure"
+              data-testid="floor-plan-split-measure"
+              :font-size="stroke(12)"
+              text-anchor="middle"
+              :x="splitGuide.measure.x"
+              :y="splitGuide.measure.y - stroke(6)"
+            >
+              {{ splitGuide.measure.text }}
+            </text>
+            <circle
+              v-if="splitGuide.hover"
+              class="fp-split-spot"
+              :class="{ 'fp-split-spot--bend': splitGuide.hover.kind === 'bend' }"
+              :cx="splitGuide.hover.point.x"
+              :cy="splitGuide.hover.point.y"
+              :r="stroke(5)"
+              :stroke-width="stroke(2)"
+            />
+            <circle
+              v-for="(bend, index) in splitGuide.bends"
+              :key="index"
+              class="fp-split-spot fp-split-spot--set"
+              :cx="bend.x"
+              :cy="bend.y"
+              data-testid="floor-plan-split-bend"
+              :r="stroke(4)"
+              :stroke-width="stroke(2)"
+            />
             <circle
               v-if="splitGuide.from"
               class="fp-split-spot fp-split-spot--set"
@@ -1937,5 +2002,18 @@ const onKeydown = (event: KeyboardEvent): void => {
 
 .fp-split-spot--set {
   fill: rgb(var(--v-theme-primary));
+}
+
+/* Et knekkpunkt inne i rommet, før det er satt: mindre fylt enn stedene på omrisset. */
+.fp-split-spot--bend {
+  fill: rgba(var(--v-theme-primary), 0.24);
+}
+
+.fp-split-measure {
+  fill: rgb(var(--v-theme-on-surface));
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: rgb(var(--v-theme-surface));
+  stroke-width: 0.25em;
 }
 </style>

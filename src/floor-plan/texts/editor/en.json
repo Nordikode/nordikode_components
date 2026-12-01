@@ -70,14 +70,15 @@
   "split": {
     "action": "Split room",
     "first": "Choose the spot on the wall where the dividing line starts.",
-    "second": "Choose where it ends, on another wall.",
+    "second": "Click inside the room to make a bend, or on a wall to end the line. Backspace removes the last point.",
     "from": "From",
     "to": "To",
     "confirm": "Split",
     "refused": "Could not split the room there. The line has to go through the room, from one wall to another.",
     "newRoomName": "Room {number}",
     "cornerSpot": "Corner {number}",
-    "edgeSpot": "Middle of the wall between corner {from} and {to} · {length}"
+    "edgeSpot": "Wall between corner {from} and {to} · {length}",
+    "distance": "Distance from corner {number}"
   },
   "merge": {
     "action": "Merge with"
