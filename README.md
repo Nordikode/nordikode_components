@@ -562,6 +562,94 @@ import { FloorPlanDrawing, FloorPlanEditorWorkspace, useFloorPlanEditor, type Fl
     name in the person's language.
   - A layer's colour is `layerTone(key)`: the same in every drawing, on every
     surface (the project service's PDF has the same list).
+- **A drawing that fills its box, with zoom** (since 0.106.0 — SIGN-2075).
+  Everything here is opt-in: without the new props the drawing, the 3D view,
+  the legend and `FloorPlanEditorWorkspace` are exactly as before.
+  - `FloorPlanDrawing` **`fill`**: the drawing measures its own box — width
+    AND height — and fits the plan into both, in the middle. `maxHeight` is not
+    read. The page gives it a box with a height (a flex or grid cell with
+    `min-height: 0`); the drawing is `height: 100%` of it and never pushes it.
+  - `FloorPlanDrawing` **`zoomable`** (only with `fill`): the wheel or a pinch
+    zooms about the pointer; a drag on what cannot be dragged moves the view,
+    and so does the middle button or Space held, anywhere; with the keyboard
+    `+` `−` zoom, `0` or `Home` fits, and the arrows move the view when nothing
+    is selected in the editor (there they move the selection). 1 is fitted,
+    `FLOOR_PLAN_ZOOM_MAX` (8) the most. Zoom is view state only — never part
+    of the plan — and the page resets it with `fit()` when it shows another
+    plan or mode. Texts and line widths keep their size on the screen, so a
+    zoomed drawing has room for more measurements, not larger letters. Nothing
+    is animated. The page's own buttons call the exposed `zoomIn()`,
+    `zoomOut()` and `fit()`, and read `zoomState` (`{ zoom, fitted, canZoomIn,
+    canZoomOut }`, also emitted as `zoom`); a zoom by those or by the keyboard
+    is read aloud by the drawing itself («Zoom 150 %»), so the page's readout
+    is not a live region. Under a drawing that can be zoomed the page does not
+    scroll with the wheel or a finger.
+
+    ```vue
+    <div class="canvas-area"> <!-- position: relative; flex: 1; min-height: 0 -->
+      <FloorPlanDrawing ref="drawing" fill zoomable interactive="pick" :plan="plan" :label="label" :locale="locale" @select="pick" @zoom="zoom = $event" />
+      <div class="canvas-zoom"> <!-- the page's own overlay -->
+        <v-btn :disabled="!zoom.canZoomOut" @click="drawing?.zoomOut()">−</v-btn>
+        <v-btn :disabled="zoom.fitted" @click="drawing?.fit()">{{ t('fit') }}</v-btn>
+        <v-btn :disabled="!zoom.canZoomIn" @click="drawing?.zoomIn()">+</v-btn>
+      </div>
+    </div>
+    ```
+
+    Who gets a press is one rule, `floorPlanPressAction`: the middle button or
+    Space moves the view; while a room is split or something is drawn in a
+    layer, a press places; a press on something that can be dragged selects
+    and drags it; any other press moves the view when it is dragged and
+    selects when it is let go without a drag. **In a zoomed view, and for a
+    finger, `select` for what cannot be dragged therefore comes on
+    `pointerup`** — with a mouse on a fitted view it comes on `pointerdown`, as
+    without zoom. The numbers are in `floorPlanViewport`
+    (`fitFloorPlanView`, `zoomFloorPlanView`, `panFloorPlanView`,
+    `clampFloorPlanView`, `floorPlanViewToPixels`/`ToPlan`).
+  - `FloorPlan3dView` **`fill`**: the stage takes the whole height of the box,
+    and the hint and «Reset» lie over its bottom edge on chips of the surface.
+    What the page lays over the stage goes in the **`overlay` slot**: it stands
+    above the hint, never on it. Camera, keys and snapshots are the same.
+
+    ```vue
+    <FloorPlan3dView ref="view3d" fill :plan="plan" :label="label" :locale="locale" :marks="marks3d" :hidden-layers="hidden">
+      <template #overlay><div class="canvas-chip"><FloorPlanLayerLegend dense toggle … /></div></template>
+    </FloorPlan3dView>
+    ```
+  - `FloorPlanLayerLegend` **`dense`**: tighter, for a legend laid over the
+    drawing. The legend has no background: the page draws the chip.
+  - **The editor as parts.** `useFloorPlanEditorSurface({ editor, locale,
+    layers, moreLayers, active, onSave, onSplitRefused })` is the editor
+    without a layout — what the toolbar can add and where, the hint by the
+    drawing (`hint`: `{ kind: 'split' | 'tool' | 'keyboard', text }`), the
+    split that is refused, the layers, and the page's shortcuts (Cmd/Ctrl+Z,
+    Shift+Z or Y, S), which rest while `active` is false. It is called once, in
+    the `setup` of a component that is an ancestor of the parts. The parts:
+    `FloorPlanEditorToolbar` (`surface`), `FloorPlanEditorCanvas` (`surface`,
+    `drawingLabel`, `fill`, `zoomable`, `hideHint`, `maxHeight`; exposes and
+    emits the drawing's zoom), `FloorPlanLayerPanel` (`editor`, `locale`,
+    `choices`) and `FloorPlanInspector`. `FloorPlanEditorWorkspace` is the
+    default composition of the same parts, with the layout, props and events
+    it has always had. Dirty state and the plan to save are the editor's own
+    (`editor.dirty`, `editor.plan`), as before.
+
+    ```vue
+    <script setup lang="ts">
+    const editor = useFloorPlanEditor<Sketch>()
+    const surface = useFloorPlanEditorSurface({ editor, locale, layers, moreLayers, active: () => mode.value === 'hand', onSave: save, onSplitRefused: (message) => toast.error(message) })
+    </script>
+
+    <template>
+      <FloorPlanEditorToolbar :surface="surface" />
+      <div class="canvas-area"><FloorPlanEditorCanvas ref="canvas" fill zoomable hide-hint :drawing-label="label" :surface="surface" @zoom="zoom = $event" /></div>
+      <p aria-live="polite">{{ surface.hint.value.text }}</p>
+      <aside>
+        <FloorPlanLayerPanel v-if="surface.layerChoices.value" :choices="surface.layerChoices.value" :editor="editor" :locale="locale" />
+        <FloorPlanInspector :editor="editor" :locale="locale" @split-refused="surface.splitRefused" />
+      </aside>
+      <footer><span v-if="editor.dirty.value">…</span><v-btn @click="cancel">…</v-btn><v-btn color="primary" :disabled="!editor.dirty.value" @click="save">…</v-btn></footer>
+    </template>
+    ```
 - `floor-plan.d.ts` is written by hand like the other declaration files, but it
   is checked: `npm run type-check` fails when a declared value differs from what
   `src/floor-plan` exports (`src/floor-plan/declarations.check.ts`).

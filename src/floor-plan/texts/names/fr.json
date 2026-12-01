@@ -1,6 +1,7 @@
 {
   "furniture": "Mobilier",
   "ceiling": "Plafond",
+  "zoom": "Zoom {percent}",
   "objects": {
     "storage": "Rangement",
     "refrigerator": "Réfrigérateur",
