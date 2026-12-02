@@ -562,6 +562,24 @@ import { FloorPlanDrawing, FloorPlanEditorWorkspace, useFloorPlanEditor, type Fl
     name in the person's language.
   - A layer's colour is `layerTone(key)`: the same in every drawing, on every
     surface (the project service's PDF has the same list).
+- **The 3D view shows what is there, nothing more** (since 0.107.0 —
+  SIGN-2077). The picture of a sketch is made from the snapshot, and what the
+  snapshot showed wrongly was drawn into the picture. Nothing to do in an app:
+  - **A wall is two halves only when the room on the other side has a wall
+    there.** Next to a room that is an outline only (a terrace) the wall is
+    the whole slab, 0.1 m. As a half it ended on the wall line — where the
+    backs of the cabinets against it end too — and they showed through on its
+    outside as grey patches.
+  - **A small box of walls is solid.** Walls of one room that close a ring of
+    at most `WALL_BOX_MAX_AREA` (0.6 m²) with no opening in them — a boxed-in
+    chimney, a shaft — get a lid just under the lowest wall top
+    (`wallBoxes(room)` finds them). A box under a sloped wall top is left open.
+  - **The snapshot has no roof film.** `snapshot()` and `snapshotWithCamera()`
+    draw `buildIllustration3d(plan)`: the light tones, no marks, no layers, and
+    not the translucent roof surface of a room with a sloped ceiling
+    (`buildFloorPlan3d(…, { roof: false })`). Seen from above the film dulled
+    every colour under it, so one wall had two tones and the floor was not the
+    colour the person chose. The view on the screen still has the film.
 - **A drawing that fills its box, with zoom** (since 0.106.0 — SIGN-2075).
   Everything here is opt-in: without the new props the drawing, the 3D view,
   the legend and `FloorPlanEditorWorkspace` are exactly as before.

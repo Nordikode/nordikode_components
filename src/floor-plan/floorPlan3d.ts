@@ -4,7 +4,7 @@ import { toFloorPlanObjectCategory, toFloorPlanOpeningKind, type FloorPlanObject
 import { ceilingPieces, ceilingTriangles, profileHeight, slopedProfile } from './floorPlanCeiling'
 import { doorLeaf, openingSeat } from './floorPlanEditing'
 import { furnitureSolid, type FurniturePart, type FurnitureTone } from './floorPlanFurniture'
-import { distance, distanceToSegment, isSharedWall, leftNormal, normalToward, roomCenter } from './floorPlanGeometry'
+import { distance, distanceToSegment, isSharedWall, leftNormal, midpoint, normalToward, polygonArea, roomCenter } from './floorPlanGeometry'
 
 /**
  * 3D-visningen av en plantegning (SIGN-1981), som rene tall. Visningen
@@ -22,6 +22,11 @@ import { distance, distanceToSegment, isSharedWall, leftNormal, normalToward, ro
  *   til veggens høyde (uten høyde: medianen av rommets vegghøyder, ellers
  *   2,4 m), i veggens egen farge eller rommets veggfarge. En vegg to rom
  *   deler er hvert roms halvdel av skiven, så hver side får sitt roms farge.
+ *   A wall is only a half when the room on the other side HAS a wall there
+ *   (SIGN-2077): next to a room that is an outline only (a terrace) it is the
+ *   whole slab, so what stands against it never shows on its outside.
+ * - Walls that close a small box inside a room (a boxed-in chimney, a shaft)
+ *   get a lid (SIGN-2077): the box is solid, not an open well.
  * - En åpning er et hull gjennom veggen den står på (samme regel som i
  *   redigeringen), fra brystningen til brystning + høyde, klemt til veggen.
  *   Et vindu får en tynn, gjennomskinnelig rute; dør og åpning står åpne.
@@ -118,6 +123,18 @@ export const DEFAULT_3D_TONES: FloorPlan3dTones = { floor: '#e9eaeb', wall: '#c9
 export const ILLUSTRATION_3D_TONES: FloorPlan3dTones = DEFAULT_3D_TONES
 export const ILLUSTRATION_3D_BACKGROUND = '#ffffff'
 
+/**
+ * The scene of that snapshot (SIGN-2077): the rooms in the light tones,
+ * without marks and layers, and without the translucent roof surface a room
+ * with a sloped ceiling has in the view. Seen from above the film lies over
+ * the whole room: it dulls every colour under it (the floor and the inside
+ * of the walls no longer have the colours the person chose, and one wall gets
+ * two tones — inside and outside), and its ridge is a line across the room.
+ * The slope is still there in the walls' own tops, and in the room document
+ * that goes along with the snapshot.
+ */
+export const buildIllustration3d = (plan: FloorPlanDocument): FloorPlan3dScene => buildFloorPlan3d(plan, ILLUSTRATION_3D_TONES, { roof: false })
+
 export const WALL_THICKNESS = 0.1
 /** Høyden på en vegg uten høyde, når ingen av rommets vegger har en. */
 export const DEFAULT_WALL_HEIGHT = 2.4
@@ -185,6 +202,20 @@ export const UNKNOWN_OBJECT_HEIGHT = 0.8
 const EPSILON = 1e-6
 /** En åpning i naborommet skjærer også denne veggen når midtpunktet er så nær den (som «står på»-regelen). */
 const SHARED_OPENING_TOLERANCE = 0.15
+/** A wall of the room on the other side backs this wall when it runs along it this close to its middle. */
+const BACKING_WALL_TOLERANCE = 0.15
+
+/**
+ * A small box of walls inside a room (SIGN-2077) — a boxed-in chimney, a
+ * shaft: walls of one room that close a ring no larger than this, with no
+ * opening in any of them. Nobody can stand in it, so it is drawn solid.
+ */
+export const WALL_BOX_MAX_AREA = 0.6
+const WALL_BOX_MAX_WALLS = 6
+/** Wall ends this close are the same corner of a box. */
+const WALL_BOX_JOIN = 0.03
+/** The lid lies this far under the lowest wall top of the box, so it never lies in the plane of one. */
+const WALL_BOX_LID_DROP = 0.012
 
 /* ------------------------------------------------------------------ */
 /* Farger                                                              */
@@ -531,8 +562,34 @@ interface WallSetting {
   /** Omrissene til de andre rommene i planen, og alle de andre veggene. */
   otherOutlines: readonly (readonly FloorPlanPoint[])[]
   otherWalls: readonly FloorPlanWall[]
+  /** The walls of the other rooms: the ones that can be the other half of a shared wall. */
+  neighbourWalls: readonly FloorPlanWall[]
   /** Veggens nummer i planen. */
   order: number
+}
+
+/**
+ * Does a wall of another room run along this one (SIGN-2077)? Only then is
+ * the wall two halves, one from each room. A room that is an outline only — a
+ * terrace beside the house — has no half to give: the wall next to it is the
+ * whole slab. As a half it ended exactly on the wall line, where the backs of
+ * the cabinets against it also end, and they showed on its outside.
+ */
+const backedByWall = (wall: Pick<FloorPlanWall, 'start' | 'end'>, neighbourWalls: readonly FloorPlanWall[]): boolean => {
+  const length = distance(wall.start, wall.end)
+  const middle = midpoint(wall.start, wall.end)
+
+  return neighbourWalls.some((other) => {
+    const otherLength = distance(other.start, other.end)
+
+    if (otherLength < EPSILON) {
+      return false
+    }
+
+    const parallel = Math.abs(((other.end.x - other.start.x) * (wall.end.x - wall.start.x) + (other.end.y - other.start.y) * (wall.end.y - wall.start.y)) / (otherLength * length))
+
+    return parallel >= 0.95 && distanceToSegment(middle, other.start, other.end).distance <= BACKING_WALL_TOLERANCE
+  })
 }
 
 const wallFrame = (room: FloorPlanRoom, wall: FloorPlanWall, setting: WallSetting): WallFrame | null => {
@@ -546,8 +603,9 @@ const wallFrame = (room: FloorPlanRoom, wall: FloorPlanWall, setting: WallSettin
   const along = { x: (wall.end.x - wall.start.x) / length, y: (wall.end.y - wall.start.y) / length }
   const height = wallHeight(room, wall)
   // En vegg to rom deler er to halve skiver, én på hver side av vegglinja:
-  // til sammen én vegg på 0,1 m, med hvert roms farge på sin side.
-  const shared = isSharedWall(wall.start, wall.end, setting.middle, setting.otherOutlines)
+  // til sammen én vegg på 0,1 m, med hvert roms farge på sin side. Bare når
+  // rommet på den andre siden har en vegg der: ellers er dette hele veggen.
+  const shared = isSharedWall(wall.start, wall.end, setting.middle, setting.otherOutlines) && backedByWall(wall, setting.neighbourWalls)
   const stagger = (setting.order % WALL_TOP_STAGGER_STEPS) * WALL_TOP_STAGGER
   const sloped = slopedProfile(wall)
 
@@ -704,6 +762,105 @@ const wallSlab = (mesh: MeshBuilder, frame: WallFrame, holes: readonly WallHole[
         quad(mesh, p(u0, v0, outer), p(u1, v0, outer), p(u1, v0, inner), p(u0, v0, inner), negate(UP))
       }
     }
+  }
+}
+
+/**
+ * The small boxes of walls in a room (SIGN-2077): each ring of walls that
+ * meet end to end, encloses at most `WALL_BOX_MAX_AREA` and has no opening.
+ * Each is its corners in order and the walls that make it.
+ */
+export const wallBoxes = (room: Pick<FloorPlanRoom, 'walls' | 'openings'>): { corners: FloorPlanPoint[]; walls: FloorPlanWall[] }[] => {
+  const opened = new Set(room.openings.flatMap((opening) => openingSeat(room, opening)?.wall.id ?? []))
+  const walls = room.walls.filter((wall) => !opened.has(wall.id) && distance(wall.start, wall.end) > WALL_BOX_JOIN)
+  // The corners: wall ends that lie on each other.
+  const corners: FloorPlanPoint[] = []
+  const cornerOf = (point: FloorPlanPoint): number => {
+    const found = corners.findIndex((corner) => distance(corner, point) <= WALL_BOX_JOIN)
+
+    return found === -1 ? corners.push(point) - 1 : found
+  }
+  const edges = walls.map((wall) => ({ wall, from: cornerOf(wall.start), to: cornerOf(wall.end) })).filter((edge) => edge.from !== edge.to)
+  const boxes = new Map<string, { corners: FloorPlanPoint[]; walls: FloorPlanWall[] }>()
+
+  const walk = (first: number, at: number, path: typeof edges): void => {
+    for (const edge of edges) {
+      if (path.includes(edge) || (edge.from !== at && edge.to !== at)) {
+        continue
+      }
+
+      const next = edge.from === at ? edge.to : edge.from
+      const trail = [...path, edge]
+
+      if (next === first && trail.length >= 3) {
+        const key = trail
+          .map((step) => step.wall.id)
+          .sort()
+          .join('|')
+        // The corners in the order the ring is walked.
+        let corner = first
+        const ring = trail.map((step) => {
+          const point = corners[corner]
+
+          corner = step.from === corner ? step.to : step.from
+
+          return point
+        })
+        const area = polygonArea(ring)
+
+        if (!boxes.has(key) && area > EPSILON && area <= WALL_BOX_MAX_AREA) {
+          boxes.set(key, { corners: ring, walls: trail.map((step) => step.wall) })
+        }
+
+        continue
+      }
+
+      // A ring never passes a corner twice.
+      const free = trail.length < WALL_BOX_MAX_WALLS && !path.some((step) => step.from === next || step.to === next) && next !== first
+
+      if (free) {
+        walk(first, next, trail)
+      }
+    }
+  }
+
+  corners.forEach((_, index) => walk(index, index, []))
+
+  return [...boxes.values()]
+}
+
+/**
+ * The lid of a box of walls: its ring as a flat surface just under the
+ * lowest of its wall tops, facing up, in the room's wall colour. Seen from
+ * above the box is then a solid block — without the lid it is an open well
+ * with the floor at the bottom, and from the side its taller walls stand up
+ * as loose panels.
+ */
+const wallBoxLid = (room: FloorPlanRoom, box: { corners: FloorPlanPoint[]; walls: FloorPlanWall[] }, tones: FloorPlan3dTones): FloorPlan3dMesh | null => {
+  const flat = triangulatePolygon(box.corners)
+  const height = Math.min(...box.walls.map((wall) => (slopedProfile(wall) === null ? wallHeight(room, wall) : 0)))
+  const level = height - WALL_TOP_STAGGER * WALL_TOP_STAGGER_STEPS - WALL_BOX_LID_DROP
+
+  // Under a sloped top the lid has no one height to lie at: such a box is left open.
+  if (flat.length === 0 || !(level > 0)) {
+    return null
+  }
+
+  const indices: number[] = []
+
+  // As for the floor: turned so the front faces up.
+  for (let index = 0; index < flat.length; index += 3) {
+    indices.push(flat[index], flat[index + 2], flat[index + 1])
+  }
+
+  return {
+    kind: 'wall',
+    roomId: room.id,
+    id: null,
+    positions: box.corners.flatMap((point) => [point.x, level, point.y]),
+    indices,
+    color: colorOr(box.walls[0].color ?? room.wallColor, tones.wall, DEFAULT_3D_TONES.wall),
+    opacity: 1,
   }
 }
 
@@ -1015,10 +1172,12 @@ export const buildFloorPlan3d = (
     marks?: FloorPlan3dMarks | null
     /** The trades' layers (SIGN-2034): with this the markers of their points, runs and zones are in the scene, but for the hidden layers. Without it there are none — the snapshot a picture is made from has none. */
     layers?: { hidden?: readonly string[] } | null
+    /** `false` leaves out the translucent roof surface of a room with a sloped ceiling (SIGN-2077) — the snapshot a picture is made from has none. */
+    roof?: boolean
   } = {},
 ): FloorPlan3dScene => {
   if (options.layers) {
-    const scene = buildFloorPlan3d(plan, tones, { marks: options.marks })
+    const scene = buildFloorPlan3d(plan, tones, { marks: options.marks, roof: options.roof })
     const all = [...scene.meshes, ...layerMeshes(plan, new Set(options.layers.hidden ?? []))]
 
     return { meshes: all, bounds: boundsOf(all) }
@@ -1027,7 +1186,7 @@ export const buildFloorPlan3d = (
   const marked = options.marks ?? null
 
   if (marked !== null) {
-    return withMarks(buildFloorPlan3d(plan, tones), marked, tones)
+    return withMarks(buildFloorPlan3d(plan, tones, { roof: options.roof }), marked, tones)
   }
 
   const meshes: FloorPlan3dMesh[] = []
@@ -1046,9 +1205,10 @@ export const buildFloorPlan3d = (
     const band = builder()
     const others = plan.rooms.filter((other) => other.id !== room.id)
     const otherOutlines = others.map((other) => other.outline)
+    const neighbourWalls = others.flatMap((other) => other.walls)
 
     for (const wall of room.walls) {
-      const frame = wallFrame(room, wall, { middle, otherOutlines, otherWalls: allWalls.filter((other) => other !== wall), order: wallOrder })
+      const frame = wallFrame(room, wall, { middle, otherOutlines, otherWalls: allWalls.filter((other) => other !== wall), neighbourWalls, order: wallOrder })
 
       if (frame === null) {
         continue
@@ -1089,6 +1249,15 @@ export const buildFloorPlan3d = (
       meshes.push({ kind: 'ceiling', roomId: room.id, id: null, ...band, color: ceilingColor, opacity: 1 })
     }
 
+    // A small box of walls (a boxed-in chimney) is solid: it gets a lid.
+    for (const box of wallBoxes(room)) {
+      const lid = wallBoxLid(room, box, tones)
+
+      if (lid !== null) {
+        meshes.push(lid)
+      }
+    }
+
     for (const opening of room.openings) {
       const leaf = doorLeafMesh(room, opening, tones)
 
@@ -1098,7 +1267,7 @@ export const buildFloorPlan3d = (
     }
 
     // Under skråtak tegnes takflaten veggene bærer, som en hinne man ser gjennom.
-    const roof = roofMesh(room, tones)
+    const roof = options.roof === false ? null : roofMesh(room, tones)
 
     if (roof !== null) {
       meshes.push(roof)
