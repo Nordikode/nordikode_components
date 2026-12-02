@@ -5,8 +5,8 @@ import type { FloorPlanDocument } from './model'
 import {
   DEFAULT_3D_TONES,
   ILLUSTRATION_3D_BACKGROUND,
-  ILLUSTRATION_3D_TONES,
   buildFloorPlan3d,
+  buildIllustration3d,
   mixHex,
   type FloorPlan3dMarks,
   type FloorPlan3dTones,
@@ -41,6 +41,13 @@ import { floorPlan3dTexts } from './floorPlan3dTexts'
  * theme: the picture «Lag bilde» is made from shows the rooms as they will
  * be, not how they were changed. `snapshotWithCamera()` gives the same
  * picture and where the camera stood (SIGN-2054).
+ *
+ * SIGN-2075: `fill` makes the view fill the box it is given — the stage takes
+ * the whole height, and the hint and «Reset» lie over its bottom edge instead
+ * of under it, so nothing is pushed out of the box. The host gives the view a
+ * box with a height, and can lay its own things (a legend) over the stage in
+ * the `overlay` slot: they stand above the hint, never on it. The camera, the
+ * keys and the snapshots are the same. Without `fill` the view is as before.
  */
 const props = withDefaults(
   defineProps<{
@@ -53,9 +60,16 @@ const props = withDefaults(
     marks?: FloorPlan3dMarks | null
     /** The trades' layers that are not shown (SIGN-2034). */
     hiddenLayers?: readonly string[]
+    /** Fills the box it is given (SIGN-2075): the stage takes the whole height, with the hint and «Reset» laid over its bottom edge. Off by default. */
+    fill?: boolean
   }>(),
-  { marks: null, hiddenLayers: () => [] },
+  { marks: null, hiddenLayers: () => [], fill: false },
 )
+
+defineSlots<{
+  /** Only with `fill`: what the host lays over the bottom of the stage, above the hint (a legend). */
+  overlay?: () => unknown
+}>()
 
 const text = computed(() => floorPlan3dTexts(props.locale))
 const theme = useTheme()
@@ -202,7 +216,7 @@ const readIllustration = async <T,>(read: (view: FloorPlan3dRenderer) => Promise
   }
 
   try {
-    view.setScene(buildFloorPlan3d(props.plan, ILLUSTRATION_3D_TONES), ILLUSTRATION_3D_BACKGROUND)
+    view.setScene(buildIllustration3d(props.plan), ILLUSTRATION_3D_BACKGROUND)
 
     return await read(view)
   } catch {
@@ -282,7 +296,7 @@ const listeners = computed(() => (status.value === 'ready' ? { keydown: onKeydow
 </script>
 
 <template>
-  <div class="plan-3d" data-testid="floor-plan-3d" :data-status="status">
+  <div class="plan-3d" :class="{ 'plan-3d--fill': fill }" data-testid="floor-plan-3d" :data-status="status">
     <p v-if="status === 'unavailable'" class="plan-3d-message" data-testid="floor-plan-3d-unavailable" role="status">
       {{ text.unavailable }}
     </p>
@@ -311,6 +325,7 @@ const listeners = computed(() => (status.value === 'ready' ? { keydown: onKeydow
       </div>
 
       <div class="plan-3d-foot">
+        <div v-if="fill && $slots.overlay" class="plan-3d-overlay"><slot name="overlay" /></div>
         <p class="plan-3d-hint">{{ text.hint }} {{ text.keyboardHint }}</p>
         <v-btn
           class="plan-3d-reset"
@@ -410,5 +425,58 @@ const listeners = computed(() => (status.value === 'ready' ? { keydown: onKeydow
 /* A supporting action: neutral text, never the action colour. !important is needed against Vuetify's text-primary utility. */
 .v-btn.plan-3d-reset {
   color: var(--nk-text-secondary) !important;
+}
+
+/* Fill mode (SIGN-2075): the view is the box it is given, and the stage is
+   all of it. The hint and the reset button lie over the bottom edge of the
+   stage, each on a chip of the surface so they read on whatever is drawn
+   under them. Only the buttons take the pointer — a drag that starts on the
+   hint still turns the view. */
+.plan-3d--fill {
+  display: block;
+  height: 100%;
+  min-height: 0;
+  position: relative;
+}
+
+.plan-3d--fill .plan-3d-stage {
+  height: 100%;
+  min-height: 0;
+}
+
+.plan-3d--fill .plan-3d-message {
+  height: 100%;
+  justify-content: center;
+}
+
+.plan-3d--fill .plan-3d-foot {
+  align-items: flex-end;
+  bottom: 0;
+  inset-inline: 0;
+  padding: var(--nk-space-unit);
+  pointer-events: none;
+  position: absolute;
+}
+
+.plan-3d-overlay {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+.plan-3d-overlay > * {
+  pointer-events: auto;
+}
+
+.plan-3d--fill .plan-3d-hint {
+  background: rgba(var(--v-theme-surface), 0.88);
+  border-radius: var(--nk-radius-sm);
+  flex: 1 1 0;
+  max-width: max-content;
+  padding: calc(var(--nk-space-unit) / 2) var(--nk-space-unit);
+}
+
+.plan-3d--fill .plan-3d-reset {
+  background: rgba(var(--v-theme-surface), 0.88);
+  pointer-events: auto;
 }
 </style>

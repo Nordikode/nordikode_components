@@ -1,4 +1,4 @@
-import type { ComputedRef, InjectionKey, Ref } from 'vue'
+import type { ComputedRef, InjectionKey, MaybeRefOrGetter, Ref } from 'vue'
 import type { NkProductTheme } from './tokens'
 
 /**
@@ -1652,6 +1652,8 @@ export interface FloorPlanNames {
   furniture: string
   /** The ceiling, where a room's label says its colour (`showCeilingColor`, SIGN-2048). */
   ceiling: string
+  /** What is read aloud when a drawing is zoomed by the keyboard or the host's buttons (SIGN-2075): `{percent}` is the level, written as the language writes a percentage. */
+  zoom: string
   objects: Record<FloorPlanObjectCategory, string>
   openingKinds: Record<FloorPlanOpeningKind, string>
   roomKinds: Record<FloorPlanRoomCategory, string>
@@ -1660,6 +1662,90 @@ export interface FloorPlanNames {
 }
 /** The names in the user's language (`no`, `sv`, `pt-BR`), with the source language as the reserve. */
 export declare const floorPlanNames: (locale?: string | null) => FloorPlanNames
+
+/**
+ * The view of a drawing that fills its box (SIGN-2075): how the plan's
+ * numbers become pixels in the box the drawing is given, and how that changes
+ * when the person zooms and pans. A view is `pixel = point × scale + (x, y)`.
+ * The FITTED view shows the whole plan, with air around it, in the middle of
+ * the box; the zoom level of any other view is its scale over the fitted
+ * one's. View state only: never stored, never part of the plan.
+ */
+export interface FloorPlanView {
+  /** Pixels per metre. */
+  scale: number
+  /** Where the plan's origin (0, 0) is in the box, in pixels. */
+  x: number
+  y: number
+}
+/** The box the drawing fills, in pixels. */
+export interface FloorPlanViewBox {
+  width: number
+  height: number
+}
+/** The plan's outer edge, in the plan's numbers (`floorPlanBounds`). */
+export interface FloorPlanViewBounds {
+  minX: number
+  minY: number
+  maxX: number
+  maxY: number
+}
+/** What a host needs to draw its zoom controls: the level, and what can be done from here. */
+export interface FloorPlanZoomState {
+  /** 1 is the whole plan fitted to the box; 2 is twice that. */
+  zoom: number
+  /** The view is the fitted one: «Fit» has nothing to do. */
+  fitted: boolean
+  canZoomIn: boolean
+  canZoomOut: boolean
+}
+/** The fitted view is 1; the plan is never drawn smaller than that. */
+export declare const FLOOR_PLAN_ZOOM_MIN = 1
+export declare const FLOOR_PLAN_ZOOM_MAX = 8
+/** One press on + or −: two presses double or halve, and six from fitted reach the limit. */
+export declare const FLOOR_PLAN_ZOOM_STEP: number
+/** The view that shows the whole plan in the middle of the box, with `padding` pixels of air on every side. */
+export declare const fitFloorPlanView: (bounds: FloorPlanViewBounds, box: FloorPlanViewBox, padding: number) => FloorPlanView
+/** A point of the plan as a pixel in the box. */
+export declare const floorPlanViewToPixels: (view: FloorPlanView, point: FloorPlanPoint) => FloorPlanPoint
+/** A pixel in the box as a point of the plan. */
+export declare const floorPlanViewToPlan: (view: FloorPlanView, pixel: FloorPlanPoint) => FloorPlanPoint
+/** How many times the fitted view a view is. */
+export declare const floorPlanZoomLevel: (view: FloorPlanView, fitted: FloorPlanView) => number
+/** Is the view the fitted one? */
+export declare const isFittedFloorPlanView: (view: FloorPlanView, fitted: FloorPlanView) => boolean
+/**
+ * A view kept inside what the drawing allows: never smaller than fitted,
+ * never more than `FLOOR_PLAN_ZOOM_MAX` times it, and never moved so far that
+ * the plan is lost. At zoom 1 the answer is the fitted view itself.
+ */
+export declare const clampFloorPlanView: (view: FloorPlanView, bounds: FloorPlanViewBounds, box: FloorPlanViewBox, padding: number) => FloorPlanView
+/** The view zoomed by `factor` about a pixel in the box: the point of the plan under that pixel stays under it, unless the limits move the view. */
+export declare const zoomFloorPlanView: (view: FloorPlanView, factor: number, about: FloorPlanPoint, bounds: FloorPlanViewBounds, box: FloorPlanViewBox, padding: number) => FloorPlanView
+/** The view moved so many pixels, inside the limits. */
+export declare const panFloorPlanView: (view: FloorPlanView, dx: number, dy: number, bounds: FloorPlanViewBounds, box: FloorPlanViewBox, padding: number) => FloorPlanView
+/** The zoom factor of one wheel event. Away from the person zooms in; a pinch on a trackpad (Ctrl held) counts for more per pixel. */
+export declare const floorPlanWheelZoom: (event: { deltaY: number; deltaMode?: number; ctrlKey?: boolean }) => number
+/** What a press in a drawing that can be zoomed becomes. */
+export type FloorPlanPressAction = 'pan' | 'place' | 'element' | 'pan-or-select' | 'none'
+/**
+ * Who gets a press (SIGN-2075): the middle button, or Space held, always
+ * moves the view; while a room is split or something is drawn in a layer, a
+ * press places; a press on something that can be dragged selects it and drags
+ * it; any other press moves the view when it is dragged, and selects what is
+ * under it when it is let go without a drag (with a mouse on a fitted view the
+ * press selects at once, exactly as without zoom).
+ */
+export declare const floorPlanPressAction: (press: {
+  zoomable: boolean
+  interactive: boolean | 'pick'
+  button: number
+  spaceHeld: boolean
+  placing: boolean
+  draggable: boolean
+  fitted: boolean
+  touch: boolean
+}) => FloorPlanPressAction
 
 /** The texts of the 3D view (`FloorPlan3dView`, SIGN-1981) — one file per language in `texts/view3d`. */
 export interface FloorPlan3dTexts {
@@ -2027,6 +2113,19 @@ export declare const DEFAULT_3D_TONES: FloorPlan3dTones
  */
 export declare const ILLUSTRATION_3D_TONES: FloorPlan3dTones
 export declare const ILLUSTRATION_3D_BACKGROUND = "#ffffff"
+/**
+ * The scene of that snapshot (SIGN-2077): the rooms in the light tones,
+ * without marks and layers, and without the translucent roof surface a room
+ * with a sloped ceiling has in the view — seen from above it dulls every
+ * colour under it. The slope is still there in the walls' own tops.
+ */
+export declare const buildIllustration3d: (plan: FloorPlanDocument) => FloorPlan3dScene
+/**
+ * A small box of walls inside a room (SIGN-2077) — a boxed-in chimney, a
+ * shaft: walls of one room that close a ring no larger than this (m²), with
+ * no opening in any of them. It is drawn solid, with a lid.
+ */
+export declare const WALL_BOX_MAX_AREA = 0.6
 export declare const WALL_THICKNESS = 0.1
 /** Høyden på en vegg uten høyde, når ingen av rommets vegger har en. */
 export declare const DEFAULT_WALL_HEIGHT = 2.4
@@ -2087,6 +2186,8 @@ export interface WallHole {
  * andre. Ruta i et vindu tegnes bare av rommet som eier vinduet.
  */
 export declare const wallHoles: (room: Pick<FloorPlanRoom, "walls" | "openings">, wall: FloorPlanWall, neighbours?: readonly Pick<FloorPlanRoom, "walls" | "openings">[]) => WallHole[]
+/** The small boxes of walls in a room (SIGN-2077): each one's corners in order, and the walls that make it. */
+export declare const wallBoxes: (room: Pick<FloorPlanRoom, "walls" | "openings">) => { corners: FloorPlanPoint[]; walls: FloorPlanWall[] }[]
 /** Høyden inventaret tegnes med: den oppgitte, ellers typens vanlige. */
 export declare const objectHeight: (object: Pick<FloorPlanObject, "category" | "height">) => number
 /** Hvor høyt over gulvet inventarets underside er: det oppgitte, ellers står det på gulvet. */
@@ -2100,6 +2201,8 @@ export declare const buildFloorPlan3d: (plan: FloorPlanDocument, tones?: FloorPl
   marks?: FloorPlan3dMarks | null
   /** The trades' layers (SIGN-2034): with this the markers of their points, runs and zones are in the scene, but for the hidden layers. */
   layers?: { hidden?: readonly string[] } | null
+  /** `false` leaves out the translucent roof surface of a room with a sloped ceiling (SIGN-2077) — the snapshot a picture is made from has none. */
+  roof?: boolean
 }) => FloorPlan3dScene
 export interface FloorPlan3dCamera {
   position: Vec3
@@ -2366,6 +2469,15 @@ export declare const printPlanSvgs: (svgs: readonly string[], title?: string) =>
  * texts, line widths, the air around the plan — that many times larger. A
  * picture that is larger than a screen (the file a sketch sends to the
  * project) asks for it, so the measurements can be read in the picture.
+ *
+ * SIGN-2075: `fill` makes the drawing fill the box it is given — it measures
+ * its own width AND height and fits the plan into both; the host gives it a
+ * box with a height, and `maxHeight` is not read. With `zoomable` as well the
+ * person can zoom and move the view (wheel or pinch about the pointer; a drag
+ * on what cannot be dragged, the middle button or Space held; + − 0 Home and
+ * the arrows). `zoomIn()`, `zoomOut()`, `fit()` and `zoomState` are exposed
+ * for the host's own buttons, and `zoom` is emitted when the view changes.
+ * Without `fill` the drawing is exactly as before.
  */
 type FloorPlanDrawingProps = {
   plan: FloorPlanDocument
@@ -2411,12 +2523,21 @@ type FloorPlanDrawingProps = {
    * the walls, the openings and the objects alone, with the lines as they are. Off by default.
    */
   withoutTexts?: boolean
+  /**
+   * Fills the box it is given (SIGN-2075): the drawing measures its own width and height and fits the plan into
+   * both. The host gives it a box with a height. `maxHeight` is not read. Off by default.
+   */
+  fill?: boolean
+  /** With `fill`: the person can zoom and move the view (SIGN-2075). Off by default. */
+  zoomable?: boolean
 }
 /**
  * The legend of the trades' layers in a drawing (SIGN-2034): one entry per
  * layer the plan uses — its colour and the trade's name (`names`: trade key
  * → name, from the app). With `toggle` each entry hides or shows its layer
- * (`update:hidden`). A plan without layers has no legend.
+ * (`update:hidden`). A plan without layers has no legend. `dense`
+ * (SIGN-2075) is the tighter legend for where it lies over the drawing, on a
+ * chip the page draws.
  */
 type FloorPlanLayerLegendProps = {
   plan: FloorPlanDocument
@@ -2424,6 +2545,8 @@ type FloorPlanLayerLegendProps = {
   names?: Readonly<Record<string, string>>
   hidden?: readonly string[]
   toggle?: boolean
+  /** Tighter, for a legend laid over the drawing (SIGN-2075). Off by default. */
+  dense?: boolean
 }
 export declare const FloorPlanLayerLegend: import("vue").DefineComponent<FloorPlanLayerLegendProps, {}, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {
   "update:hidden": (hidden: string[]) => any
@@ -2431,11 +2554,21 @@ export declare const FloorPlanLayerLegend: import("vue").DefineComponent<FloorPl
   "onUpdate:hidden"?: ((hidden: string[]) => any) | undefined
 }>, {
   toggle: boolean
+  dense: boolean
   hidden: readonly string[]
   names: Readonly<Record<string, string>>
 }, {}, {}, {}, string, import("vue").ComponentProvideOptions, false, {}, any>
 
-export declare const FloorPlanDrawing: import("vue").DefineComponent<FloorPlanDrawingProps, {}, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {
+export declare const FloorPlanDrawing: import("vue").DefineComponent<FloorPlanDrawingProps, {
+  /** One step in, about the middle of the box (only with `zoomable`). */
+  zoomIn: () => void
+  /** One step out. */
+  zoomOut: () => void
+  /** Back to the whole plan, fitted to the box. */
+  fit: () => void
+  /** Where the view stands; through a template ref it is the state itself, and reading it in a computed follows it. */
+  zoomState: ComputedRef<FloorPlanZoomState>
+}, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {
   select: (selection: FloorPlanSelection | null) => any
   drag: (payload: {
     selection: FloorPlanSelection
@@ -2457,6 +2590,7 @@ export declare const FloorPlanDrawing: import("vue").DefineComponent<FloorPlanDr
   toolDone: () => any
   toolUndo: () => any
   toolCancel: () => any
+  zoom: (state: FloorPlanZoomState) => any
 }, string, import("vue").PublicProps, Readonly<FloorPlanDrawingProps> & Readonly<{
   onSelect?: ((selection: FloorPlanSelection | null) => any) | undefined
   onDrag?: ((payload: {
@@ -2479,6 +2613,7 @@ export declare const FloorPlanDrawing: import("vue").DefineComponent<FloorPlanDr
   onToolDone?: (() => any) | undefined
   onToolUndo?: (() => any) | undefined
   onToolCancel?: (() => any) | undefined
+  onZoom?: ((state: FloorPlanZoomState) => any) | undefined
 }>, {
   compact: boolean
   maxHeight: number
@@ -2495,6 +2630,8 @@ export declare const FloorPlanDrawing: import("vue").DefineComponent<FloorPlanDr
   hiddenLayers: readonly string[]
   tool: { kind: 'point' | 'run' | 'zone'; layer: string; path: readonly FloorPlanPoint[] } | null
   withoutTexts: boolean
+  fill: boolean
+  zoomable: boolean
 }, {}, {}, {}, string, import("vue").ComponentProvideOptions, false, {}, any>
 
 /**
@@ -2522,6 +2659,11 @@ export declare const FloorPlanDrawing: import("vue").DefineComponent<FloorPlanDr
  * theme: the picture «Lag bilde» is made from shows the rooms as they will
  * be, not how they were changed. `snapshotWithCamera()` gives the same
  * picture and where the camera stood (SIGN-2054).
+ *
+ * SIGN-2075: `fill` makes the view fill the box it is given — the stage takes
+ * the whole height, and the hint and «Reset» lie over its bottom edge. The
+ * host can lay its own things over the stage in the `overlay` slot: they
+ * stand above the hint. Without `fill` the view is as before.
  */
 type FloorPlan3dViewProps = {
   plan: FloorPlanDocument
@@ -2533,6 +2675,8 @@ type FloorPlan3dViewProps = {
   marks?: FloorPlan3dMarks | null
   /** The trades' layers that are not shown (SIGN-2034). */
   hiddenLayers?: readonly string[]
+  /** Fills the box it is given (SIGN-2075): the stage takes the whole height, with the hint and «Reset» laid over its bottom edge. Off by default. */
+  fill?: boolean
 }
 type FloorPlan3dViewStatus = 'loading' | 'ready' | 'unavailable' | 'error'
 export declare const FloorPlan3dView: import("vue").DefineComponent<FloorPlan3dViewProps, {
@@ -2544,9 +2688,17 @@ export declare const FloorPlan3dView: import("vue").DefineComponent<FloorPlan3dV
   } | null>
   status: import("vue").Ref<FloorPlan3dViewStatus, FloorPlan3dViewStatus>
 }, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {}, string, import("vue").PublicProps, Readonly<FloorPlan3dViewProps> & Readonly<{}>, {
+  fill: boolean
   marks: FloorPlan3dMarks | null
   hiddenLayers: readonly string[]
-}, {}, {}, {}, string, import("vue").ComponentProvideOptions, false, {}, any>
+}, {}, {}, {}, string, import("vue").ComponentProvideOptions, false, {}, any> & {
+  new (): {
+    $slots: {
+      /** Only with `fill`: what the host lays over the bottom of the stage, above the hint (a legend). */
+      overlay?: () => unknown
+    }
+  }
+}
 
 export declare const FloorPlanEditorWorkspace: <P extends FloorPlanDocument>(props: NonNullable<Awaited<typeof setup>>["props"], ctx?: FloorPlanPrettify<Pick<NonNullable<Awaited<typeof setup>>, "attrs" | "emit" | "slots">>, exposed?: NonNullable<Awaited<typeof setup>>["expose"], setup?: Promise<{
   props: import("vue").PublicProps & FloorPlanPrettify<{
@@ -2572,6 +2724,149 @@ export declare const FloorPlanEditorWorkspace: <P extends FloorPlanDocument>(pro
   attrs: any
   slots: {}
   emit: ((evt: "splitRefused", message: string) => void) & ((evt: "save") => void)
+}>) => import("vue").VNode & {
+  __ctx?: NonNullable<Awaited<typeof setup>>
+}
+
+export interface FloorPlanEditorSurfaceOptions<P extends FloorPlanDocument = FloorPlanDocument> {
+  /** The editor the page owns (`useFloorPlanEditor`). The same one for the life of the page. */
+  editor: FloorPlanEditor<P>
+  /** The user's UI locale (`no`, `sv`, `pt-BR`): the language of the texts, and how the measurements are written. */
+  locale: MaybeRefOrGetter<string>
+  /** The trades' layers the person can draw in (SIGN-2034). Without them the editor has no layers. */
+  layers?: MaybeRefOrGetter<readonly FloorPlanLayerOption[] | undefined>
+  /** The rest of the platform's trades, offered behind «More trades». */
+  moreLayers?: MaybeRefOrGetter<readonly FloorPlanLayerOption[] | undefined>
+  /** Whether the editor is the thing on the page right now. While it is not, the shortcuts rest. On by default. */
+  active?: MaybeRefOrGetter<boolean>
+  /** Cmd/Ctrl+S: the page that owns the plan saves. */
+  onSave?: () => void
+  /** The room could not be split there: the page shows `message` as an error, the way the app shows errors. */
+  onSplitRefused?: (message: string) => void
+}
+/** What the line by the drawing says: what the next press does while a room is split or something is drawn, otherwise how the keyboard is used. */
+export interface FloorPlanEditorHint {
+  kind: 'split' | 'tool' | 'keyboard'
+  text: string
+}
+/** What the parts of the room editor share (SIGN-2075). The page makes it once and hands it to the parts it places. */
+export interface FloorPlanEditorSurface<P extends FloorPlanDocument = FloorPlanDocument> {
+  editor: FloorPlanEditor<P>
+  locale: ComputedRef<string>
+  /** The layers, for every part that names one. Null: this editor has no layers, and no layer panel. */
+  layerChoices: ComputedRef<FloorPlanLayerChoices | null>
+  /** The line by the drawing. */
+  hint: ComputedRef<FloorPlanEditorHint>
+  /** A door, a window or an opening can be put on the selected wall: one is selected, and it is long enough. */
+  canAddOpening: ComputedRef<boolean>
+  /** The room new furniture is put in: the one the selection belongs to, or the only one. Null: select a room first. */
+  furnitureRoomId: ComputedRef<string | null>
+  /** The kinds of furniture, by name in the user's language. */
+  objectChoices: ComputedRef<{ category: FloorPlanObjectCategory; name: string }[]>
+  /** The plan has furniture to remove (columns and beams are part of the building, not furniture). */
+  hasFurniture: ComputedRef<boolean>
+  /** A new door, window or opening in the middle of the selected wall. */
+  addOpening: (kind: FloorPlanOpeningKind) => void
+  /** New furniture in the middle of `furnitureRoomId`. */
+  addObject: (category: FloorPlanObjectCategory) => void
+  removeAllFurniture: () => void
+  /** A place in the drawing is chosen for the split line; says so (`onSplitRefused`) when the room could not be split there. */
+  pickSplitPoint: (point: FloorPlanPoint, reach?: number) => void
+  /** The room could not be split: tells the page, with the text in the user's language. */
+  splitRefused: () => void
+  /** Asks the page to save (`onSave`). */
+  save: () => void
+}
+/**
+ * The room editor without a layout (SIGN-2075). `useFloorPlanEditor` is the
+ * editing itself; this is everything the visual parts share on top of it:
+ * what the toolbar can add and where, the hint by the drawing, the split that
+ * is refused, the layers the parts name, and the page's keyboard shortcuts
+ * (Cmd/Ctrl+Z, Shift+Z or Y, and S). Call it in the `setup` of a component
+ * that is an ancestor of the parts: it provides the layers to them and
+ * follows the component's life. `FloorPlanEditorWorkspace` is the default
+ * composition.
+ */
+export declare const useFloorPlanEditorSurface: <P extends FloorPlanDocument>(options: FloorPlanEditorSurfaceOptions<P>) => FloorPlanEditorSurface<P>
+
+/**
+ * The toolbar of the room editor (SIGN-2075): undo, redo, «Add» and «Remove
+ * all furniture», as one row that wraps. The page places it.
+ */
+export declare const FloorPlanEditorToolbar: <P extends FloorPlanDocument>(props: NonNullable<Awaited<typeof setup>>["props"], ctx?: FloorPlanPrettify<Pick<NonNullable<Awaited<typeof setup>>, "attrs" | "emit" | "slots">>, exposed?: NonNullable<Awaited<typeof setup>>["expose"], setup?: Promise<{
+  props: import("vue").PublicProps & FloorPlanPrettify<{
+    /** What the parts of the editor share (`useFloorPlanEditorSurface`). */
+    surface: FloorPlanEditorSurface<P>
+  }> & (typeof globalThis extends {
+    __VLS_PROPS_FALLBACK: infer P_1
+  } ? P_1 : {})
+  expose: (exposed: {}) => void
+  attrs: any
+  slots: {}
+  emit: {}
+}>) => import("vue").VNode & {
+  __ctx?: NonNullable<Awaited<typeof setup>>
+}
+
+/**
+ * The drawing of the room editor (SIGN-2075): the work surface, with the line
+ * under it that says what the next press does. As the workspace shows it, it
+ * is a card with the drawing at most `maxHeight` (640) high. With `fill` it
+ * fills the box the page gives it — no card of its own — and with `zoomable`
+ * the person can zoom and move the view (`zoomIn()`, `zoomOut()`, `fit()`,
+ * `zoomState` and `zoom` are the drawing's own, handed on). `hideHint` leaves
+ * the line out, for a page that shows `surface.hint` somewhere else.
+ */
+export declare const FloorPlanEditorCanvas: <P extends FloorPlanDocument>(props: NonNullable<Awaited<typeof setup>>["props"], ctx?: FloorPlanPrettify<Pick<NonNullable<Awaited<typeof setup>>, "attrs" | "emit" | "slots">>, exposed?: NonNullable<Awaited<typeof setup>>["expose"], setup?: Promise<{
+  props: import("vue").PublicProps & FloorPlanPrettify<{
+    /** What the parts of the editor share (`useFloorPlanEditorSurface`). */
+    surface: FloorPlanEditorSurface<P>
+    /** Navnet på tegningen for skjermlesere. */
+    drawingLabel: string
+    /** The most height the drawing gets, in pixels. Not read with `fill`. */
+    maxHeight?: number
+    /** Fills the box the page gives it (a flex or grid cell with a height). */
+    fill?: boolean
+    /** With `fill`: the person can zoom and move the view. */
+    zoomable?: boolean
+    /** Leaves out the line under the drawing; the page shows `surface.hint` itself. */
+    hideHint?: boolean
+  } & {
+    onZoom?: ((state: FloorPlanZoomState) => any) | undefined
+  }> & (typeof globalThis extends {
+    __VLS_PROPS_FALLBACK: infer P_1
+  } ? P_1 : {})
+  expose: (exposed: import("vue").ShallowUnwrapRef<{
+    zoomIn: () => void
+    zoomOut: () => void
+    fit: () => void
+    zoomState: ComputedRef<FloorPlanZoomState>
+  }>) => void
+  attrs: any
+  slots: {}
+  emit: (evt: "zoom", state: FloorPlanZoomState) => void
+}>) => import("vue").VNode & {
+  __ctx?: NonNullable<Awaited<typeof setup>>
+}
+
+/**
+ * The layer panel of the room editor (SIGN-2034, exported since SIGN-2075):
+ * one row per trade — show or hide what it has drawn, and pick the layer to
+ * draw in — and what can be drawn in the picked layer. `choices` is
+ * `surface.layerChoices` when it is not null.
+ */
+export declare const FloorPlanLayerPanel: <P extends FloorPlanDocument>(props: NonNullable<Awaited<typeof setup>>["props"], ctx?: FloorPlanPrettify<Pick<NonNullable<Awaited<typeof setup>>, "attrs" | "emit" | "slots">>, exposed?: NonNullable<Awaited<typeof setup>>["expose"], setup?: Promise<{
+  props: import("vue").PublicProps & FloorPlanPrettify<{
+    editor: FloorPlanEditor<P>
+    locale: string
+    choices: FloorPlanLayerChoices
+  }> & (typeof globalThis extends {
+    __VLS_PROPS_FALLBACK: infer P_1
+  } ? P_1 : {})
+  expose: (exposed: {}) => void
+  attrs: any
+  slots: {}
+  emit: {}
 }>) => import("vue").VNode & {
   __ctx?: NonNullable<Awaited<typeof setup>>
 }

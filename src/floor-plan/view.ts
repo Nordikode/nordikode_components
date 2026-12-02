@@ -14,6 +14,7 @@ export { default as FloorPlanLayerLegend } from './FloorPlanLayerLegend.vue'
 
 export * from './model'
 export * from './floorPlanGeometry'
+export * from './floorPlanViewport'
 export * from './floorPlanCeiling'
 export * from './floorPlanEditing'
 export * from './floorPlanFurniture'

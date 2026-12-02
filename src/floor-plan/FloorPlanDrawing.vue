@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useId } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useId, watch } from 'vue'
 import type { FloorPlanDocument, FloorPlanPoint } from './model'
 import { floorPlanBounds, measured, toFloorPlanObjectCategory, toFloorPlanOpeningKind } from './model'
 import { distance, doorSwing, isInside, isSharedWall, midpoint, normalToward, readableAngle, roomCenter } from './floorPlanGeometry'
@@ -12,6 +12,25 @@ import { formatArea, formatLength } from './measurements'
 import FloorPlanLayerShapes from './FloorPlanLayerShapes.vue'
 import { findLayerElement, hitLayerElement, layerElementMiddle, roomPoints, roomRuns, roomZones } from './floorPlanLayers'
 import { layerElementShape } from './sketchMarks'
+import { toBcp47 } from '../money'
+import { fillFloorPlanText } from './textFiles'
+import {
+  clampFloorPlanView,
+  fitFloorPlanView,
+  FLOOR_PLAN_ZOOM_MAX,
+  FLOOR_PLAN_ZOOM_MIN,
+  FLOOR_PLAN_ZOOM_STEP,
+  floorPlanPressAction,
+  floorPlanViewToPixels,
+  floorPlanViewToPlan,
+  floorPlanWheelZoom,
+  floorPlanZoomLevel,
+  isFittedFloorPlanView,
+  panFloorPlanView,
+  zoomFloorPlanView,
+  type FloorPlanView,
+  type FloorPlanZoomState,
+} from './floorPlanViewport'
 
 /**
  * Tegner én plantegning (SIGN-794) som SVG av rommenes geometri. Planens
@@ -101,6 +120,21 @@ import { layerElementShape } from './sketchMarks'
  * texts, line widths, the air around the plan — that many times larger. A
  * picture that is larger than a screen (the file a sketch sends to the
  * project) asks for it, so the measurements can be read in the picture.
+ *
+ * SIGN-2075: `fill` makes the drawing fill the box it is given — it measures
+ * its own width AND height and fits the plan into both, in the middle;
+ * `maxHeight` is not read. The one who shows it gives it a box with a height
+ * (a flex or grid cell). With `zoomable` as well, the person can zoom and
+ * move the view: the wheel or a pinch zooms about the pointer, a drag on
+ * what cannot be dragged moves the view (and so does the middle button, or
+ * Space held, anywhere), and with the keyboard + and − zoom, 0 or Home fits,
+ * and the arrows move the view when nothing is selected. Zoom is view state
+ * only: 1 is fitted, `FLOOR_PLAN_ZOOM_MAX` the most. Texts and line widths
+ * keep their size on the screen, so a zoomed drawing has room for more
+ * measurements, not larger letters. `zoomIn()`, `zoomOut()` and `fit()` are
+ * exposed for the host's own buttons, and `zoom` says where the view stands.
+ * Who gets a press is one rule, `floorPlanPressAction`. Nothing is animated.
+ * Without `fill` the drawing is exactly as before.
  */
 const props = withDefaults(
   defineProps<{
@@ -143,6 +177,13 @@ const props = withDefaults(
      * the walls, the openings and the objects alone, with the lines as they are. Off by default.
      */
     withoutTexts?: boolean
+    /**
+     * Fills the box it is given (SIGN-2075): the drawing measures its own width and height and fits the plan into
+     * both. The host gives it a box with a height. `maxHeight` is not read. Off by default.
+     */
+    fill?: boolean
+    /** With `fill`: the person can zoom and move the view (SIGN-2075). Off by default. */
+    zoomable?: boolean
   }>(),
   {
     compact: false,
@@ -156,6 +197,8 @@ const props = withDefaults(
     hiddenLayers: () => [],
     tool: null,
     withoutTexts: false,
+    fill: false,
+    zoomable: false,
   },
 )
 
@@ -187,6 +230,8 @@ const emit = defineEmits<{
   toolUndo: []
   /** Drawing mode: Esc — stop drawing. */
   toolCancel: []
+  /** With `zoomable`: the view was zoomed, moved or fitted — the level, and what can be done from here. */
+  zoom: [state: FloorPlanZoomState]
 }>()
 
 const names = computed(() => floorPlanNames(props.locale))
@@ -249,6 +294,8 @@ const editing = computed(() => props.interactive === true)
 const host = ref<HTMLElement | null>(null)
 const svgElement = ref<SVGSVGElement | null>(null)
 const hostWidth = ref(0)
+/** Only read with `fill`: the height of the box the drawing is given. */
+const hostHeight = ref(0)
 let observer: ResizeObserver | null = null
 
 onMounted(() => {
@@ -257,6 +304,7 @@ onMounted(() => {
   }
 
   hostWidth.value = host.value.clientWidth
+  hostHeight.value = host.value.clientHeight
 
   if (typeof ResizeObserver === 'undefined') {
     return
@@ -264,6 +312,7 @@ onMounted(() => {
 
   observer = new ResizeObserver((entries) => {
     hostWidth.value = entries[0]?.contentRect.width ?? hostWidth.value
+    hostHeight.value = entries[0]?.contentRect.height ?? hostHeight.value
   })
   observer.observe(host.value)
 })
@@ -293,11 +342,49 @@ const svgStyle = computed(() => (magnification.value === 1 ? undefined : { '--fp
  * største som får hele planen inn i bredden komponenten har og høyden den
  * får bruke.
  */
+/** The view the person has zoomed or moved to (only with `fill` and `zoomable`); null is the fitted view. */
+const chosenView = shallowRef<FloorPlanView | null>(null)
+const zooming = computed(() => props.fill && props.zoomable)
+/** The air around the fitted plan, in pixels. */
+const viewPadding = computed(() => sized(props.compact ? PADDING_COMPACT : PADDING))
+
+/** With `fill`: the box the drawing fills. Until it is measured (and in tests, where nothing has a size) it is the size the drawing has always fallen back on. */
+const box = computed(() => ({
+  width: hostWidth.value > 0 ? hostWidth.value : props.compact ? FALLBACK_WIDTH_COMPACT : FALLBACK_WIDTH,
+  height: hostHeight.value > 0 ? hostHeight.value : props.compact ? MAX_HEIGHT_COMPACT : MAX_HEIGHT,
+}))
+
+/** With `fill`: the frame is the box itself, and the plan stands in it where the view says. */
+const filledFrame = (bounds: NonNullable<ReturnType<typeof floorPlanBounds>>) => {
+  const fitted = fitFloorPlanView(bounds, box.value, viewPadding.value)
+  // The plan or the box may have changed since the person chose the view: it is kept inside the limits as they are now.
+  const view = chosenView.value === null || !zooming.value ? fitted : clampFloorPlanView(chosenView.value, bounds, box.value, viewPadding.value)
+  const { width, height } = box.value
+
+  return {
+    bounds,
+    scale: view.scale,
+    width,
+    height,
+    viewBox: `0 0 ${round(width)} ${round(height)}`,
+    transform: `translate(${round(view.x)} ${round(view.y)}) scale(${round(view.scale, 4)})`,
+    toPixels: (point: FloorPlanPoint): FloorPlanPoint => floorPlanViewToPixels(view, point),
+    toPlan: (pixel: FloorPlanPoint): FloorPlanPoint => floorPlanViewToPlan(view, pixel),
+    view,
+    zoom: floorPlanZoomLevel(view, fitted),
+    fitted: isFittedFloorPlanView(view, fitted),
+  }
+}
+
 const fittedFrame = computed(() => {
   const bounds = floorPlanBounds(props.plan)
 
   if (bounds === null) {
     return null
+  }
+
+  if (props.fill) {
+    return filledFrame(bounds)
   }
 
   const padding = sized(props.compact ? PADDING_COMPACT : PADDING)
@@ -328,6 +415,9 @@ const fittedFrame = computed(() => {
       x: (pixel.x - padding) / scale + bounds.minX,
       y: (pixel.y - padding) / scale + bounds.minY,
     }),
+    view: { scale, x: padding - bounds.minX * scale, y: padding - bounds.minY * scale },
+    zoom: 1,
+    fitted: true,
   }
 })
 
@@ -1064,8 +1154,8 @@ const corners = computed(() =>
     : [],
 )
 
-/** Hvor i planen pekeren står, i meter. */
-const pointerPoint = (event: PointerEvent): FloorPlanPoint | null => {
+/** Where the pointer is in the drawing, in the drawing's own pixels. */
+const pointerPixel = (event: { clientX: number; clientY: number }): FloorPlanPoint | null => {
   const drawing = frame.value
   const element = svgElement.value
 
@@ -1073,12 +1163,22 @@ const pointerPoint = (event: PointerEvent): FloorPlanPoint | null => {
     return null
   }
 
-  const box = element.getBoundingClientRect()
+  const rect = element.getBoundingClientRect()
   // Tegningen kan være krympet av CSS: regn om fra skjermens piksler til tegningens.
-  const scaleX = box.width > 0 ? drawing.width / box.width : 1
-  const scaleY = box.height > 0 ? drawing.height / box.height : 1
+  const scaleX = rect.width > 0 ? drawing.width / rect.width : 1
+  const scaleY = rect.height > 0 ? drawing.height / rect.height : 1
 
-  return drawing.toPlan({ x: (event.clientX - box.left) * scaleX, y: (event.clientY - box.top) * scaleY })
+  const pixel = { x: (event.clientX - rect.left) * scaleX, y: (event.clientY - rect.top) * scaleY }
+
+  // An event without a place (a synthetic one) is nowhere, not at «not a number».
+  return Number.isFinite(pixel.x) && Number.isFinite(pixel.y) ? pixel : null
+}
+
+/** Hvor i planen pekeren står, i meter. */
+const pointerPoint = (event: PointerEvent): FloorPlanPoint | null => {
+  const pixel = pointerPixel(event)
+
+  return pixel === null || !frame.value ? null : frame.value.toPlan(pixel)
 }
 
 /** Punktet som følger pekeren når noe dras: hjørnet selv, inventarets midte, åpningens midtpunkt. */
@@ -1113,6 +1213,152 @@ const anchorOf = (selection: FloorPlanSelection): FloorPlanPoint | null => {
   return null
 }
 
+/* ------------------------------------------------------------------ */
+/* Zoom and pan (SIGN-2075)                                            */
+/* ------------------------------------------------------------------ */
+
+/** Where the view stands, for the one who shows the drawing: the level, and what can be done from here. */
+const zoomState = computed<FloorPlanZoomState>(() => {
+  const drawing = fittedFrame.value
+
+  if (!drawing || !zooming.value) {
+    return { zoom: 1, fitted: true, canZoomIn: false, canZoomOut: false }
+  }
+
+  const zoom = round(drawing.zoom, 3)
+
+  return { zoom, fitted: drawing.fitted, canZoomIn: zoom < FLOOR_PLAN_ZOOM_MAX, canZoomOut: zoom > FLOOR_PLAN_ZOOM_MIN }
+})
+
+watch(zoomState, (state, before) => {
+  if (state.zoom !== before.zoom || state.fitted !== before.fitted || state.canZoomIn !== before.canZoomIn || state.canZoomOut !== before.canZoomOut) {
+    emit('zoom', state)
+  }
+})
+
+// The box got another size while the view was zoomed: what was in the middle stays in the middle.
+watch(box, (now, before) => {
+  const view = chosenView.value
+
+  if (view !== null) {
+    chosenView.value = { scale: view.scale, x: view.x + (now.width - before.width) / 2, y: view.y + (now.height - before.height) / 2 }
+  }
+})
+
+// A drawing that can no longer be zoomed is fitted, and stays so if it can be zoomed again.
+watch(zooming, (on) => {
+  if (!on) {
+    chosenView.value = null
+  }
+})
+
+/**
+ * Changes the view, inside the limits; true when it moved. Nothing happens
+ * while something is dragged — the frame stands still under the pointer then.
+ */
+const lookAt = (change: (view: FloorPlanView, bounds: NonNullable<ReturnType<typeof floorPlanBounds>>) => FloorPlanView): boolean => {
+  const drawing = fittedFrame.value
+
+  if (!drawing || !zooming.value || drag !== null) {
+    return false
+  }
+
+  const next = change(drawing.view, drawing.bounds)
+
+  chosenView.value = isFittedFloorPlanView(next, fitFloorPlanView(drawing.bounds, box.value, viewPadding.value)) ? null : next
+
+  return next.scale !== drawing.view.scale || next.x !== drawing.view.x || next.y !== drawing.view.y
+}
+
+/** Zooms about a pixel of the drawing; without one, about the middle of the box. */
+const zoomBy = (factor: number, about?: FloorPlanPoint | null): boolean =>
+  lookAt((view, bounds) => zoomFloorPlanView(view, factor, about ?? { x: box.value.width / 2, y: box.value.height / 2 }, bounds, box.value, viewPadding.value))
+
+const panBy = (dx: number, dy: number): boolean => lookAt((view, bounds) => panFloorPlanView(view, dx, dy, bounds, box.value, viewPadding.value))
+
+/** What is read aloud after a zoom by the keyboard or by the host's buttons: «Zoom 150 %». The wheel and the fingers say nothing. */
+const announcement = ref('')
+
+const announce = (): void => {
+  if (zooming.value) {
+    const percent = new Intl.NumberFormat(toBcp47(props.locale), { style: 'percent', maximumFractionDigits: 0 }).format(zoomState.value.zoom)
+
+    announcement.value = fillFloorPlanText(names.value.zoom, { percent })
+  }
+}
+
+/** One step in, about the middle of the box. */
+const zoomIn = (): void => {
+  zoomBy(FLOOR_PLAN_ZOOM_STEP)
+  announce()
+}
+
+/** One step out, about the middle of the box. */
+const zoomOut = (): void => {
+  zoomBy(1 / FLOOR_PLAN_ZOOM_STEP)
+  announce()
+}
+
+/** Back to the whole plan, fitted to the box. */
+const fit = (): void => {
+  if (drag === null) {
+    chosenView.value = null
+  }
+
+  announce()
+}
+
+defineExpose({ zoomIn, zoomOut, fit, zoomState })
+
+/** How far a finger must move before a press is a drag of the view; a mouse uses `DRAG_THRESHOLD`. */
+const PAN_THRESHOLD_TOUCH = 8
+/** One press on an arrow key moves the view so many pixels. */
+const PAN_STEP = 48
+
+interface Pan {
+  pointerId: number
+  /** Where the pointer was last, in the drawing's pixels. */
+  at: FloorPlanPoint
+  moved: boolean
+  touch: boolean
+  /** What a press that never became a drag selects when it is let go; undefined when the press only moves the view. */
+  select?: { hit: FloorPlanSelection | null }
+}
+
+let pan: Pan | null = null
+/** The view is being moved: the pointer shows a closed hand. */
+const panning = ref(false)
+/** Space is held while the drawing has the keyboard: the next drag moves the view. */
+const spaceHeld = ref(false)
+/** The fingers on the drawing, for a pinch. */
+const touches = new Map<number, FloorPlanPoint>()
+let pinch: { distance: number; middle: FloorPlanPoint } | null = null
+
+const pinchOf = (): { distance: number; middle: FloorPlanPoint } | null => {
+  const [first, second] = [...touches.values()]
+
+  return first === undefined || second === undefined
+    ? null
+    : { distance: Math.max(Math.hypot(second.x - first.x, second.y - first.y), 1), middle: { x: (first.x + second.x) / 2, y: (first.y + second.y) / 2 } }
+}
+
+const endPan = (): Pan | null => {
+  const finished = pan
+
+  if (finished !== null) {
+    pan = null
+    panning.value = false
+    svgElement.value?.releasePointerCapture?.(finished.pointerId)
+  }
+
+  return finished
+}
+
+const beginPan = (event: PointerEvent, select?: { hit: FloorPlanSelection | null }): void => {
+  pan = { pointerId: event.pointerId, at: pointerPixel(event) ?? { x: 0, y: 0 }, moved: false, touch: event.pointerType === 'touch', select }
+  svgElement.value?.setPointerCapture?.(event.pointerId)
+}
+
 interface Drag {
   pointerId: number
   selection: FloorPlanSelection
@@ -1125,50 +1371,108 @@ interface Drag {
 let drag: Drag | null = null
 
 const onPointerDown = (event: PointerEvent): void => {
-  if (!live.value || event.button > 0) {
-    return
+  const touch = event.pointerType === 'touch'
+
+  if (zooming.value && touch) {
+    // The first finger of a new touch: whatever an earlier one left behind is forgotten.
+    if (event.isPrimary) {
+      touches.clear()
+      pinch = null
+    }
+
+    const pixel = pointerPixel(event)
+
+    if (pixel !== null) {
+      touches.set(event.pointerId, pixel)
+    }
+
+    // A second finger: the two pinch. While something is dragged, the second finger does nothing.
+    if (touches.size > 1) {
+      if (drag === null && touches.size === 2) {
+        endPan()
+        pinch = pinchOf()
+      }
+
+      return
+    }
   }
 
   const drawing = frame.value
   const point = pointerPoint(event)
+  const placing = splitRoom.value !== null || drawingTool.value !== null
+  let hit: FloorPlanSelection | null = null
+  let anchor: FloorPlanPoint | null = null
+
+  if (live.value && event.button === 0 && !placing && drawing && point !== null) {
+    const tolerance = (touch ? HIT_TOLERANCE_TOUCH : HIT_TOLERANCE) / drawing.scale
+    // What a trade drew lies on top of the room, so it is what a press finds first.
+    // Also where the drawing only picks: the conversation of a sketch can be told «move this one» about a socket or a pipe (SIGN-2036).
+    const onLayer = hitLayerElement(props.plan, point, tolerance, hiddenLayerSet.value)
+
+    // Where the drawing only picks, a corner is not something to pick — and nothing is dragged.
+    hit = onLayer !== null ? { kind: onLayer.kind, roomId: onLayer.roomId, elementId: onLayer.elementId } : hitTest(props.plan, point, tolerance, props.selection?.roomId ?? null, editing.value)
+    anchor = hit === null || !editing.value ? null : anchorOf(hit)
+  }
+
+  const action = floorPlanPressAction({
+    zoomable: zooming.value,
+    interactive: props.interactive,
+    button: event.button,
+    spaceHeld: spaceHeld.value,
+    placing,
+    draggable: anchor !== null,
+    fitted: fittedFrame.value?.fitted ?? true,
+    touch,
+  })
+
+  if (action === 'none') {
+    return
+  }
+
+  if (action === 'pan') {
+    // The middle button would otherwise start the browser's own scrolling.
+    event.preventDefault()
+    svgElement.value?.focus({ preventScroll: true })
+    beginPan(event)
+
+    return
+  }
 
   if (!drawing || point === null) {
     return
   }
 
-  // Delemodus: trykket velger et sted for skillelinja, ingenting annet.
-  if (splitRoom.value !== null) {
+  if (action === 'place') {
     svgElement.value?.focus({ preventScroll: true })
-    emit('splitPick', point, splitReach())
-    // Linja har fått et punkt til (eller rommet er delt): det neste regnes fra det.
-    void nextTick(() => {
-      splitHover.value = splitTargetAt(point)
-    })
 
-    return
-  }
+    // Delemodus: trykket velger et sted for skillelinja, ingenting annet.
+    if (splitRoom.value !== null) {
+      emit('splitPick', point, splitReach())
+      // Linja har fått et punkt til (eller rommet er delt): det neste regnes fra det.
+      void nextTick(() => {
+        splitHover.value = splitTargetAt(point)
+      })
 
-  // Drawing mode: the press is a place for what is drawn, nothing else.
-  if (drawingTool.value !== null) {
-    svgElement.value?.focus({ preventScroll: true })
-    emit('place', point, stroke(event.pointerType === 'touch' ? 22 : 14))
+      return
+    }
+
+    // Drawing mode: the press is a place for what is drawn, nothing else.
+    emit('place', point, stroke(touch ? 22 : 14))
     toolHover.value = null
 
     return
   }
 
-  const tolerance = (event.pointerType === 'touch' ? HIT_TOLERANCE_TOUCH : HIT_TOLERANCE) / drawing.scale
-  // What a trade drew lies on top of the room, so it is what a press finds first — also where the drawing only
-  // picks: the conversation of a sketch can be told «move this one» about a socket or a pipe (SIGN-2036).
-  const onLayer = hitLayerElement(props.plan, point, tolerance, hiddenLayerSet.value)
-  // Where the drawing only picks, a corner is not something to pick — and nothing is dragged.
-  const hit: FloorPlanSelection | null =
-    onLayer !== null ? { kind: onLayer.kind, roomId: onLayer.roomId, elementId: onLayer.elementId } : hitTest(props.plan, point, tolerance, props.selection?.roomId ?? null, editing.value)
-
   svgElement.value?.focus({ preventScroll: true })
-  emit('select', hit)
 
-  const anchor = hit === null || !editing.value ? null : anchorOf(hit)
+  // Nothing to drag under the press: a drag moves the view, and the press selects when it is let go without one.
+  if (action === 'pan-or-select') {
+    beginPan(event, { hit })
+
+    return
+  }
+
+  emit('select', hit)
 
   if (hit === null || anchor === null) {
     return
@@ -1186,6 +1490,62 @@ const layerDraft = computed(() => (drawingTool.value === null ? null : { ...draw
 
 const onPointerMove = (event: PointerEvent): void => {
   const drawing = frame.value
+
+  if (touches.has(event.pointerId)) {
+    const pixel = pointerPixel(event)
+
+    if (pixel !== null) {
+      touches.set(event.pointerId, pixel)
+    }
+
+    // Two fingers: the distance between them zooms, about the place between them, and that place moving moves the view.
+    if (pinch !== null) {
+      const now = pinchOf()
+
+      if (now !== null) {
+        const before = pinch
+
+        event.preventDefault()
+        lookAt((view, bounds) =>
+          panFloorPlanView(
+            zoomFloorPlanView(view, now.distance / before.distance, before.middle, bounds, box.value, viewPadding.value),
+            now.middle.x - before.middle.x,
+            now.middle.y - before.middle.y,
+            bounds,
+            box.value,
+            viewPadding.value,
+          ),
+        )
+        pinch = now
+      }
+
+      return
+    }
+  }
+
+  if (pan !== null) {
+    const pixel = event.pointerId === pan.pointerId ? pointerPixel(event) : null
+
+    if (pixel === null) {
+      return
+    }
+
+    const dx = pixel.x - pan.at.x
+    const dy = pixel.y - pan.at.y
+
+    // Et trykk med en skjelven hånd er ikke et drag.
+    if (!pan.moved && Math.hypot(dx, dy) < (pan.touch ? PAN_THRESHOLD_TOUCH : DRAG_THRESHOLD)) {
+      return
+    }
+
+    pan.moved = true
+    pan.at = pixel
+    panning.value = true
+    event.preventDefault()
+    panBy(dx, dy)
+
+    return
+  }
 
   if (drawingTool.value !== null) {
     toolHover.value = pointerPoint(event)
@@ -1225,6 +1585,26 @@ const onPointerMove = (event: PointerEvent): void => {
 }
 
 const onPointerUp = (event: PointerEvent): void => {
+  if (touches.delete(event.pointerId) && pinch !== null) {
+    // One finger left the pinch: the other one does not go on to move the view or to select.
+    if (touches.size < 2) {
+      pinch = null
+    }
+
+    return
+  }
+
+  if (pan !== null && event.pointerId === pan.pointerId) {
+    const finished = endPan()
+
+    // A press that never became a drag is a press on what was under it.
+    if (finished !== null && !finished.moved && finished.select !== undefined && event.type !== 'pointercancel') {
+      emit('select', finished.select.hit)
+    }
+
+    return
+  }
+
   if (drag === null || event.pointerId !== drag.pointerId) {
     return
   }
@@ -1239,12 +1619,30 @@ const onPointerUp = (event: PointerEvent): void => {
   }
 }
 
+/** The wheel, or a pinch on a trackpad, zooms about the pointer. The page does not scroll under a drawing that can be zoomed. */
+const onWheel = (event: WheelEvent): void => {
+  event.preventDefault()
+  zoomBy(floorPlanWheelZoom(event), pointerPixel(event))
+}
+
+const onKeyup = (event: KeyboardEvent): void => {
+  if (event.key === ' ') {
+    spaceHeld.value = false
+  }
+}
+
+const onBlur = (): void => {
+  spaceHeld.value = false
+}
+
 // Bare arbeidsflaten lytter: som bilde har tegningen verken peker- eller tastaturhendelser.
-const listeners = computed(() =>
-  live.value
+// A drawing that can be zoomed listens too, for the view alone (SIGN-2075).
+const listeners = computed(() => ({
+  ...(live.value || zooming.value
     ? { keydown: onKeydown, pointerdown: onPointerDown, pointermove: onPointerMove, pointerup: onPointerUp, pointercancel: onPointerUp }
-    : {},
-)
+    : {}),
+  ...(zooming.value ? { wheel: onWheel, keyup: onKeyup, blur: onBlur } : {}),
+}))
 
 const ARROWS: Record<string, { dx: number; dy: number }> = {
   ArrowLeft: { dx: -NUDGE_STEP, dy: 0 },
@@ -1253,12 +1651,50 @@ const ARROWS: Record<string, { dx: number; dy: number }> = {
   ArrowDown: { dx: 0, dy: NUDGE_STEP },
 }
 
+/**
+ * The keys of the view (SIGN-2075), in a drawing that can be zoomed: + and −
+ * zoom, 0 or Home fits, Space held makes the next drag move the view, and the
+ * arrows move the view — but only when nothing is selected in the editor,
+ * where they move what is selected. True when the key was the view's.
+ */
+const onViewKey = (event: KeyboardEvent): boolean => {
+  if (event.key === ' ') {
+    spaceHeld.value = true
+
+    return true
+  }
+
+  switch (event.key) {
+    case '+':
+    case '=':
+      zoomIn()
+
+      return true
+    case '-':
+    case '−':
+    case '_':
+      zoomOut()
+
+      return true
+    case '0':
+    case 'Home':
+      fit()
+
+      return true
+  }
+
+  const arrow = ARROWS[event.key]
+
+  // An arrow that has nothing to move is left alone, so the page can use it.
+  return arrow !== undefined && !(editing.value && props.selection) && panBy(-Math.sign(arrow.dx) * PAN_STEP, -Math.sign(arrow.dy) * PAN_STEP)
+}
+
 // Tastaturet i tegningen: piltastene flytter det valgte hjørnet eller
 // inventaret én centimeter, Delete fjerner den valgte åpningen eller det
 // valgte inventaret, Esc slipper valget, og Cmd/Ctrl+Z angrer (med Shift,
 // eller Cmd/Ctrl+Y: gjør om) — snarveiene fra «Se tilbud» (SIGN-1957).
 const onKeydown = (event: KeyboardEvent): void => {
-  if (!live.value || event.altKey) {
+  if (event.altKey) {
     return
   }
 
@@ -1266,6 +1702,16 @@ const onKeydown = (event: KeyboardEvent): void => {
   const handled = (): void => {
     event.preventDefault()
     event.stopPropagation()
+  }
+
+  if (zooming.value && !event.metaKey && !event.ctrlKey && onViewKey(event)) {
+    handled()
+
+    return
+  }
+
+  if (!live.value) {
+    return
   }
 
   // Where the drawing only picks, Esc lets go of what is picked; no key changes anything.
@@ -1353,18 +1799,25 @@ const onKeydown = (event: KeyboardEvent): void => {
 </script>
 
 <template>
-  <div ref="host" class="floor-plan" :class="{ 'floor-plan--compact': compact }">
+  <div ref="host" class="floor-plan" :class="{ 'floor-plan--compact': compact, 'floor-plan--fill': fill }">
     <!-- I redigeringen er tegningen en arbeidsflate med eget tastatur, ikke et bilde. -->
     <svg
       v-if="frame && mask"
       ref="svgElement"
       :aria-label="label"
       class="floor-plan__svg"
-      :class="{ 'floor-plan__svg--interactive': live, 'floor-plan__svg--picking': live && !editing, 'floor-plan__svg--splitting': splitGuide !== null || drawingTool !== null }"
+      :class="{
+        'floor-plan__svg--interactive': live,
+        'floor-plan__svg--picking': live && !editing,
+        'floor-plan__svg--splitting': splitGuide !== null || drawingTool !== null,
+        'floor-plan__svg--zoomable': zooming,
+        'floor-plan__svg--grab': zooming && (spaceHeld || (!live && !zoomState.fitted)),
+        'floor-plan__svg--panning': panning,
+      }"
       :height="frame.height"
       :role="live ? 'application' : 'img'"
       :style="svgStyle"
-      :tabindex="live ? 0 : undefined"
+      :tabindex="live || zooming ? 0 : undefined"
       :viewBox="frame.viewBox"
       :width="frame.width"
       v-on="listeners"
@@ -1746,6 +2199,8 @@ const onKeydown = (event: KeyboardEvent): void => {
         </template>
       </template>
     </svg>
+    <!-- A zoom by the keyboard or by the host's buttons is read aloud; nothing is shown. -->
+    <span v-if="zooming" class="floor-plan__status" data-testid="floor-plan-zoom-status" role="status">{{ announcement }}</span>
   </div>
 </template>
 
@@ -2126,5 +2581,58 @@ const onKeydown = (event: KeyboardEvent): void => {
   paint-order: stroke;
   stroke: rgb(var(--v-theme-surface));
   stroke-width: 0.25em;
+}
+
+/* Fill mode (SIGN-2075): the drawing is the box it is given. The picture is
+   laid over the box, so its own size never pushes the box — the box is what
+   is measured. What lies outside the box is cut, also in the editor. */
+.floor-plan--fill {
+  display: block;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+.floor-plan--fill .floor-plan__svg {
+  height: 100%;
+  inset: 0;
+  max-width: none;
+  overflow: hidden;
+  position: absolute;
+  width: 100%;
+}
+
+/* The ring is drawn inside the box: outside it, it would be cut. */
+.floor-plan--fill .floor-plan__svg:focus-visible {
+  outline: 2px solid rgb(var(--v-theme-primary));
+  outline-offset: -2px;
+}
+
+/* A drawing that can be zoomed takes the wheel and the fingers itself. */
+.floor-plan__svg--zoomable {
+  touch-action: none;
+  user-select: none;
+}
+
+/* The hand: open where a drag moves the view, closed while it does. */
+.floor-plan__svg--grab,
+.floor-plan__svg--grab .fp-corner {
+  cursor: grab;
+}
+
+.floor-plan__svg--panning,
+.floor-plan__svg--panning .fp-corner {
+  cursor: grabbing;
+}
+
+/* Read aloud, never seen. */
+.floor-plan__status {
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
 }
 </style>

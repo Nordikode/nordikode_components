@@ -15,6 +15,12 @@ import { fillFloorPlanText } from './textFiles'
  * The names of the trades are the platform's: the app passes them in
  * (`names`, trade key → name in the user's language). A trade the app has
  * no name for is shown by its key, never guessed.
+ *
+ * `dense` (SIGN-2075) is the legend where it lies over the drawing, on a chip
+ * the page draws: smaller letters, tighter rows and lower buttons (still 24
+ * px to press), so it covers as little of the drawing as it can. The legend
+ * has no background of its own — the page that lays it over something gives
+ * it one.
  */
 const props = withDefaults(
   defineProps<{
@@ -23,8 +29,10 @@ const props = withDefaults(
     names?: Readonly<Record<string, string>>
     hidden?: readonly string[]
     toggle?: boolean
+    /** Tighter, for a legend laid over the drawing (SIGN-2075). Off by default. */
+    dense?: boolean
   }>(),
-  { names: () => ({}), hidden: () => [], toggle: false },
+  { names: () => ({}), hidden: () => [], toggle: false, dense: false },
 )
 
 const emit = defineEmits<{ 'update:hidden': [hidden: string[]] }>()
@@ -43,7 +51,7 @@ const flip = (key: string): void => {
 </script>
 
 <template>
-  <ul v-if="entries.length > 0" :aria-label="text.legend" class="layer-legend" data-testid="floor-plan-layer-legend">
+  <ul v-if="entries.length > 0" :aria-label="text.legend" class="layer-legend" :class="{ 'layer-legend--dense': dense }" data-testid="floor-plan-layer-legend">
     <li v-for="entry in entries" :key="entry.key" class="layer-legend__entry" :class="{ 'layer-legend__entry--hidden': entry.hidden }">
       <button
         v-if="toggle"
@@ -115,5 +123,20 @@ const flip = (key: string): void => {
 .layer-legend__count {
   color: var(--nk-text-secondary);
   font-variant-numeric: tabular-nums;
+}
+
+/* Laid over the drawing (SIGN-2075): as little of it covered as can be. */
+.layer-legend--dense {
+  font-size: 0.8rem;
+  gap: 0 var(--nk-space-unit);
+}
+
+.layer-legend--dense .layer-legend__entry,
+.layer-legend--dense .layer-legend__button {
+  gap: calc(var(--nk-space-unit) / 2);
+}
+
+.layer-legend--dense .layer-legend__button {
+  min-height: calc(var(--nk-space-unit) * 3);
 }
 </style>

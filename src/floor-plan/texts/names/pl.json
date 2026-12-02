@@ -1,6 +1,7 @@
 {
   "furniture": "Wyposażenie",
   "ceiling": "Sufit",
+  "zoom": "Powiększenie {percent}",
   "objects": {
     "storage": "Szafa",
     "refrigerator": "Lodówka",
