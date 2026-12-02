@@ -848,6 +848,10 @@ are handed and say what the person did — the app owns the data.
 `@nordikode/app-core/contacts` has the data layer (operations, store, search,
 lookup by id) and the connected picker.
 
+Since 0.110.0 (SIGN-1988) the register is as it was in 0.100.0: the form in
+sections, `ContactPersonsPanel`, the ranked list and the form without a
+contact-person field (0.101.0 and 0.105.0) are taken out again.
+
 ```ts
 import { ContactForm, ContactListPane, contactTexts, type Contact } from '@nordikode/components/contacts'
 ```
