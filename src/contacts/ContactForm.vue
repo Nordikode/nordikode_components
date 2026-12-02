@@ -14,9 +14,6 @@
  * contact persons out, for an owner that keeps them somewhere else (Sign:
  * the contact's own tab); the contact's persons are then left untouched.
  *
- * - A company has no field for «the contact person»: its contact name is
- *   its primary contact person (SIGN-2073), the first in the list, and the
- *   register keeps the two in step. The form never sends `contact_name`.
  * - `editableRoles` says which roles the person may switch here. A role the
  *   contact has but the app does not let the person switch is shown as it
  *   is. Fields that belong to a role the app works with go in the slot
@@ -107,6 +104,7 @@ const formName = ref('')
 const formEmail = ref('')
 const formPhoneNumber = ref('')
 const formCompanyName = ref('')
+const formContactName = ref('')
 // Null while it is empty: the address field is a combobox, and to a combobox an
 // empty string is a value — the label would stand floated over an empty field.
 const formAddress = ref<string | null>(null)
@@ -169,13 +167,7 @@ const buildInput = (): ContactInput => ({
   website: nullable(formWebsite.value),
   // For a company the name IS the company; a company field of its own is for persons only.
   company_name: formKind.value === 'company' ? null : nullable(formCompanyName.value),
-  // A company's contact name is its primary contact person (SIGN-2073): the
-  // register keeps it in step with the list, so the form never sends it —
-  // except for a new company whose persons the owner keeps somewhere else,
-  // where the name it was prefilled with would otherwise be lost.
-  ...(props.hideContactPersons && !props.contact && formKind.value === 'company' && nullable(props.initialValues?.contact_name ?? null) !== null
-    ? { contact_name: nullable(props.initialValues?.contact_name ?? null) }
-    : {}),
+  contact_name: formKind.value === 'company' ? nullable(formContactName.value) : null,
   address: nullable(formAddress.value),
   postal_code: nullable(formPostalCode.value),
   city: nullable(formCity.value),
@@ -212,6 +204,7 @@ const reset = (): void => {
   formEmail.value = contact?.email ?? initial?.email ?? ''
   formPhoneNumber.value = contact?.phone_number ?? initial?.phone_number ?? ''
   formCompanyName.value = contact?.company_name ?? initial?.company_name ?? ''
+  formContactName.value = contact?.contact_name ?? initial?.contact_name ?? ''
   formAddress.value = (contact?.address ?? initial?.address ?? '') || null
   formPostalCode.value = contact?.postal_code ?? initial?.postal_code ?? ''
   formCity.value = contact?.city ?? initial?.city ?? ''
@@ -226,14 +219,6 @@ const reset = (): void => {
     phone_number: person.phone_number ?? '',
     email: person.email ?? '',
   }))
-
-  // A new contact prefilled with a contact name (the supplier read from a
-  // price list): the name is the first contact person.
-  const prefilledName = (initial?.contact_name ?? '').trim()
-
-  if (prefilledName !== '' && !formContactPersons.value.some((person) => person.name.trim().toLowerCase() === prefilledName.toLowerCase())) {
-    formContactPersons.value = [{ name: prefilledName, role: '', phone_number: '', email: '' }, ...formContactPersons.value]
-  }
   startedFrom = JSON.stringify(buildInput())
 }
 
@@ -375,6 +360,12 @@ defineExpose({ submit, reset, valid: formValid, dirty })
               density="comfortable"
               :label="texts.fields.website"
               placeholder="https://"
+              variant="outlined"
+            />
+            <v-text-field
+              v-model="formContactName"
+              density="comfortable"
+              :label="texts.fields.contactName"
               variant="outlined"
             />
           </template>

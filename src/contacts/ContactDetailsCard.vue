@@ -62,6 +62,10 @@ const websiteHref = (website: string): string => (website.startsWith('http') ? w
       </v-btn>
     </header>
     <dl class="detail-stack">
+      <div v-if="isCompany && contact.contact_name" class="detail-item">
+        <dd>{{ contact.contact_name }}</dd>
+        <dt>{{ texts.fields.contactName }}</dt>
+      </div>
       <div class="detail-item">
         <dd>{{ contact.phone_number || '—' }}</dd>
         <dt>{{ isCompany ? texts.fields.switchboard : texts.fields.phone }}</dt>

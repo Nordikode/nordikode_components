@@ -133,35 +133,16 @@ export interface ContactRecipient {
   phone: string | null
 }
 
-/**
- * The recipients a contact has: its own channel first (when it has one), then the contact persons.
- *
- * A company's contact name is its primary contact person (SIGN-2073). A
- * primary person without an e-mail or phone of their own is reached on the
- * company's channel, so that channel carries their name and they are not
- * listed twice; one with their own channels stands as a recipient of their
- * own, and the company's channel is the company's.
- */
+/** The recipients a contact has: its own channel first (when it has one), then the contact persons. */
 export const contactRecipients = (contact: Contact): ContactRecipient[] => {
-  const hasOwnChannel = Boolean(contact.email || contact.phone_number)
-  const primary = contact.contact_persons[0] ?? null
-  const primaryIsTheName = primary !== null && primary.name.trim().toLowerCase() === (contact.contact_name ?? '').trim().toLowerCase()
-  const primaryOnOwnChannel = hasOwnChannel && primaryIsTheName && !primary.email && !primary.phone_number
-  const own: ContactRecipient[] = hasOwnChannel
-    ? [
-        {
-          person: null,
-          name: primaryIsTheName && !primaryOnOwnChannel ? null : contact.contact_name,
-          role: primaryOnOwnChannel ? (primary.role ?? null) : null,
-          email: contact.email,
-          phone: contact.phone_number,
-        },
-      ]
-    : []
+  const own: ContactRecipient[] =
+    contact.email || contact.phone_number
+      ? [{ person: null, name: contact.contact_name, role: null, email: contact.email, phone: contact.phone_number }]
+      : []
 
   return [
     ...own,
-    ...contact.contact_persons.slice(primaryOnOwnChannel ? 1 : 0).map((person) => ({
+    ...contact.contact_persons.map((person) => ({
       person,
       name: person.name,
       role: person.role ?? null,

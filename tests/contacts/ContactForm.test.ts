@@ -46,6 +46,7 @@ describe('ContactForm', () => {
       org_number: null,
       website: null,
       company_name: null,
+      contact_name: null,
       address: null,
       postal_code: null,
       city: null,
@@ -91,21 +92,6 @@ describe('ContactForm', () => {
     expect('contact_persons' in submitted(form)).toBe(false)
   })
 
-  it('has no field for the contact person of a company: a prefilled contact name is the first contact person (SIGN-2073)', async () => {
-    const form = mountForm({ initialRoles: ['VENDOR'], initialValues: { name: 'Byggkompaniet AS', contact_name: 'Ola Nordmann' } })
-
-    expect(fieldByLabel(form.host, texts.fields.contactName)).toBeNull()
-
-    buttonByText(form.host, texts.common.save)?.click()
-    await settle()
-
-    const input = submitted(form)
-
-    // The register keeps the name in step with the list: the form sends the list.
-    expect('contact_name' in input).toBe(false)
-    expect(input.contact_persons).toEqual([{ name: 'Ola Nordmann', role: null, phone_number: null, email: null }])
-  })
-
   it('starts from the roles and the prefill it is handed: a supplier is a company', () => {
     const form = mountForm({ initialRoles: ['VENDOR'], initialValues: { name: 'Byggkompaniet AS', org_number: '999888777' } })
 
@@ -143,6 +129,7 @@ describe('ContactForm', () => {
       name: 'Fjordbygg Entreprenør AS',
       kind: 'company',
       roles: ['CUSTOMER'],
+      contact_name: 'Ola Nordmann',
       address: 'Storgata 12',
       postal_code: '0155',
       city: 'Oslo',
