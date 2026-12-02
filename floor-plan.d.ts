@@ -2113,6 +2113,19 @@ export declare const DEFAULT_3D_TONES: FloorPlan3dTones
  */
 export declare const ILLUSTRATION_3D_TONES: FloorPlan3dTones
 export declare const ILLUSTRATION_3D_BACKGROUND = "#ffffff"
+/**
+ * The scene of that snapshot (SIGN-2077): the rooms in the light tones,
+ * without marks and layers, and without the translucent roof surface a room
+ * with a sloped ceiling has in the view — seen from above it dulls every
+ * colour under it. The slope is still there in the walls' own tops.
+ */
+export declare const buildIllustration3d: (plan: FloorPlanDocument) => FloorPlan3dScene
+/**
+ * A small box of walls inside a room (SIGN-2077) — a boxed-in chimney, a
+ * shaft: walls of one room that close a ring no larger than this (m²), with
+ * no opening in any of them. It is drawn solid, with a lid.
+ */
+export declare const WALL_BOX_MAX_AREA = 0.6
 export declare const WALL_THICKNESS = 0.1
 /** Høyden på en vegg uten høyde, når ingen av rommets vegger har en. */
 export declare const DEFAULT_WALL_HEIGHT = 2.4
@@ -2173,6 +2186,8 @@ export interface WallHole {
  * andre. Ruta i et vindu tegnes bare av rommet som eier vinduet.
  */
 export declare const wallHoles: (room: Pick<FloorPlanRoom, "walls" | "openings">, wall: FloorPlanWall, neighbours?: readonly Pick<FloorPlanRoom, "walls" | "openings">[]) => WallHole[]
+/** The small boxes of walls in a room (SIGN-2077): each one's corners in order, and the walls that make it. */
+export declare const wallBoxes: (room: Pick<FloorPlanRoom, "walls" | "openings">) => { corners: FloorPlanPoint[]; walls: FloorPlanWall[] }[]
 /** Høyden inventaret tegnes med: den oppgitte, ellers typens vanlige. */
 export declare const objectHeight: (object: Pick<FloorPlanObject, "category" | "height">) => number
 /** Hvor høyt over gulvet inventarets underside er: det oppgitte, ellers står det på gulvet. */
@@ -2186,6 +2201,8 @@ export declare const buildFloorPlan3d: (plan: FloorPlanDocument, tones?: FloorPl
   marks?: FloorPlan3dMarks | null
   /** The trades' layers (SIGN-2034): with this the markers of their points, runs and zones are in the scene, but for the hidden layers. */
   layers?: { hidden?: readonly string[] } | null
+  /** `false` leaves out the translucent roof surface of a room with a sloped ceiling (SIGN-2077) — the snapshot a picture is made from has none. */
+  roof?: boolean
 }) => FloorPlan3dScene
 export interface FloorPlan3dCamera {
   position: Vec3

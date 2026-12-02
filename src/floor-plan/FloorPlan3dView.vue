@@ -5,8 +5,8 @@ import type { FloorPlanDocument } from './model'
 import {
   DEFAULT_3D_TONES,
   ILLUSTRATION_3D_BACKGROUND,
-  ILLUSTRATION_3D_TONES,
   buildFloorPlan3d,
+  buildIllustration3d,
   mixHex,
   type FloorPlan3dMarks,
   type FloorPlan3dTones,
@@ -216,7 +216,7 @@ const readIllustration = async <T,>(read: (view: FloorPlan3dRenderer) => Promise
   }
 
   try {
-    view.setScene(buildFloorPlan3d(props.plan, ILLUSTRATION_3D_TONES), ILLUSTRATION_3D_BACKGROUND)
+    view.setScene(buildIllustration3d(props.plan), ILLUSTRATION_3D_BACKGROUND)
 
     return await read(view)
   } catch {

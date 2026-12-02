@@ -5,7 +5,7 @@ import { createVuetify } from 'vuetify'
 import * as components from 'vuetify/components'
 import * as directives from 'vuetify/directives'
 import FloorPlan3dView from '../../src/floor-plan/FloorPlan3dView.vue'
-import { ILLUSTRATION_3D_BACKGROUND, ILLUSTRATION_3D_TONES, buildFloorPlan3d, type FloorPlan3dScene } from '../../src/floor-plan/floorPlan3d'
+import { ILLUSTRATION_3D_BACKGROUND, buildIllustration3d, type FloorPlan3dScene } from '../../src/floor-plan/floorPlan3d'
 import { sketchMarks3d } from '../../src/floor-plan/sketchMarks'
 import { flush } from './support/mount'
 import { sketch } from './support/sketchFixture'
@@ -121,7 +121,7 @@ describe('FloorPlan3dView: snapshot (SIGN-2014)', () => {
     expect(blob).toBe(three.blob)
     expect(calls).toHaveLength(3)
     // The scene the picture is read from: exactly the rooms, in the tones of the illustration.
-    expect(calls[1][0]).toEqual(buildFloorPlan3d({ rooms: current.rooms }, ILLUSTRATION_3D_TONES))
+    expect(calls[1][0]).toEqual(buildIllustration3d({ rooms: current.rooms }))
     expect(calls[1][1]).toBe(ILLUSTRATION_3D_BACKGROUND)
     expect(hasGhosts(calls[1][0])).toBe(false)
     // The picture is read after that scene is set, and before the view is put back.
@@ -144,7 +144,7 @@ describe('FloorPlan3dView: snapshot (SIGN-2014)', () => {
 
     // …but the picture is read from the light scene on white: the same one as in a light app.
     expect(background).toBe('#ffffff')
-    expect(scene).toEqual(buildFloorPlan3d({ rooms: sketch().rooms }, ILLUSTRATION_3D_TONES))
+    expect(scene).toEqual(buildIllustration3d({ rooms: sketch().rooms }))
     // …and the dark view comes back.
     expect(renderer!.setScene.mock.calls[2][1]).toBe('#12161a')
     unmount()
@@ -201,7 +201,7 @@ describe('FloorPlan3dView: the snapshot with its camera (SIGN-2054)', () => {
     expect(taken!.image).toBe(three.blob)
     // Read from the light scene without marks, like the snapshot alone.
     expect(calls).toHaveLength(3)
-    expect(calls[1][0]).toEqual(buildFloorPlan3d({ rooms: current.rooms }, ILLUSTRATION_3D_TONES))
+    expect(calls[1][0]).toEqual(buildIllustration3d({ rooms: current.rooms }))
     expect(calls[1][1]).toBe(ILLUSTRATION_3D_BACKGROUND)
     // The camera is read in the same task as the picture is asked for: after the scene is set, right before the snapshot.
     expect(renderer!.camera.mock.invocationCallOrder[0]).toBeGreaterThan(renderer!.setScene.mock.invocationCallOrder[1])
