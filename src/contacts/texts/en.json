@@ -81,29 +81,7 @@
     "saveError": "Could not save the contact.",
     "deleteError": "Could not delete the contact.",
     "deleteConfirm": "Delete {name} from the contact register?",
-    "deleteAction": "Delete the contact",
-    "sections": {
-      "who": {
-        "title": "Who is the contact?",
-        "lead": "Type and roles decide which fields are shown and where the contact can be used."
-      },
-      "reach": {
-        "title": "Name and contact details",
-        "lead": "How you find and reach the contact."
-      },
-      "address": {
-        "title": "Address",
-        "lead": "The contact’s visiting or postal address."
-      },
-      "more": {
-        "title": "Tags and notes",
-        "lead": "For internal use — the contact never sees them."
-      },
-      "persons": {
-        "title": "Contact persons",
-        "lead": "The people you deal with at the company."
-      }
-    }
+    "deleteAction": "Delete the contact"
   },
   "details": {
     "title": "Details",
@@ -113,23 +91,7 @@
   "persons": {
     "primary": "Primary",
     "call": "Call",
-    "email": "Email",
-    "lead": "The people you deal with at {name}. The primary one is listed first and is used first.",
-    "addTitle": "New contact person",
-    "editTitle": "Edit contact person",
-    "emptyTitle": "No contact persons yet",
-    "emptyLead": "Add the people you talk to at the company, so they are easy to call and write to.",
-    "makePrimary": "Make primary",
-    "edit": "Edit",
-    "remove": "Remove",
-    "removeConfirm": "Remove {name} as a contact person?",
-    "removeMessage": "The person is removed from {company}. Nothing else is changed.",
-    "removeAction": "Remove the contact person",
-    "saveError": "Could not save the contact persons.",
-    "saved": "The contact persons were updated.",
-    "showAll": "Show all",
-    "noChannels": "No phone or e-mail",
-    "nameHint": "The name is required."
+    "email": "Email"
   },
   "quickCreate": {
     "name": "Name",

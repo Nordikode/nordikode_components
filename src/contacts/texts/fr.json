@@ -81,29 +81,7 @@
     "saveError": "Impossible d’enregistrer le contact.",
     "deleteError": "Impossible de supprimer le contact.",
     "deleteConfirm": "Supprimer {name} du registre des contacts ?",
-    "deleteAction": "Supprimer le contact",
-    "sections": {
-      "who": {
-        "title": "Qui est le contact ?",
-        "lead": "Le type et les rôles déterminent les champs affichés et les endroits où le contact peut être utilisé."
-      },
-      "reach": {
-        "title": "Nom et coordonnées",
-        "lead": "Comment trouver et joindre le contact."
-      },
-      "address": {
-        "title": "Adresse",
-        "lead": "L’adresse de visite ou l’adresse postale du contact."
-      },
-      "more": {
-        "title": "Étiquettes et notes",
-        "lead": "À usage interne — le contact ne les voit jamais."
-      },
-      "persons": {
-        "title": "Interlocuteurs",
-        "lead": "Les personnes avec qui vous traitez dans l’entreprise."
-      }
-    }
+    "deleteAction": "Supprimer le contact"
   },
   "details": {
     "title": "Détails",
@@ -113,23 +91,7 @@
   "persons": {
     "primary": "Principal",
     "call": "Appeler",
-    "email": "E-mail",
-    "lead": "Les personnes avec qui vous traitez chez {name}. L’interlocuteur principal figure en premier et est utilisé en premier.",
-    "addTitle": "Nouvel interlocuteur",
-    "editTitle": "Modifier l’interlocuteur",
-    "emptyTitle": "Aucun interlocuteur pour l’instant",
-    "emptyLead": "Ajoutez les personnes à qui vous parlez dans l’entreprise : elles seront faciles à appeler et à contacter par écrit.",
-    "makePrimary": "Définir comme principal",
-    "edit": "Modifier",
-    "remove": "Retirer",
-    "removeConfirm": "Retirer {name} des interlocuteurs ?",
-    "removeMessage": "La personne est retirée de {company}. Rien d’autre n’est modifié.",
-    "removeAction": "Retirer l’interlocuteur",
-    "saveError": "Impossible d’enregistrer les interlocuteurs.",
-    "saved": "Les interlocuteurs ont été mis à jour.",
-    "showAll": "Tout afficher",
-    "noChannels": "Ni téléphone ni e-mail",
-    "nameHint": "Le nom est obligatoire."
+    "email": "E-mail"
   },
   "quickCreate": {
     "name": "Nom",

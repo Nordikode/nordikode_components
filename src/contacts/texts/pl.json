@@ -81,29 +81,7 @@
     "saveError": "Nie udało się zapisać kontaktu.",
     "deleteError": "Nie udało się usunąć kontaktu.",
     "deleteConfirm": "Usunąć {name} z rejestru kontaktów?",
-    "deleteAction": "Usuń kontakt",
-    "sections": {
-      "who": {
-        "title": "Kim jest kontakt?",
-        "lead": "Typ i role decydują o tym, które pola są widoczne i gdzie można użyć kontaktu."
-      },
-      "reach": {
-        "title": "Nazwa i dane kontaktowe",
-        "lead": "Jak znaleźć kontakt i jak się z nim skontaktować."
-      },
-      "address": {
-        "title": "Adres",
-        "lead": "Adres siedziby lub adres korespondencyjny kontaktu."
-      },
-      "more": {
-        "title": "Etykiety i notatki",
-        "lead": "Do użytku wewnętrznego — kontakt nigdy ich nie widzi."
-      },
-      "persons": {
-        "title": "Osoby kontaktowe",
-        "lead": "Osoby, z którymi współpracujecie w firmie."
-      }
-    }
+    "deleteAction": "Usuń kontakt"
   },
   "details": {
     "title": "Szczegóły",
@@ -113,23 +91,7 @@
   "persons": {
     "primary": "Główna",
     "call": "Zadzwoń",
-    "email": "E-mail",
-    "lead": "Osoby, z którymi współpracujecie w firmie {name}. Osoba główna jest na górze i jest używana jako pierwsza.",
-    "addTitle": "Nowa osoba kontaktowa",
-    "editTitle": "Edytuj osobę kontaktową",
-    "emptyTitle": "Brak osób kontaktowych",
-    "emptyLead": "Dodaj osoby, z którymi rozmawiacie w firmie, aby łatwo było do nich zadzwonić i napisać.",
-    "makePrimary": "Ustaw jako główną",
-    "edit": "Edytuj",
-    "remove": "Usuń",
-    "removeConfirm": "Usunąć {name} z osób kontaktowych?",
-    "removeMessage": "Osoba zostanie usunięta z firmy {company}. Nic więcej się nie zmieni.",
-    "removeAction": "Usuń osobę kontaktową",
-    "saveError": "Nie udało się zapisać osób kontaktowych.",
-    "saved": "Osoby kontaktowe zostały zaktualizowane.",
-    "showAll": "Pokaż wszystkie",
-    "noChannels": "Brak telefonu i e-maila",
-    "nameHint": "Nazwa jest wymagana."
+    "email": "E-mail"
   },
   "quickCreate": {
     "name": "Nazwa",
