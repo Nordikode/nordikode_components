@@ -38,6 +38,7 @@ import {
   withLayerMeasures,
   ZONE_OUTLINE_RANGE,
   type FloorPlanLayerKind,
+  type FloorPlanLayerMount,
   type LayerElementChange,
 } from './floorPlanLayers'
 import { canRedo, canUndo, commit, createHistory, isDirty, redo, undo, type EditHistory } from './floorPlanHistory'
@@ -76,7 +77,7 @@ export interface FloorPlanEditor<P extends FloorPlanDocument = FloorPlanDocument
   undo: () => void
   redo: () => void
   /** Et hjørne, et inventar eller en åpning dras til `to`. */
-  drag: (payload: { selection: FloorPlanSelection; to: FloorPlanPoint }) => void
+  drag: (payload: { selection: FloorPlanSelection; to: FloorPlanPoint; height?: number | null }) => void
   /** Piltastene: det valgte hjørnet eller inventaret flyttes så mange meter. */
   nudge: (payload: { selection: FloorPlanSelection; dx: number; dy: number }) => void
   /** Fjerner den valgte åpningen eller det valgte inventaret; rommet det sto i blir valgt. */
@@ -120,6 +121,14 @@ export interface FloorPlanEditor<P extends FloorPlanDocument = FloorPlanDocument
    * run and a zone get one more place. A zone on a wall is put on the wall nearest the place (within `reach`).
    */
   placeAt: (point: FloorPlanPoint, reach?: number) => void
+  /**
+   * Puts a point of a layer in a room (SIGN-2079) — what a drop from the palette does. Without a mount the plan's own
+   * rule decides: near a wall it sits on the wall, at the type's usual height. With `mount` and `height` it sits
+   * exactly there (a drop on a wall in the 3D view). False when nothing was added.
+   */
+  addPointAt: (roomId: string, element: { layer: string; type: string | null; label?: string | null }, seat: { position: FloorPlanPoint; mount?: FloorPlanLayerMount | null; height?: number | null }) => boolean
+  /** The same for a place in the plan: the room is the one the place is in. */
+  dropPoint: (element: { layer: string; type: string | null; label?: string | null }, point: FloorPlanPoint) => boolean
   /** The run or the zone that is drawn is done; it is selected and the tool stays on. False when it has too few places. */
   finishTool: () => boolean
   /** Takes the last place of what is drawn away. */
@@ -263,6 +272,20 @@ export const useFloorPlanEditor = <P extends FloorPlanDocument = FloorPlanDocume
     return true
   }
 
+  const addPointAt: FloorPlanEditor<P>['addPointAt'] = (roomId, element, seat) => {
+    const id = newFloorPlanId()
+
+    // Whoever drops something draws in that layer from then on, and sees it.
+    activeLayer.value = element.layer
+    hiddenLayers.value = hiddenLayers.value.filter((hidden) => hidden !== element.layer)
+
+    return addAndSelect(roomId, 'point', id, (room) => {
+      const added = addLayerPoint(room, { id, layer: element.layer, type: element.type, label: element.label ?? null }, seat.position)
+
+      return added !== room && seat.mount ? updateLayerElement(added, 'point', id, { mount: seat.mount, height: seat.height ?? null }) : added
+    })
+  }
+
   return {
     plan,
     selection,
@@ -291,14 +314,23 @@ export const useFloorPlanEditor = <P extends FloorPlanDocument = FloorPlanDocume
         keepSelection()
       }
     },
-    drag: ({ selection: target, to }) => {
+    drag: ({ selection: target, to, height }) => {
       if (target.kind === 'corner') {
         // Mens et hjørne dras, legger det seg på nabohjørnets x eller y når det er nær nok.
         editRoom(target.roomId, (room) => moveCorner(room, target.index, snapCorner(room, target.index, to)), handleKey(target))
       } else if (target.kind === 'object') {
         editRoom(target.roomId, (room) => moveObject(room, target.objectId, to), handleKey(target))
       } else if (isLayerSelection(target)) {
-        editRoom(target.roomId, (room) => moveLayerElement(room, target.kind, target.elementId, to), handleKey(target))
+        editRoom(
+          target.roomId,
+          (room) => {
+            const moved = moveLayerElement(room, target.kind, target.elementId, to)
+
+            // Dragged on a wall in the 3D view: it sits on the wall at the height it was dragged to.
+            return target.kind === 'point' && typeof height === 'number' ? updateLayerElement(moved, 'point', target.elementId, { mount: 'wall', height }) : moved
+          },
+          handleKey(target),
+        )
       } else if (target.kind === 'opening') {
         editRoom(
           target.roomId,
@@ -517,6 +549,12 @@ export const useFloorPlanEditor = <P extends FloorPlanDocument = FloorPlanDocume
     },
     stopTool: () => {
       tool.value = null
+    },
+    addPointAt,
+    dropPoint: (element, point) => {
+      const room = plan.value === null ? null : roomAt(plan.value, point)
+
+      return room !== null && addPointAt(room.id, element, { position: point })
     },
     addZoneOnWholeSurface: (roomId, element, surface) => {
       const id = newFloorPlanId()

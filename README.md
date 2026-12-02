@@ -551,6 +551,23 @@ import { FloorPlanDrawing, FloorPlanEditorWorkspace, useFloorPlanEditor, type Fl
     holds the symbols and is this package's own. A new type is a line in the
     catalogue, a name in `texts/layers/<language>.json` and a symbol — never a
     rule that reads a label.
+  - **Drag and drop, and work in 3D (since 0.109.0 — SIGN-2079).** The layer
+    panel shows what can be drawn in the picked layer as a palette of tiles —
+    points, runs and surfaces, each with the drawing's own symbol. A point is
+    dragged from it (`floorPlanLayerDrag`: `writeLayerDrag`, `readLayerDrag`,
+    `hasLayerDrag`) and dropped in the 2D drawing (`dropElement`, which
+    `FloorPlanEditorCanvas` hands to `editor.dropPoint`) or in the 3D view. A
+    press on a tile draws the same thing in two presses, for touch and
+    keyboard. `FloorPlan3dView` with `interactive` is a place to work: a press
+    selects (`select`, the selection is tinted), furniture is dragged over the
+    floor and a point along a wall and up and down it (`drag`, with `height`),
+    a drop or a press with the point tool says `place` with where it sits
+    (`LayerPointSeat` — on a wall at the height that was pointed at), Delete
+    says `remove`. The host applies them: `editor.select`, `editor.drag`,
+    `editor.remove` and `editor.addPointAt(seat.roomId, element, seat)`. The
+    renderer finds the surface under the pointer (`pick`); what that means in
+    the plan is plain functions (`selectionOf3dHit`, `pointSeatOf3dHit`).
+    Walls and corners are still moved in 2D.
   - With `interactive="pick"` a press finds a point, a run or a zone before the
     room under it (since 0.108.0 — SIGN-2036), so the conversation of a sketch
     can be told «move this one»; `marks.picked` outlines them like anything

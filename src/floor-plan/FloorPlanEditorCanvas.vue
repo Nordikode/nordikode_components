@@ -90,6 +90,7 @@ defineExpose({ zoomIn, zoomOut, fit, zoomState })
       @tool-done="editor.finishTool"
       @tool-undo="editor.undoToolPlace"
       @drag="editor.drag"
+      @drop-element="editor.dropPoint"
       @nudge="editor.nudge"
       @redo="editor.redo"
       @remove="editor.remove"

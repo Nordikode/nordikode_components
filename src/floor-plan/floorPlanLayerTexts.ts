@@ -50,6 +50,8 @@ export interface FloorPlanLayerTexts {
     stop: string
     selectLayerFirst: string
   }
+  /** The palette of the layer panel (SIGN-2079): the headings of the three kinds, and how an element gets into the drawing. */
+  palette: { point: string; run: string; zone: string; hint: string; all: string; own: string; drag: string }
   hints: { point: string; run: string; zone: string; wall: string; undo: string }
   fields: {
     layer: string

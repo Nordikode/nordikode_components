@@ -104,6 +104,15 @@
     "stop": "Arrêter de dessiner",
     "selectLayerFirst": "Choisissez d’abord un calque"
   },
+  "palette": {
+    "point": "Points",
+    "run": "Tracés",
+    "zone": "Surfaces",
+    "hint": "Faites glisser un point dans le dessin, ou appuyez dessus puis à son emplacement.",
+    "all": "Afficher tous les types",
+    "own": "Afficher seulement les types du calque",
+    "drag": "Faites glisser {name} dans le dessin"
+  },
   "hints": {
     "point": "Appuyez à son emplacement. Près d’un mur, il se place sur le mur.",
     "run": "Appuyez point par point. Appuyez sur Terminer ou Entrée une fois le tracé dessiné.",

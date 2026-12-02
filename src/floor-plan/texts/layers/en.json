@@ -104,6 +104,15 @@
     "stop": "Stop drawing",
     "selectLayerFirst": "Pick a layer first"
   },
+  "palette": {
+    "point": "Points",
+    "run": "Runs",
+    "zone": "Surfaces",
+    "hint": "Drag a point into the drawing, or press it and then where it sits.",
+    "all": "Show all types",
+    "own": "Show only the layer's types",
+    "drag": "Drag {name} into the drawing"
+  },
   "hints": {
     "point": "Press where it sits. Near a wall it is put on the wall.",
     "run": "Press place by place. Press Done or Enter when the run is drawn.",

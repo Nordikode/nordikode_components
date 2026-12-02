@@ -2,6 +2,7 @@
   "reset": "Reset view",
   "hint": "Drag to turn, scroll to zoom.",
   "keyboardHint": "The arrow keys turn, + and − zoom, 0 resets.",
+  "workHint": "Press to select. Drag furniture and points where they belong, or drop something from the layer on a wall. Drag empty space to turn.",
   "loading": "Loading the 3D view…",
   "loadError": "Could not load the 3D view.",
   "unavailable": "3D cannot be shown in this browser.",

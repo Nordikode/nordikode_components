@@ -2,6 +2,7 @@
   "reset": "Tilbakestill visning",
   "hint": "Dra for å snu, rull for å zoome.",
   "keyboardHint": "Piltastene snur, + og − zoomer, 0 tilbakestiller.",
+  "workHint": "Trykk for å velge. Dra møbler og punkter dit de skal stå, eller slipp noe fra laget på en vegg. Dra i tomt rom for å snu.",
   "loading": "Laster 3D-visningen…",
   "loadError": "Kunne ikke laste 3D-visningen.",
   "unavailable": "3D kan ikke vises i denne nettleseren.",
