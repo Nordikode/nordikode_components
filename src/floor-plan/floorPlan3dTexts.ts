@@ -6,6 +6,8 @@ export interface FloorPlan3dTexts {
   reset: string
   hint: string
   keyboardHint: string
+  /** With `interactive` (SIGN-2079): what the pointer does when the view is a place to work. */
+  workHint: string
   loading: string
   loadError: string
   unavailable: string

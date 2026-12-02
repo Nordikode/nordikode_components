@@ -3,6 +3,12 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import FloorPlan3dView from '../../floor-plan/FloorPlan3dView.vue'
 import FloorPlanDrawing from '../../floor-plan/FloorPlanDrawing.vue'
 import FloorPlanEditorWorkspace from '../../floor-plan/FloorPlanEditorWorkspace.vue'
+import FloorPlanEditorCanvas from '../../floor-plan/FloorPlanEditorCanvas.vue'
+import FloorPlanInspector from '../../floor-plan/FloorPlanInspector.vue'
+import FloorPlanLayerPanel from '../../floor-plan/FloorPlanLayerPanel.vue'
+import type { LayerPointSeat } from '../../floor-plan/floorPlan3dEditing'
+import type { LayerDragElement } from '../../floor-plan/floorPlanLayerDrag'
+import { useFloorPlanEditorSurface } from '../../floor-plan/useFloorPlanEditorSurface'
 import FloorPlanLayerLegend from '../../floor-plan/FloorPlanLayerLegend.vue'
 import type { FloorPlanDocument, FloorPlanRoom } from '../../floor-plan/model'
 import { sketchMarks } from '../../floor-plan/sketchMarks'
@@ -273,6 +279,55 @@ const RedigererMedLag = defineComponent({
 export const RedigeringMedLag: Story = {
   parameters: { layout: 'fullscreen' },
   render: () => h(RedigererMedLag),
+}
+
+// Dra og slipp (SIGN-2079): elementene i laget ligger i en palett og dras inn i
+// tegningen — i 2D, eller rett på en vegg i 3D, der høyden blir den de slippes
+// i. I 3D kan man også velge, dra møbler og punkter, og slette.
+const ArbeidI2dOg3d = defineComponent({
+  setup() {
+    const editor = useFloorPlanEditor()
+    const visning = ref<'2d' | '3d'>('3d')
+
+    editor.load(medLag())
+
+    const surface = useFloorPlanEditorSurface({ editor, locale: 'no', layers: fag, moreLayers: flereFag, onSave: () => undefined })
+
+    return () =>
+      h('div', { style: 'display: grid; grid-template-columns: 320px 1fr; gap: 16px; padding: 16px; height: 720px' }, [
+        h('aside', { style: 'overflow: auto; display: grid; gap: 16px; align-content: start' }, [
+          surface.layerChoices.value ? h(FloorPlanLayerPanel, { editor, locale: 'no', choices: surface.layerChoices.value }) : null,
+          h(FloorPlanInspector, { editor, locale: 'no', onSplitRefused: surface.splitRefused }),
+        ]),
+        h('main', { style: 'display: grid; grid-template-rows: auto 1fr; gap: 8px; min-height: 0' }, [
+          h('div', { style: 'display: flex; gap: 8px' }, [
+            h('button', { type: 'button', 'data-testid': 'vis-2d', 'aria-pressed': visning.value === '2d', onClick: () => (visning.value = '2d') }, '2D'),
+            h('button', { type: 'button', 'data-testid': 'vis-3d', 'aria-pressed': visning.value === '3d', onClick: () => (visning.value = '3d') }, '3D'),
+          ]),
+          visning.value === '3d' && editor.plan.value
+            ? h(FloorPlan3dView, {
+                plan: editor.plan.value,
+                label: '3D-visning av badet',
+                locale: 'no',
+                fill: true,
+                interactive: true,
+                hiddenLayers: editor.hiddenLayers.value,
+                selection: editor.selection.value,
+                tool: editor.tool.value,
+                onSelect: editor.select,
+                onDrag: editor.drag,
+                onRemove: editor.remove,
+                onPlace: (element: LayerDragElement, seat: LayerPointSeat) => editor.addPointAt(seat.roomId, element, seat),
+              })
+            : h(FloorPlanEditorCanvas, { surface, drawingLabel: 'Skisse: Bad', fill: true, zoomable: true }),
+        ]),
+      ])
+  },
+})
+
+export const DraOgSlipp: Story = {
+  parameters: { layout: 'fullscreen' },
+  render: () => h(ArbeidI2dOg3d),
 }
 
 export const TreDMedLag: Story = {

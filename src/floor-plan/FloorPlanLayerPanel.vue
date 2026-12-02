@@ -2,7 +2,23 @@
 import { computed, ref, watch } from 'vue'
 import type { FloorPlanDocument } from './model'
 import type { FloorPlanEditor, FloorPlanLayerTool } from './useFloorPlanEditor'
-import { FLOOR_PLAN_LAYER_KINDS, LAYER_LIST_OF, layerCounts, layerOfType, layerTone, layerTypes, layersUsed, RUN_PATH_RANGE, ZONE_OUTLINE_RANGE, type FloorPlanLayerKind } from './floorPlanLayers'
+import {
+  FLOOR_PLAN_LAYER_KINDS,
+  LAYER_LIST_OF,
+  layerCounts,
+  layerOfType,
+  layerTone,
+  layerTypes,
+  layersUsed,
+  pointGlyph,
+  RUN_PATH_RANGE,
+  runStyle,
+  ZONE_OUTLINE_RANGE,
+  type FloorPlanLayerKind,
+  type LayerGlyphShape,
+  type RunStyle,
+} from './floorPlanLayers'
+import { writeLayerDrag } from './floorPlanLayerDrag'
 import { layerName, type FloorPlanLayerChoices } from './floorPlanLayerOptions'
 import { floorPlanLayerTexts } from './floorPlanLayerTexts'
 import { fillFloorPlanText } from './textFiles'
@@ -10,9 +26,16 @@ import { fillFloorPlanText } from './textFiles'
 /**
  * The layer panel of the room editor (SIGN-2034): one row per trade — show
  * or hide what it has drawn, and pick the layer to draw in — and, for the
- * layer that is picked, the three things that can be drawn: a point, a run
- * and a zone. Picking one turns the drawing into drawing mode
- * (`editor.tool`); the presses are made in the drawing itself.
+ * layer that is picked, a palette of what can be drawn in it (SIGN-2079):
+ * its points, its runs and its surfaces, each as the symbol the drawing
+ * uses, with its name.
+ *
+ * A point is dragged from the palette and dropped where it sits — in the 2D
+ * drawing or on a wall in the 3D view (`floorPlanLayerDrag`). A press on a
+ * tile does the same in two presses, for a finger and for the keyboard: it
+ * turns the drawing into drawing mode (`editor.tool`), and the next press in
+ * the drawing places it. A run and a surface have a stretch or a shape, so
+ * they are always drawn that way.
  */
 const props = defineProps<{
   editor: FloorPlanEditor<P>
@@ -42,6 +65,9 @@ const rows = computed(() => {
     active: editor.activeLayer.value === key,
   }))
 })
+
+/** The colour of the layer that is drawn in: the symbols in the palette have it, as in the drawing. */
+const activeTone = computed(() => (editor.activeLayer.value === null ? 'currentColor' : layerTone(editor.activeLayer.value)))
 
 const moreChoices = computed(() => props.choices.more.filter((option) => !rows.value.some((row) => row.key === option.key)))
 
@@ -76,7 +102,40 @@ const typeChoices = (target: FloorPlanLayerKind) => {
   return [...named.filter((entry) => entry.own).sort(byName), ...named.filter((entry) => !entry.own).sort(byName), { value: CUSTOM, title: text.value.custom[target], own: false }]
 }
 
-const types = computed(() => (kind.value === null ? [] : typeChoices(kind.value)))
+/** The other layers' types are shown too. Off: a layer with types of its own shows just those. */
+const showAll = ref(false)
+
+/** The dash of a run's line in the palette, in the tile's own units — the same styles as in the drawing. */
+const RUN_DASHES: Record<RunStyle, string> = { solid: '', dashed: '0.55 0.3', dotted: '0.12 0.26', dash_dot: '0.55 0.2 0.12 0.2', double: '', double_dashed: '0.55 0.3' }
+
+const glyphPath = (shape: Extract<LayerGlyphShape, { kind: 'path' }>): string => `M${shape.points.map(([x, y]) => `${x} ${y}`).join(' L')}${shape.closed ? ' Z' : ''}`
+
+/** The palette: per kind, the tiles of the picked layer — its own types, every type when asked for or when it has none, and «Own …» last. */
+const palette = computed(() =>
+  FLOOR_PLAN_LAYER_KINDS.map((target) => {
+    const all = typeChoices(target)
+    const own = all.filter((entry) => entry.own)
+    const shown = showAll.value ? all : [...own, ...all.filter((entry) => entry.value === CUSTOM)]
+
+    return {
+      kind: target,
+      title: text.value.palette[target],
+      hasMore: all.length > shown.length || (showAll.value && own.length > 0 && own.length + 1 < all.length),
+      tiles: shown.map((entry) => ({
+        key: entry.value === CUSTOM ? 'custom' : entry.value,
+        type: entry.value,
+        name: entry.title,
+        active: kind.value === target && typeOf.value[target] === entry.value,
+        // Only a point is dropped: it has one place. One without a type needs its text first.
+        draggable: target === 'point' && entry.value !== CUSTOM,
+        glyph: target === 'point' ? pointGlyph(entry.value === CUSTOM ? null : entry.value) : [],
+        style: target === 'run' ? runStyle(entry.value === CUSTOM ? null : entry.value) : null,
+      })),
+    }
+  }),
+)
+
+const canShowMore = computed(() => palette.value.some((group) => group.hasMore))
 
 /** The type a kind starts with in a layer: the layer's first own type, or «Own …» when it has none. */
 const firstType = (target: FloorPlanLayerKind): string => typeChoices(target).find((entry) => entry.own)?.value ?? CUSTOM
@@ -118,12 +177,31 @@ const start = (target: FloorPlanLayerKind): void => {
   }
 }
 
-const toggleKind = (target: FloorPlanLayerKind | null | undefined): void => {
-  if (target === null || target === undefined || kind.value === target) {
+/** A press on a tile: draw that, or stop when it is the one being drawn. */
+const pick = (target: FloorPlanLayerKind, type: string): void => {
+  if (kind.value === target && typeOf.value[target] === type) {
     editor.stopTool()
-  } else {
-    start(target)
+
+    return
   }
+
+  typeOf.value = { ...typeOf.value, [target]: type }
+  start(target)
+}
+
+/** A tile is dragged: the drawing it is dropped on gets the layer and the type. */
+const onDragStart = (event: DragEvent, type: string): void => {
+  const layer = editor.activeLayer.value
+
+  if (layer === null) {
+    event.preventDefault()
+
+    return
+  }
+
+  // What is dragged is dropped, not drawn press by press.
+  editor.stopTool()
+  writeLayerDrag(event.dataTransfer, { layer, type })
 }
 
 // The type, the text and the surface are part of what is drawn: a change starts the element over.
@@ -199,22 +277,51 @@ const wheres = computed(() =>
 
     <div v-else class="layer-tools" data-testid="floor-plan-layer-tools">
       <span class="layer-tools__label">{{ text.tools.title }}</span>
-      <v-btn-toggle
-        :aria-label="text.tools.title"
-        color="primary"
-        density="compact"
-        divided
-        :model-value="kind"
-        variant="outlined"
-        @update:model-value="toggleKind"
-      >
-        <v-btn v-for="target in FLOOR_PLAN_LAYER_KINDS" :key="target" :data-testid="`floor-plan-layer-tool-${target}`" size="small" :value="target">
-          {{ text.tools[target] }}
-        </v-btn>
-      </v-btn-toggle>
+      <p class="layer-panel__hint" data-testid="floor-plan-layer-palette-hint">{{ text.palette.hint }}</p>
+
+      <div v-for="group in palette" :key="group.kind" class="layer-palette" :data-testid="`floor-plan-layer-palette-${group.kind}`">
+        <span class="layer-palette__title">{{ group.title }}</span>
+        <ul class="layer-palette__tiles">
+          <li v-for="tile in group.tiles" :key="tile.key">
+            <button
+              :aria-pressed="tile.active"
+              class="layer-tile"
+              :class="{ 'layer-tile--active': tile.active, 'layer-tile--draggable': tile.draggable }"
+              :data-testid="`floor-plan-layer-tile-${group.kind}-${tile.key}`"
+              :draggable="tile.draggable"
+              :title="tile.draggable ? fillFloorPlanText(text.palette.drag, { name: tile.name }) : tile.name"
+              type="button"
+              @click="pick(group.kind, tile.type)"
+              @dragstart="onDragStart($event, tile.type)"
+            >
+              <svg aria-hidden="true" class="layer-tile__symbol" viewBox="-1.5 -1.5 3 3">
+                <template v-if="group.kind === 'point'">
+                  <template v-for="(shape, index) in tile.glyph" :key="index">
+                    <circle v-if="shape.kind === 'circle'" :cx="shape.cx" :cy="shape.cy" :fill="shape.fill ? activeTone : 'none'" :r="shape.r" :stroke="activeTone" stroke-width="0.16" />
+                    <line v-else-if="shape.kind === 'line'" :stroke="activeTone" stroke-width="0.16" :x1="shape.x1" :x2="shape.x2" :y1="shape.y1" :y2="shape.y2" />
+                    <path v-else :d="glyphPath(shape)" :fill="shape.fill ? activeTone : 'none'" :stroke="activeTone" stroke-linejoin="round" stroke-width="0.16" />
+                  </template>
+                </template>
+                <template v-else-if="group.kind === 'run'">
+                  <template v-if="tile.style === 'double' || tile.style === 'double_dashed'">
+                    <line :stroke="activeTone" :stroke-dasharray="RUN_DASHES[tile.style]" stroke-width="0.16" x1="-1.3" x2="1.3" y1="-0.22" y2="-0.22" />
+                    <line :stroke="activeTone" :stroke-dasharray="RUN_DASHES[tile.style]" stroke-width="0.16" x1="-1.3" x2="1.3" y1="0.22" y2="0.22" />
+                  </template>
+                  <line v-else :stroke="activeTone" :stroke-dasharray="RUN_DASHES[tile.style ?? 'solid']" stroke-linecap="round" stroke-width="0.2" x1="-1.3" x2="1.3" y1="0" y2="0" />
+                </template>
+                <rect v-else :fill="activeTone" fill-opacity="0.22" height="2" rx="0.2" :stroke="activeTone" stroke-dasharray="0.4 0.22" stroke-width="0.14" width="2.4" x="-1.2" y="-1" />
+              </svg>
+              <span class="layer-tile__name">{{ tile.name }}</span>
+            </button>
+          </li>
+        </ul>
+      </div>
+
+      <v-btn v-if="canShowMore" class="layer-palette__more" data-testid="floor-plan-layer-palette-all" size="small" variant="text" @click="showAll = !showAll">
+        {{ showAll ? text.palette.own : text.palette.all }}
+      </v-btn>
 
       <template v-if="kind !== null">
-        <v-select v-model="typeOf[kind]" data-testid="floor-plan-layer-type" density="compact" hide-details :items="types" :label="text.tools.type" />
         <v-text-field
           v-if="typeOf[kind] === CUSTOM"
           v-model="label"
@@ -359,6 +466,83 @@ const wheres = computed(() =>
 .layer-tools__label {
   color: var(--nk-text-secondary);
   font-size: 0.8rem;
+}
+
+.layer-palette {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--nk-space-unit) / 2);
+}
+
+.layer-palette__title {
+  color: var(--nk-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.layer-palette__tiles {
+  display: grid;
+  gap: calc(var(--nk-space-unit) / 2);
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--nk-space-unit) * 11), 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.layer-palette__more {
+  align-self: flex-start;
+}
+
+.layer-tile {
+  align-items: center;
+  background: rgb(var(--v-theme-surface));
+  border: 1px solid var(--nk-surface-border);
+  border-radius: var(--nk-radius-sm);
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  font: inherit;
+  font-size: 0.75rem;
+  gap: calc(var(--nk-space-unit) / 2);
+  height: 100%;
+  line-height: 1.2;
+  min-height: calc(var(--nk-space-unit) * 8);
+  padding: var(--nk-space-unit) calc(var(--nk-space-unit) / 2);
+  text-align: center;
+  width: 100%;
+}
+
+.layer-tile--draggable {
+  cursor: grab;
+}
+
+.layer-tile--draggable:active {
+  cursor: grabbing;
+}
+
+.layer-tile:hover {
+  border-color: rgb(var(--v-theme-primary));
+}
+
+.layer-tile:focus-visible {
+  outline: 2px solid rgb(var(--v-theme-primary));
+  outline-offset: 1px;
+}
+
+.layer-tile--active {
+  background: color-mix(in srgb, rgb(var(--v-theme-primary)) 9%, transparent);
+  border-color: rgb(var(--v-theme-primary));
+}
+
+.layer-tile__symbol {
+  flex: 0 0 auto;
+  height: calc(var(--nk-space-unit) * 3.5);
+  width: calc(var(--nk-space-unit) * 3.5);
+}
+
+.layer-tile__name {
+  overflow-wrap: anywhere;
 }
 
 .layer-tools__actions {

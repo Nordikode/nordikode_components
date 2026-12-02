@@ -1227,6 +1227,16 @@ export interface FloorPlanLayerTexts {
         stop: string;
         selectLayerFirst: string;
     };
+    /** The palette of the layer panel (SIGN-2079): the headings of the three kinds, and how an element gets into the drawing. */
+    palette: {
+        point: string;
+        run: string;
+        zone: string;
+        hint: string;
+        all: string;
+        own: string;
+        drag: string;
+    };
     hints: {
         point: string;
         run: string;
@@ -1752,6 +1762,8 @@ export interface FloorPlan3dTexts {
   reset: string
   hint: string
   keyboardHint: string
+  /** With `interactive` (SIGN-2079): what the pointer does when the view is a place to work. */
+  workHint: string
   loading: string
   loadError: string
   unavailable: string
@@ -1922,6 +1934,8 @@ export interface FloorPlanEditor<P extends FloorPlanDocument = FloorPlanDocument
   drag: (payload: {
     selection: FloorPlanSelection
     to: FloorPlanPoint
+    /** A point dragged on a wall in the 3D view (SIGN-2079): how high up the wall. */
+    height?: number | null
   }) => void
   /** Piltastene: det valgte hjørnet eller inventaret flyttes så mange meter. */
   nudge: (payload: {
@@ -1968,6 +1982,26 @@ export interface FloorPlanEditor<P extends FloorPlanDocument = FloorPlanDocument
    * run and a zone get one more place. A zone on a wall is put on the wall nearest the place (within `reach`).
    */
   placeAt: (point: FloorPlanPoint, reach?: number) => void
+  /**
+   * Puts a point of a layer in a room (SIGN-2079) — what a drop from the palette does. Without a mount the plan's own
+   * rule decides: near a wall it sits on the wall, at the type's usual height. With `mount` and `height` it sits
+   * exactly there (a drop on a wall in the 3D view). False when nothing was added.
+   */
+  addPointAt: (roomId: string, element: {
+    layer: string
+    type: string | null
+    label?: string | null
+  }, seat: {
+    position: FloorPlanPoint
+    mount?: FloorPlanLayerMount | null
+    height?: number | null
+  }) => boolean
+  /** The same for a place in the plan: the room is the one the place is in. */
+  dropPoint: (element: {
+    layer: string
+    type: string | null
+    label?: string | null
+  }, point: FloorPlanPoint) => boolean
   /** The run or the zone that is drawn is done; it is selected and the tool stays on. False when it has too few places. */
   finishTool: () => boolean
   /** Takes the last place of what is drawn away. */
@@ -2274,8 +2308,54 @@ export interface FloorPlan3dRenderer {
    * `height` above the floor. Read it in the same task as `snapshot()` is called, and the two describe the same frame.
    */
   camera: () => FloorPlanCameraView
+  /** The surface under a place on the screen (SIGN-2079): the nearest one that can be seen there. `skip` leaves surfaces out. */
+  pick: (clientX: number, clientY: number, skip?: (mesh: Pick<FloorPlan3dMesh, 'kind' | 'roomId' | 'id'>) => boolean) => FloorPlan3dHit | null
+  /** Where the ray through a place on the screen meets the level `height` above the floor: plan x and y. */
+  pointAtHeight: (clientX: number, clientY: number, height: number) => {
+    x: number
+    y: number
+  } | null
+  /** Lets the person turn and move the view with the pointer, or not — off while something in it is dragged. */
+  setNavigation: (enabled: boolean) => void
   dispose: () => void
 }
+
+/**
+ * Editing in the 3D view (SIGN-2079): what the person points at there, in the plan's own terms.
+ * In the scene plan x is x, plan y is z, and height is y.
+ */
+export interface FloorPlan3dHit {
+  kind: FloorPlan3dMeshKind
+  roomId: string
+  /** The wall, opening, object or layer element the surface belongs to; null for a floor. */
+  id: string | null
+  /** Where the ray met the surface: x, height, z. */
+  point: readonly [number, number, number]
+}
+/** What a press on a surface selects: the element it belongs to, or the room for a floor. */
+export declare const selectionOf3dHit: (plan: FloorPlanDocument, hit: FloorPlan3dHit) => FloorPlanSelection | null
+/** Where a point sits. Without a mount the plan's own rule decides. */
+export interface LayerPointSeat {
+  roomId: string
+  position: FloorPlanPoint
+  mount: FloorPlanLayerMount | null
+  height: number | null
+}
+/** Where a point of this type sits when it is put on the surface that was pointed at: on a wall at that height, otherwise at that place in the plan. */
+export declare const pointSeatOf3dHit: (plan: FloorPlanDocument, hit: FloorPlan3dHit, type: string | null) => LayerPointSeat | null
+
+/** What is carried when an element of a layer is dragged from the palette onto a drawing (SIGN-2079). */
+export interface LayerDragElement {
+  layer: string
+  type: string | null
+  label?: string | null
+}
+export declare const LAYER_DRAG_TYPE = "application/x-nordikode-layer-point"
+export declare const writeLayerDrag: (transfer: DataTransfer | null, element: LayerDragElement) => void
+/** Whether what is dragged over a drawing is an element of a layer. */
+export declare const hasLayerDrag: (transfer: DataTransfer | null) => boolean
+/** What was dropped, or null when it is not an element of a layer. */
+export declare const readLayerDrag: (transfer: DataTransfer | null) => LayerDragElement | null
 
 /**
  * What the 3D view needs from the browser (SIGN-2041): the answer to «can
@@ -2590,6 +2670,7 @@ export declare const FloorPlanDrawing: import("vue").DefineComponent<FloorPlanDr
   toolDone: () => any
   toolUndo: () => any
   toolCancel: () => any
+  dropElement: (element: LayerDragElement, point: FloorPlanPoint) => any
   zoom: (state: FloorPlanZoomState) => any
 }, string, import("vue").PublicProps, Readonly<FloorPlanDrawingProps> & Readonly<{
   onSelect?: ((selection: FloorPlanSelection | null) => any) | undefined
@@ -2613,6 +2694,7 @@ export declare const FloorPlanDrawing: import("vue").DefineComponent<FloorPlanDr
   onToolDone?: (() => any) | undefined
   onToolUndo?: (() => any) | undefined
   onToolCancel?: (() => any) | undefined
+  onDropElement?: ((element: LayerDragElement, point: FloorPlanPoint) => any) | undefined
   onZoom?: ((state: FloorPlanZoomState) => any) | undefined
 }>, {
   compact: boolean
@@ -2677,6 +2759,17 @@ type FloorPlan3dViewProps = {
   hiddenLayers?: readonly string[]
   /** Fills the box it is given (SIGN-2075): the stage takes the whole height, with the hint and «Reset» laid over its bottom edge. Off by default. */
   fill?: boolean
+  /** A place to work (SIGN-2079): select, drag, drop and delete. Off by default — then the view is only for looking. */
+  interactive?: boolean
+  /** What is selected (only with `interactive`): it is tinted. */
+  selection?: FloorPlanSelection | null
+  /** With `interactive`: the point that is being drawn in a layer — a press on a surface places one. */
+  tool?: {
+    kind: string
+    layer: string
+    type: string | null
+    label?: string | null
+  } | null
 }
 type FloorPlan3dViewStatus = 'loading' | 'ready' | 'unavailable' | 'error'
 export declare const FloorPlan3dView: import("vue").DefineComponent<FloorPlan3dViewProps, {
@@ -2687,10 +2780,38 @@ export declare const FloorPlan3dView: import("vue").DefineComponent<FloorPlan3dV
     camera: FloorPlanCameraView
   } | null>
   status: import("vue").Ref<FloorPlan3dViewStatus, FloorPlan3dViewStatus>
-}, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {}, string, import("vue").PublicProps, Readonly<FloorPlan3dViewProps> & Readonly<{}>, {
+}, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {
+  select: (selection: FloorPlanSelection | null) => any
+  drag: (payload: {
+    selection: FloorPlanSelection
+    to: FloorPlanPoint
+    height?: number
+  }) => any
+  dragEnd: (selection: FloorPlanSelection) => any
+  remove: (selection: FloorPlanSelection) => any
+  place: (element: LayerDragElement, seat: LayerPointSeat) => any
+}, string, import("vue").PublicProps, Readonly<FloorPlan3dViewProps> & Readonly<{
+  onSelect?: ((selection: FloorPlanSelection | null) => any) | undefined
+  onDrag?: ((payload: {
+    selection: FloorPlanSelection
+    to: FloorPlanPoint
+    height?: number
+  }) => any) | undefined
+  onDragEnd?: ((selection: FloorPlanSelection) => any) | undefined
+  onRemove?: ((selection: FloorPlanSelection) => any) | undefined
+  onPlace?: ((element: LayerDragElement, seat: LayerPointSeat) => any) | undefined
+}>, {
   fill: boolean
   marks: FloorPlan3dMarks | null
   hiddenLayers: readonly string[]
+  interactive: boolean
+  selection: FloorPlanSelection | null
+  tool: {
+    kind: string
+    layer: string
+    type: string | null
+    label?: string | null
+  } | null
 }, {}, {}, {}, string, import("vue").ComponentProvideOptions, false, {}, any> & {
   new (): {
     $slots: {

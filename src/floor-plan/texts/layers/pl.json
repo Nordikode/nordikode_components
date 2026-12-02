@@ -104,6 +104,15 @@
     "stop": "Zakończ rysowanie",
     "selectLayerFirst": "Najpierw wybierz warstwę"
   },
+  "palette": {
+    "point": "Punkty",
+    "run": "Trasy",
+    "zone": "Powierzchnie",
+    "hint": "Przeciągnij punkt na rysunek albo naciśnij go, a potem miejsce, w którym ma być.",
+    "all": "Pokaż wszystkie typy",
+    "own": "Pokaż tylko typy warstwy",
+    "drag": "Przeciągnij {name} na rysunek"
+  },
   "hints": {
     "point": "Naciśnij w miejscu montażu. Blisko ściany trafi na ścianę.",
     "run": "Naciskaj punkt po punkcie. Naciśnij Gotowe lub Enter, gdy trasa jest narysowana.",

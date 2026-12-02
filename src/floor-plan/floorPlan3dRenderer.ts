@@ -9,14 +9,18 @@ import {
   Mesh,
   MeshLambertMaterial,
   PerspectiveCamera,
+  Plane,
+  Raycaster,
   SRGBColorSpace,
   Scene,
   Spherical,
+  Vector2,
   Vector3,
   WebGLRenderer,
 } from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import { CAMERA_FOV, cameraViewInPlan, fitCamera, hexToRgb, type FloorPlan3dBounds, type FloorPlan3dScene, type FloorPlanCameraView } from './floorPlan3d'
+import { CAMERA_FOV, cameraViewInPlan, fitCamera, hexToRgb, type FloorPlan3dBounds, type FloorPlan3dMesh, type FloorPlan3dScene, type FloorPlanCameraView } from './floorPlan3d'
+import type { FloorPlan3dHit } from './floorPlan3dEditing'
 
 /**
  * Tegner 3D-visningen av en plantegning med three.js (SIGN-1981). Fila er
@@ -46,8 +50,21 @@ export interface FloorPlan3dRenderer {
    * `height` above the floor. Read it in the same task as `snapshot()` is called, and the two describe the same frame.
    */
   camera: () => FloorPlanCameraView
+  /**
+   * The surface under a place on the screen (SIGN-2079): the nearest one the person can see there, with the element
+   * it belongs to and where the ray met it. `skip` leaves surfaces out — what is being dragged is not something to
+   * drop itself on. Null when there is nothing there.
+   */
+  pick: (clientX: number, clientY: number, skip?: (mesh: Pick<FloorPlan3dMesh, 'kind' | 'roomId' | 'id'>) => boolean) => FloorPlan3dHit | null
+  /** Where the ray through a place on the screen meets the level `height` above the floor: plan x and y. Null when it never does. */
+  pointAtHeight: (clientX: number, clientY: number, height: number) => { x: number; y: number } | null
+  /** Lets the person turn and move the view with the pointer, or not — off while something in it is dragged. */
+  setNavigation: (enabled: boolean) => void
   dispose: () => void
 }
+
+/** What is never something to point at: what is gone, and the roof a person looks through. */
+const UNPICKABLE: ReadonlySet<string> = new Set(['ghost', 'roof', 'ceiling'])
 
 /** Skarpere enn dette tegnes det ikke: over to piksler per punkt koster mer enn det gir. */
 const MAX_PIXEL_RATIO = 2
@@ -87,6 +104,25 @@ export const createFloorPlan3dRenderer = (canvas: HTMLCanvasElement): FloorPlan3
   controls.minPolarAngle = MIN_POLAR
 
   let meshes: Mesh<BufferGeometry, MeshLambertMaterial>[] = []
+  /** What each mesh is, in the same order: the scene's own description of it. */
+  let sources: FloorPlan3dMesh[] = []
+  /** Made the first time something is pointed at: a view that is only looked at never needs one. */
+  let caster: Raycaster | null = null
+
+  /** Aims the ray through a place on the screen. False when the place is outside the view. */
+  const aim = (clientX: number, clientY: number): boolean => {
+    const box = canvas.getBoundingClientRect()
+
+    if (box.width <= 0 || box.height <= 0) {
+      return false
+    }
+
+    caster ??= new Raycaster()
+    camera.updateMatrixWorld()
+    caster.setFromCamera(new Vector2(((clientX - box.left) / box.width) * 2 - 1, -(((clientY - box.top) / box.height) * 2 - 1)), camera)
+
+    return true
+  }
   let bounds: FloorPlan3dBounds | null = null
   let fitted = false
   /** Har personen flyttet kameraet? Da står det, også når visningen får ny størrelse. */
@@ -143,6 +179,7 @@ export const createFloorPlan3dRenderer = (canvas: HTMLCanvasElement): FloorPlan3
     }
 
     meshes = []
+    sources = []
   }
 
   return {
@@ -178,6 +215,7 @@ export const createFloorPlan3dRenderer = (canvas: HTMLCanvasElement): FloorPlan3
         return mesh
       })
 
+      sources = next.meshes
       bounds = next.bounds
 
       // Første gang, eller når det ikke fantes noe å stille inn på: se på hele planen.
@@ -270,6 +308,33 @@ export const createFloorPlan3dRenderer = (canvas: HTMLCanvasElement): FloorPlan3
         },
         camera.fov,
       ),
+    pick: (clientX, clientY, skip) => {
+      if (disposed || !aim(clientX, clientY)) {
+        return null
+      }
+
+      for (const hit of caster?.intersectObjects(meshes, false) ?? []) {
+        const source = sources[meshes.indexOf(hit.object as Mesh<BufferGeometry, MeshLambertMaterial>)]
+
+        if (source !== undefined && !UNPICKABLE.has(source.kind) && !(skip?.(source) ?? false)) {
+          return { kind: source.kind, roomId: source.roomId, id: source.id, point: [hit.point.x, hit.point.y, hit.point.z] }
+        }
+      }
+
+      return null
+    },
+    pointAtHeight: (clientX, clientY, height) => {
+      if (disposed || !aim(clientX, clientY)) {
+        return null
+      }
+
+      const at = caster?.ray.intersectPlane(new Plane(new Vector3(0, 1, 0), -height), new Vector3()) ?? null
+
+      return at === null ? null : { x: at.x, y: at.z }
+    },
+    setNavigation: (enabled) => {
+      controls.enabled = enabled
+    },
     dispose: () => {
       disposed = true
 

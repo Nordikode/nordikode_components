@@ -11,6 +11,7 @@ import { floorPlanNames } from './floorPlanNames'
 import { formatArea, formatLength } from './measurements'
 import FloorPlanLayerShapes from './FloorPlanLayerShapes.vue'
 import { findLayerElement, hitLayerElement, layerElementMiddle, roomPoints, roomRuns, roomZones } from './floorPlanLayers'
+import { hasLayerDrag, readLayerDrag, type LayerDragElement } from './floorPlanLayerDrag'
 import { layerElementShape } from './sketchMarks'
 import { toBcp47 } from '../money'
 import { fillFloorPlanText } from './textFiles'
@@ -230,6 +231,8 @@ const emit = defineEmits<{
   toolUndo: []
   /** Drawing mode: Esc — stop drawing. */
   toolCancel: []
+  /** An element of a layer was dragged from the palette and dropped here (SIGN-2079): what it is, and the place in the plan's numbers. Only in the editor. */
+  dropElement: [element: LayerDragElement, point: FloorPlanPoint]
   /** With `zoomable`: the view was zoomed, moved or fitted — the level, and what can be done from here. */
   zoom: [state: FloorPlanZoomState]
 }>()
@@ -1175,7 +1178,7 @@ const pointerPixel = (event: { clientX: number; clientY: number }): FloorPlanPoi
 }
 
 /** Hvor i planen pekeren står, i meter. */
-const pointerPoint = (event: PointerEvent): FloorPlanPoint | null => {
+const pointerPoint = (event: { clientX: number; clientY: number }): FloorPlanPoint | null => {
   const pixel = pointerPixel(event)
 
   return pixel === null || !frame.value ? null : frame.value.toPlan(pixel)
@@ -1637,10 +1640,44 @@ const onBlur = (): void => {
 
 // Bare arbeidsflaten lytter: som bilde har tegningen verken peker- eller tastaturhendelser.
 // A drawing that can be zoomed listens too, for the view alone (SIGN-2075).
+/** Something from the palette is held over the drawing (SIGN-2079): the drawing says it takes it. */
+const dropping = ref(false)
+
+const onDragOver = (event: DragEvent): void => {
+  if (hasLayerDrag(event.dataTransfer)) {
+    // Without this the browser refuses the drop.
+    event.preventDefault()
+    dropping.value = true
+
+    if (event.dataTransfer !== null) {
+      event.dataTransfer.dropEffect = 'copy'
+    }
+  }
+}
+
+const onDragLeave = (): void => {
+  dropping.value = false
+}
+
+const onDrop = (event: DragEvent): void => {
+  const element = readLayerDrag(event.dataTransfer)
+  const point = pointerPoint(event)
+
+  dropping.value = false
+
+  if (element !== null && point !== null) {
+    event.preventDefault()
+    svgElement.value?.focus({ preventScroll: true })
+    emit('dropElement', element, point)
+  }
+}
+
 const listeners = computed(() => ({
   ...(live.value || zooming.value
     ? { keydown: onKeydown, pointerdown: onPointerDown, pointermove: onPointerMove, pointerup: onPointerUp, pointercancel: onPointerUp }
     : {}),
+  // Only the editor's work surface takes what is dragged from the palette.
+  ...(editing.value ? { dragover: onDragOver, dragleave: onDragLeave, drop: onDrop } : {}),
   ...(zooming.value ? { wheel: onWheel, keyup: onKeyup, blur: onBlur } : {}),
 }))
 

@@ -104,6 +104,15 @@
     "stop": "Sluta rita",
     "selectLayerFirst": "Välj ett lager först"
   },
+  "palette": {
+    "point": "Punkter",
+    "run": "Dragningar",
+    "zone": "Ytor",
+    "hint": "Dra en punkt in i ritningen, eller tryck på den och sedan där den ska sitta.",
+    "all": "Visa alla typer",
+    "own": "Visa bara lagrets typer",
+    "drag": "Dra {name} in i ritningen"
+  },
   "hints": {
     "point": "Tryck där den sitter. Nära en vägg läggs den på väggen.",
     "run": "Tryck plats för plats. Tryck Klar eller Enter när dragningen är ritad.",

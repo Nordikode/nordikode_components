@@ -2,6 +2,7 @@
   "reset": "Återställ vyn",
   "hint": "Dra för att vrida, rulla för att zooma.",
   "keyboardHint": "Piltangenterna vrider, + och − zoomar, 0 återställer.",
+  "workHint": "Tryck för att välja. Dra möbler och punkter dit de ska stå, eller släpp något från lagret på en vägg. Dra i tomt utrymme för att vrida.",
   "loading": "Läser in 3D-vyn…",
   "loadError": "Kunde inte läsa in 3D-vyn.",
   "unavailable": "3D kan inte visas i den här webbläsaren.",

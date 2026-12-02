@@ -104,6 +104,15 @@
     "stop": "Avslutt tegning",
     "selectLayerFirst": "Velg et lag først"
   },
+  "palette": {
+    "point": "Punkter",
+    "run": "Føringer",
+    "zone": "Flater",
+    "hint": "Dra et punkt inn i tegningen, eller trykk på det og så der det skal sitte.",
+    "all": "Vis alle typer",
+    "own": "Vis bare lagets typer",
+    "drag": "Dra {name} inn i tegningen"
+  },
   "hints": {
     "point": "Trykk der det sitter. Nær en vegg legges det på veggen.",
     "run": "Trykk sted for sted. Trykk Ferdig eller Enter når føringen er tegnet.",
