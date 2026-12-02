@@ -81,7 +81,29 @@
     "saveError": "Kunne ikke lagre kontakten.",
     "deleteError": "Kunne ikke slette kontakten.",
     "deleteConfirm": "Slette {name} fra kontaktregisteret?",
-    "deleteAction": "Slett kontakten"
+    "deleteAction": "Slett kontakten",
+    "sections": {
+      "who": {
+        "title": "Hvem er kontakten?",
+        "lead": "Type og roller avgjør hvilke felt som vises, og hvor kontakten kan brukes."
+      },
+      "reach": {
+        "title": "Navn og kontaktinformasjon",
+        "lead": "Slik finner og når dere kontakten."
+      },
+      "address": {
+        "title": "Adresse",
+        "lead": "Besøks- eller postadressen til kontakten."
+      },
+      "more": {
+        "title": "Merkelapper og notater",
+        "lead": "Til internt bruk — kontakten ser dem aldri."
+      },
+      "persons": {
+        "title": "Kontaktpersoner",
+        "lead": "Personene dere forholder dere til hos bedriften."
+      }
+    }
   },
   "details": {
     "title": "Detaljer",
@@ -91,7 +113,23 @@
   "persons": {
     "primary": "Primær",
     "call": "Ring",
-    "email": "E-post"
+    "email": "E-post",
+    "lead": "Personene dere forholder dere til hos {name}. Den primære står øverst og brukes først.",
+    "addTitle": "Ny kontaktperson",
+    "editTitle": "Rediger kontaktperson",
+    "emptyTitle": "Ingen kontaktpersoner ennå",
+    "emptyLead": "Legg til dem dere snakker med hos bedriften, så er de lette å ringe og skrive til.",
+    "makePrimary": "Gjør til primær",
+    "edit": "Rediger",
+    "remove": "Fjern",
+    "removeConfirm": "Fjerne {name} som kontaktperson?",
+    "removeMessage": "Personen fjernes fra {company}. Ingenting annet endres.",
+    "removeAction": "Fjern kontaktpersonen",
+    "saveError": "Kunne ikke lagre kontaktpersonene.",
+    "saved": "Kontaktpersonene ble oppdatert.",
+    "showAll": "Vis alle",
+    "noChannels": "Ingen telefon eller e-post",
+    "nameHint": "Navnet må fylles ut."
   },
   "quickCreate": {
     "name": "Navn",
