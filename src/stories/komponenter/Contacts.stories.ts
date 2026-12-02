@@ -4,10 +4,9 @@ import ContactDetailsCard from '../../contacts/ContactDetailsCard.vue'
 import ContactForm from '../../contacts/ContactForm.vue'
 import ContactListPane from '../../contacts/ContactListPane.vue'
 import ContactPersonsCard from '../../contacts/ContactPersonsCard.vue'
-import ContactPersonsPanel from '../../contacts/ContactPersonsPanel.vue'
 import ContactPickerField from '../../contacts/ContactPickerField.vue'
 import ContactQuickCreateForm from '../../contacts/ContactQuickCreateForm.vue'
-import type { Contact, ContactInput, ContactMatchResult, ContactPersonInput } from '../../contacts/contacts'
+import type { Contact, ContactInput, ContactMatchResult } from '../../contacts/contacts'
 
 // Kontaktregisteret (SIGN-2048): byggeklossene fra `@nordikode/components/contacts`,
 // flyttet hit fra Sign så Sign og Sketch viser ett register likt. Appen eier
@@ -152,47 +151,6 @@ export const Kort: Story = {
           <ContactDetailsCard :contact="company" locale="no" />
         </div>
         <ContactDetailsCard can-delete :contact="person" locale="no" />
-      </div>
-    `,
-  }),
-}
-
-/** Skjemaet på en egen side: hver seksjon er sin egen flate, og kontaktpersonene holdes et annet sted (Sign: egen fane). */
-export const SkjemaSomSide: Story = {
-  render: () => ({
-    components: { ContactForm },
-    setup: () => ({ contact: fjordbygg }),
-    template: `
-      <div style="max-width: 760px">
-        <ContactForm :contact="contact" default-country-code="NO" heading-tag="h2" hide-actions hide-contact-persons locale="no" surface="cards" />
-      </div>
-    `,
-  }),
-}
-
-/** Kontaktpersonene til en bedrift som egen flate: legg til, rediger, gjør til primær og fjern. Eieren lagrer hele listen. */
-export const Kontaktpersoner: Story = {
-  render: () => ({
-    components: { ContactPersonsPanel },
-    setup: () => {
-      const company = ref<Contact>({ ...fjordbygg })
-      const save = async (persons: ContactPersonInput[]): Promise<void> => {
-        company.value = {
-          ...company.value,
-          contact_persons: persons.map((person) => ({
-            name: person.name,
-            role: person.role ?? null,
-            phone_number: person.phone_number ?? null,
-            email: person.email ?? null,
-          })),
-        }
-      }
-
-      return { company, save }
-    },
-    template: `
-      <div style="max-width: 860px">
-        <ContactPersonsPanel can-manage :contact="company" default-country-code="NO" locale="no" :save="save" />
       </div>
     `,
   }),

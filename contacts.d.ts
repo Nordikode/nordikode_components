@@ -213,11 +213,6 @@ export interface ContactListScopeTexts {
   /** The search gave nothing. */
   noMatches: string
 }
-export interface ContactFormSectionTexts {
-  title: string
-  lead: string
-}
-
 export interface ContactTexts {
   roles: {
     customer: string
@@ -285,14 +280,6 @@ export interface ContactTexts {
     /** `{name}`. */
     deleteConfirm: string
     deleteAction: string
-    /** The form's sections: a heading and one explaining line each. */
-    sections: {
-      who: ContactFormSectionTexts
-      reach: ContactFormSectionTexts
-      address: ContactFormSectionTexts
-      more: ContactFormSectionTexts
-      persons: ContactFormSectionTexts
-    }
   }
   details: {
     title: string
@@ -303,25 +290,6 @@ export interface ContactTexts {
     primary: string
     call: string
     email: string
-    /** `{name}`: the company. */
-    lead: string
-    addTitle: string
-    editTitle: string
-    emptyTitle: string
-    emptyLead: string
-    makePrimary: string
-    edit: string
-    remove: string
-    /** `{name}`: the person. */
-    removeConfirm: string
-    /** `{company}`. */
-    removeMessage: string
-    removeAction: string
-    saveError: string
-    saved: string
-    showAll: string
-    noChannels: string
-    nameHint: string
   }
   quickCreate: {
     name: string
@@ -418,8 +386,6 @@ type ContactListPaneProps = {
   /** The row marked as chosen. With the list first (SIGN-1888) none is. */
   selectedId?: string
   sortAscending?: boolean
-  /** The page is ranked by the server (SIGN-1991): its order stands, without letter heads. */
-  ranked?: boolean
   /** A contact is open — the list is hidden but stays mounted. */
   detailOpen?: boolean
   /** False hides the contacts and their count (the owner shows only its own rows). */
@@ -439,12 +405,6 @@ type ContactListPaneSlots = {} & {
   'row-meta'?: (props: typeof ContactListPaneSlot66) => any
 } & {
   'extra-list'?: (props: typeof ContactListPaneSlot82) => any
-} & {
-  sort?: (props: typeof ContactListPaneSlot11) => any
-} & {
-  'list-head'?: (props: typeof ContactListPaneSlot11) => any
-} & {
-  'row-columns'?: (props: typeof ContactListPaneSlot66) => any
 }
 declare const ContactListPaneBase: import("vue").DefineComponent<ContactListPaneProps, {}, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {
   filter: (value: string) => any
@@ -474,7 +434,6 @@ declare const ContactListPaneBase: import("vue").DefineComponent<ContactListPane
   emptyText: string
   activeFilter: string
   sortAscending: boolean
-  ranked: boolean
   showContacts: boolean
   combined: boolean
   extraCount: number
@@ -499,12 +458,6 @@ type ContactFormProps = {
   saving?: boolean
   /** The owner has its own save bar: the form's «Cancel» and «Save» are left out. */
   hideActions?: boolean
-  /** `cards`: every section is a surface of its own. `flat` (default): the owner's surface, sections divided by a line. */
-  surface?: 'flat' | 'cards'
-  /** The owner keeps the contact persons somewhere else: the form neither shows nor sends them. */
-  hideContactPersons?: boolean
-  /** The level of the section headings, under the owner's own heading. */
-  headingTag?: 'h2' | 'h3' | 'h4'
 }
 declare const ContactFormSlot76: {
   hasRole: (role: ContactRole) => boolean
@@ -512,8 +465,6 @@ declare const ContactFormSlot76: {
 }
 type ContactFormSlots = {} & {
   'role-fields'?: (props: typeof ContactFormSlot76) => any
-} & {
-  'role-head'?: (props: typeof ContactFormSlot76 & { headingTag: 'h2' | 'h3' | 'h4' }) => any
 }
 declare const ContactFormBase: import("vue").DefineComponent<ContactFormProps, {
   submit: () => void
@@ -540,9 +491,6 @@ declare const ContactFormBase: import("vue").DefineComponent<ContactFormProps, {
   addressLookup: NkAddressLookup | null
   saving: boolean
   hideActions: boolean
-  surface: 'flat' | 'cards'
-  hideContactPersons: boolean
-  headingTag: 'h2' | 'h3' | 'h4'
 }, {}, {}, {}, string, import("vue").ComponentProvideOptions, false, {}, any>
 export declare const ContactForm: ContactsWithSlots<typeof ContactFormBase, ContactFormSlots>
 
@@ -574,36 +522,11 @@ declare const ContactPersonsCardSlot11: {
 }
 type ContactPersonsCardSlots = {} & {
   'person-actions'?: (props: typeof ContactPersonsCardSlot11) => any
-} & {
-  'head-action'?: (props: {}) => any
 }
 declare const ContactPersonsCardBase: import("vue").DefineComponent<ContactPersonsCardProps, {}, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {}, string, import("vue").PublicProps, Readonly<ContactPersonsCardProps> & Readonly<{}>, {
   locale: string | null
 }, {}, {}, {}, string, import("vue").ComponentProvideOptions, false, {}, any>
 export declare const ContactPersonsCard: ContactsWithSlots<typeof ContactPersonsCardBase, ContactPersonsCardSlots>
-
-type ContactPersonsPanelProps = {
-  /** The user's language. */
-  locale?: string | null
-  contact: Contact
-  /** The person may change the contact: the actions are there. */
-  canManage?: boolean
-  /** Saves the contact with this list of contact persons. Rejects when it could not. */
-  save: (persons: ContactPersonInput[]) => Promise<void>
-  /** The company's country (ISO 3166-1 alpha-2): the phone field starts with it. Never a constant. */
-  defaultCountryCode?: string | null
-  headingTag?: 'h2' | 'h3' | 'h4'
-}
-type ContactPersonsPanelSlots = {} & {
-  'person-actions'?: (props: typeof ContactPersonsCardSlot11) => any
-}
-declare const ContactPersonsPanelBase: import("vue").DefineComponent<ContactPersonsPanelProps, {}, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {}, string, import("vue").PublicProps, Readonly<ContactPersonsPanelProps> & Readonly<{}>, {
-  locale: string | null
-  defaultCountryCode: string | null
-  canManage: boolean
-  headingTag: 'h2' | 'h3' | 'h4'
-}, {}, {}, {}, string, import("vue").ComponentProvideOptions, false, {}, any>
-export declare const ContactPersonsPanel: ContactsWithSlots<typeof ContactPersonsPanelBase, ContactPersonsPanelSlots>
 
 type ContactQuickCreateFormProps = {
   /** The user's language. */

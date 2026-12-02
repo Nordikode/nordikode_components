@@ -37,6 +37,7 @@ describe('ContactDetailsCard', () => {
     })
 
     expect(facts(card.host)).toEqual({
+      [texts.fields.contactName]: 'Ola Nordmann',
       [texts.fields.switchboard]: '+4755000000',
       [texts.fields.email]: '—',
       [texts.fields.orgNumber]: '999888777',
