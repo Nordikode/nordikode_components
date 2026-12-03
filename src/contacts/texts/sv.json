@@ -1,0 +1,187 @@
+{
+  "roles": {
+    "customer": "Kund",
+    "subcontractor": "Underleverantör",
+    "vendor": "Leverantör",
+    "formLabel": "Roller",
+    "formHint": "Systemet lägger också till roller när kontakten används som kund, underleverantör eller leverantör."
+  },
+  "kind": {
+    "person": "Privatperson",
+    "company": "Företag",
+    "label": "Typ"
+  },
+  "list": {
+    "title": "Kontakter",
+    "newContact": "Ny kontakt",
+    "countOf": "{count} av {total}",
+    "sort": "A-Å",
+    "sectionContacts": "Kontakter",
+    "pageOf": "Sida {page} av {lastPage}",
+    "previousPage": "Föregående sida",
+    "nextPage": "Nästa sida",
+    "scopes": {
+      "all": {
+        "label": "Alla",
+        "searchPlaceholder": "Sök bland alla kontakter",
+        "empty": "Inga kontakter ännu.",
+        "noMatches": "Inga kontakter matchar sökningen."
+      },
+      "customers": {
+        "label": "Kunder",
+        "searchPlaceholder": "Sök på namn, e-post eller telefon",
+        "empty": "Inga kunder registrerade ännu.",
+        "noMatches": "Inga kunder matchar sökningen."
+      },
+      "suppliers": {
+        "label": "Underleverantörer",
+        "searchPlaceholder": "Sök på namn, kontakt, e-post eller yrke",
+        "empty": "Inga underleverantörer ännu. Lägg till den första.",
+        "noMatches": "Inga underleverantörer matchar sökningen."
+      },
+      "vendors": {
+        "label": "Leverantörer",
+        "searchPlaceholder": "Sök efter leverantör…",
+        "empty": "Inga leverantörer ännu. Lägg till den första.",
+        "noMatches": "Inga leverantörer matchar sökningen."
+      }
+    }
+  },
+  "fields": {
+    "name": "Namn",
+    "companyName": "Företagsnamn",
+    "contactName": "Kontaktperson",
+    "email": "E-post",
+    "phone": "Telefon",
+    "switchboard": "Växel",
+    "orgNumber": "Org.nr",
+    "website": "Webbplats",
+    "company": "Företag",
+    "address": "Adress",
+    "postalCode": "Postnr.",
+    "city": "Ort",
+    "tags": "Etiketter",
+    "notes": "Anteckningar",
+    "contactPersons": "Kontaktpersoner",
+    "personRole": "Roll",
+    "addContactPerson": "Lägg till kontaktperson",
+    "personChannelHint": "En person behöver e-post eller telefon."
+  },
+  "phone": {
+    "countryLabel": "Land",
+    "countryPlaceholder": "Sök efter land",
+    "countryNoResults": "Inga länder matchar sökningen",
+    "invalid": "Ogiltigt telefonnummer för valt land"
+  },
+  "form": {
+    "addContact": "Ny kontakt",
+    "createdToast": "Kontakten lades till.",
+    "updatedToast": "Kontakten uppdaterades.",
+    "deletedToast": "Kontakten togs bort.",
+    "saveError": "Kunde inte spara kontakten.",
+    "deleteError": "Kunde inte ta bort kontakten.",
+    "deleteConfirm": "Ta bort {name} från kontaktregistret?",
+    "deleteAction": "Ta bort kontakten",
+    "sections": {
+      "who": {
+        "title": "Vem är kontakten?",
+        "lead": "Typ och roller avgör vilka fält som visas och var kontakten kan användas."
+      },
+      "reach": {
+        "title": "Namn och kontaktuppgifter",
+        "lead": "Så hittar och når ni kontakten."
+      },
+      "address": {
+        "title": "Adress",
+        "lead": "Kontaktens besöks- eller postadress."
+      },
+      "more": {
+        "title": "Etiketter och anteckningar",
+        "lead": "För internt bruk — kontakten ser dem aldrig."
+      },
+      "persons": {
+        "title": "Kontaktpersoner",
+        "lead": "Personerna ni har att göra med hos företaget."
+      }
+    }
+  },
+  "details": {
+    "title": "Detaljer",
+    "customerSince": "Kund sedan",
+    "contactSince": "Kontakt sedan"
+  },
+  "persons": {
+    "primary": "Primär",
+    "call": "Ring",
+    "email": "E-post",
+    "lead": "Personerna ni har att göra med hos {name}. Den primära står överst och används först.",
+    "addTitle": "Ny kontaktperson",
+    "editTitle": "Redigera kontaktperson",
+    "emptyTitle": "Inga kontaktpersoner ännu",
+    "emptyLead": "Lägg till dem ni pratar med hos företaget, så är de lätta att ringa och skriva till.",
+    "makePrimary": "Gör till primär",
+    "edit": "Redigera",
+    "remove": "Ta bort",
+    "removeConfirm": "Ta bort {name} som kontaktperson?",
+    "removeMessage": "Personen tas bort från {company}. Inget annat ändras.",
+    "removeAction": "Ta bort kontaktpersonen",
+    "saveError": "Det gick inte att spara kontaktpersonerna.",
+    "saved": "Kontaktpersonerna uppdaterades.",
+    "showAll": "Visa alla",
+    "noChannels": "Ingen telefon eller e-post",
+    "nameHint": "Namnet måste fyllas i."
+  },
+  "quickCreate": {
+    "name": "Namn",
+    "phone": "Telefon",
+    "email": "E-post",
+    "emailInvalid": "Ogiltig e-postadress",
+    "orgNumber": "Org.nr",
+    "existsTitle": "Fanns redan",
+    "useExisting": "Använd denna",
+    "similarTitle": "Liknar en kontakt som redan finns",
+    "createAnyway": "Skapa ändå",
+    "save": "Spara kontakt",
+    "createdToast": "Kontakten lades till.",
+    "saveError": "Kunde inte spara kontakten."
+  },
+  "picker": {
+    "searchPlaceholder": "Sök på namn, e-post, telefon eller org.nr",
+    "empty": "Inga kontakter ännu",
+    "noMatches": "Inga kontakter matchar «{query}»",
+    "suggested": "Föreslagna",
+    "allContacts": "Alla kontakter",
+    "showMore": "Visa fler",
+    "becomesRole": "Blir {role}",
+    "view": "Visning",
+    "viewList": "Lista",
+    "viewCards": "Kort",
+    "selected": "Vald",
+    "change": "Ändra",
+    "titleFor": {
+      "customer": "Välj kund",
+      "vendor": "Välj leverantör",
+      "subcontractor": "Välj underleverantör",
+      "contact": "Välj kontakt"
+    },
+    "createFor": {
+      "customer": "Ny kund",
+      "vendor": "Ny leverantör",
+      "subcontractor": "Ny underleverantör",
+      "contact": "Ny kontakt"
+    },
+    "clearFor": {
+      "customer": "Ta bort kund",
+      "vendor": "Ta bort leverantör",
+      "subcontractor": "Ta bort underleverantör",
+      "contact": "Ta bort kontakt"
+    }
+  },
+  "common": {
+    "delete": "Ta bort",
+    "cancel": "Avbryt",
+    "save": "Spara",
+    "loading": "Laddar…",
+    "close": "Stäng"
+  }
+}

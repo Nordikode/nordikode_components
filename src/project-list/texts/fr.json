@@ -1,0 +1,22 @@
+{
+  "views": {
+    "label": "Affichage",
+    "cards": "Cartes",
+    "list": "Liste"
+  },
+  "sortMenu": "Ordre de tri",
+  "columns": {
+    "project": "Projet",
+    "customer": "Client",
+    "address": "Adresse",
+    "status": "Statut",
+    "lastActivity": "Dernière activité",
+    "assignee": "Responsable",
+    "value": "Valeur"
+  },
+  "streetView": "Vue de la rue à cette adresse",
+  "noAddress": "Aucune adresse",
+  "noMatchesTitle": "Aucun projet ne correspond",
+  "noMatchesDescription": "Essayez une autre recherche ou réinitialisez le filtre.",
+  "reset": "Réinitialiser le filtre"
+}

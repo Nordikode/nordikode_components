@@ -405,6 +405,356 @@ loads the bell only for signed-in users — the website imports it from here in
 the lazily loaded notifications module, so a visitor's shared bundle never
 carries it. Same component, same styles (`style.css`).
 
+### `@nordikode/components/floor-plan` (the floor plan, SIGN-2041)
+
+ONE implementation of the floor plan for every app that shows or edits rooms:
+floor plans live in Sign, sketches in Sketch, and both draw and edit the same
+**room document** (rooms with outline, walls, openings and objects in one
+coordinate system — metres, seen from above, x to the right and y downwards)
+with what this entry exports. The app owns its data — where a plan comes from,
+how it is saved, who may edit it — and gives the components the plan and the
+user's locale.
+
+```ts
+import { FloorPlanDrawing, FloorPlanEditorWorkspace, useFloorPlanEditor, type FloorPlanRoom } from '@nordikode/components/floor-plan'
+```
+
+- **The room document** (`FloorPlanRoom`, `FloorPlanWall`, `FloorPlanOpening`,
+  `FloorPlanObject`, `FloorPlanMeasurements`, `FloorPlanDocument` = `{ rooms }`):
+  the rooms exactly as the API answers them. An app's own plan type (with id,
+  name, timestamps) is passed as it is; everything that changes a plan gives the
+  same type back. `toFloorPlanRoomInput` is the room as it is saved (without the
+  measurements, which the server computes). The type validators
+  (`toFloorPlanOpeningKind`, `toFloorPlanObjectCategory`, …) and the lists they
+  read from are here too: what a thing is stands in its type field, never in a
+  name.
+- **`FloorPlanDrawing`** — the plan as an SVG: `plan`, `label` (the name read
+  aloud), `locale`, `compact` (the thumbnail), `maxHeight`, `marks` (what a sketch
+  has changed, from `sketchMarks`) and `interactive` (`true`: select, drag and
+  keyboard — the drawing says what the person did with `select`, `drag`,
+  `nudge`, `remove`, `undo`, `redo`, `splitPick`, `splitCancel`, and changes
+  nothing itself; `'pick'`: only select). A colour a person chose is seen
+  (SIGN-2048): the floor is filled, a painted wall has its colour on the wall
+  line and as a band along its inner face (so it shows on a wall two rooms
+  share, and when the wall is selected). A ceiling colour is not drawn in a plan
+  seen from above (it is seen in 3D); `showCeilingColor` adds a line to the
+  room's label that says it, with a patch of the colour. The label stands in the middle of the room, or beside the
+  furniture and the door swings when something is there. `magnification` draws
+  everything that has a fixed size on a screen — texts, line widths, the air
+  around the plan — that many times larger: **a picture wider than a screen
+  asks for it** (2 for a picture 1600 px wide), or its measurements are too
+  small to read.
+- **The pure rules** — `floorPlanGeometry` (areas, distances, door swing),
+  `floorPlanCeiling` (sloped walls and ceilings), `floorPlanEditing` (every
+  change of a room or a plan as a pure function, with the limits of the
+  contract), `floorPlanFurniture` (the symbols, from `floorPlanFurniture.json`),
+  `floorPlanColors` (the ready-made tones and the ink that reads on a colour),
+  `sketchMarks` (the server's list of differences as marks for the drawings) and
+  `measurements` (`formatLength`/`formatArea`/`formatVolume`,
+  `parseMeasurement`, `parseLocaleNumber` — numbers written and read the way the
+  user's language does, units from `Intl`). A wall's length is changed with
+  `setWallLengthInPlan(plan, roomId, wallId, length)` (SIGN-2048): the wall next
+  to the end is pushed parallel to itself, so every wall keeps its direction; a
+  neighbouring room that shares that wall follows, and the length is turned down
+  (`outcome`: `overlap` or `shape`, the plan untouched) when a room would end up
+  on top of another. `setWallLength` is the same rule for one room alone. The
+  same rules are written in Swift for the Sign app. `floorPlanFurniture.json` is shared byte for byte with the
+  app: `tests/floor-plan/floorPlanFurniture.test.ts` locks its SHA-256, and a
+  change must be copied to the app with the new number.
+- **The editor** — `useFloorPlanEditor<P>({ signature })` holds the plan as it
+  stands, the selection, undo/redo and `dirty`. A room is divided with a line
+  that starts and ends on its outline and may bend inside the room
+  (`splitRoom` with `via`, `splitTarget` for what a press means, SIGN-2056):
+  a press inside the room is a bend, a press at a wall ends the line. `signature` says what the app
+  saves (the default is the rooms; Sign adds the plan's name).
+  `FloorPlanEditorWorkspace` (`editor`, `drawingLabel`, `locale`) is the work
+  surface: toolbar, drawing and `FloorPlanInspector` (the fields for what is
+  selected, with `FloorPlanColorField` and `MeasurementField`). It shows no
+  messages and saves nothing: it emits `save` (Cmd/Ctrl+S) and
+  `splitRefused(message)` — the text is ready in the user's language — and the
+  page shows it the way the app does. The one thing it says itself is why a
+  value in a field was turned down (a wall length the plan cannot take): that
+  stands under the field (`MeasurementField`'s `error`), where the person is. The layout switches to two columns when
+  its container is at least 960 px wide, so the page gives it a container
+  (`container-type: inline-size`).
+- **3D** — `FloorPlan3dView` (`plan`, `label`, `locale`, `marks`; exposes
+  `snapshot()`, `snapshotWithCamera()` and `status`) draws the scene
+  `buildFloorPlan3d` computes. `snapshotWithCamera()` (since 0.104.0 —
+  SIGN-2054) gives the same PNG together with where the camera stood, in the
+  PLAN's coordinates (`FloorPlanCameraView`: `position` and `target` as metres
+  with x to the right, y downwards and `height` above the floor, and the
+  vertical `fieldOfView` in degrees). The scene is built with the plan's x as
+  its x, the plan's y as its z and the height as its y, with nothing moved or
+  scaled, so `scenePointInPlan` / `planPointInScene` are the whole conversion.
+  **three.js is an optional peer dependency** and is never part of what an app
+  starts with: the view fetches its renderer the first time it is shown. An app
+  that shows the 3D view installs `three`; an app that does not needs nothing.
+  `floorPlan3dRuntime` (`isWebGlAvailable`, `loadRenderer`) is what the view
+  asks the browser for — an app's tests replace the two with `vi.spyOn`, since a
+  test browser has no WebGL.
+- **The plan as a picture or on paper** (SIGN-2048) — «Download as picture»
+  and «Print» for a drawing, the same in every app:
+  `renderPlanPng({ rooms, marks, heading, legend, locale, theme, magnification })`
+  gives a PNG of `PLAN_IMAGE_WIDTH` × `PLAN_IMAGE_HEIGHT` (1600 × 1200),
+  `renderPlanSvg` the standalone SVG it is drawn from, and
+  `printPlanSvgs(svgs, title)` puts such SVGs on paper, one per page, from a
+  frame of their own. The picture is the SAME `FloorPlanDrawing` the page shows,
+  drawn off screen in the LIGHT scheme of `theme` (the app's product theme:
+  `signTheme`, `sketchTheme`) whatever the person's own theme is, with a
+  heading and a legend. The app gives the words (`heading`, the legend's
+  `label`s) in the person's language; `magnification` is 2 by default
+  (`PLAN_IMAGE_MAGNIFICATION`), so the measurements can be read in the picture.
+  `plain: true` (since 0.104.0 — SIGN-2054) gives a map without words instead:
+  the walls, the openings and the objects from straight above, filling the
+  picture, with no heading, legend, room names or measurements
+  (`FloorPlanDrawing`'s `withoutTexts`) — the map that goes along with a
+  snapshot of the 3D view.
+- **Texts live in this package**, one file per language in
+  `src/floor-plan/texts/<set>/` (`names`, `view3d`, `editor`) — the same
+  arrangement as the support session and e-mail verification texts. The
+  components pick them from `locale`; no app keeps its own copy, the code has no
+  list of languages (a new language is a new file in each set), and a language
+  without a file gets English. `floorPlanNames(locale)` gives the apps the names
+  of the things in a plan (objects, openings, room types, variants) for their
+  own sentences; `floorPlanEditorTexts(locale)`, `floorPlan3dTexts(locale)`,
+  `fillFloorPlanText(text, values)` and `newFloorPlanRoomName(plan, locale)` are
+  exported for the same reason. `tests/floor-plan/texts.test.ts` fails when a
+  language lacks a text or a placeholder.
+- **One import, several files.** Apps import only this entry. The build keeps
+  the parts in files of their own under `dist/floor-plan/` — the room document
+  (`model.js`), showing (`view.js`), the measurement field (`fields.js`),
+  editing (`editor.js`), 3D (`view3d.js`), the plan as a picture (`image.js`)
+  and the renderer that needs three.js —
+  so a page downloads only what it uses: an API layer that needs
+  `toFloorPlanRoomInput` does not get the drawing, and a page that only shows a
+  drawing (the customer's offer, a printed PDF) does not get the editor.
+  **An app that gathers `node_modules` in one vendor chunk must leave these
+  files out of it**, or every page downloads the editor and the vendor chunk
+  pulls in three.js at start-up:
+
+  ```ts
+  // vite.config.ts → build.rollupOptions.output.manualChunks
+  if (id.includes('/node_modules/three/')) return 'three'
+  if (id.includes('/@nordikode/components/dist/floor-plan')) return undefined
+  ```
+
+  Check the app's build after wiring it up: `three` must be a chunk of its own
+  that only the renderer chunk imports.
+- **The trades' layers (SIGN-2034).** A room can carry what an electrician, a
+  plumber, a ventilation fitter or a tiler draws on top of it: `points`
+  (a socket, a floor drain), `runs` (a pipe, a cable, a duct) and `zones`
+  (tiles on a wall, underfloor heating). Each element belongs to a `layer` — a
+  trade key from the platform's trade list — and has a `type` from the
+  catalogue or a `label` the person wrote. The lists are optional in
+  `FloorPlanRoom`: a floor plan from the site survey has none, and a room read
+  without a list is saved without it, so the server keeps what it has.
+  - `floorPlanLayers.json` is the server's catalogue, byte for byte
+    (`nordikode/floor-plan`, `resources/layers.json`); the test locks its
+    fingerprint. Changed there, it is copied here. `floorPlanLayerSymbols.json`
+    holds the symbols and is this package's own. A new type is a line in the
+    catalogue, a name in `texts/layers/<language>.json` and a symbol — never a
+    rule that reads a label.
+  - **Drag and drop, and work in 3D (since 0.109.0 — SIGN-2079).** The layer
+    panel shows what can be drawn in the picked layer as a palette of tiles —
+    points, runs and surfaces, each with the drawing's own symbol. A point is
+    dragged from it (`floorPlanLayerDrag`: `writeLayerDrag`, `readLayerDrag`,
+    `hasLayerDrag`) and dropped in the 2D drawing (`dropElement`, which
+    `FloorPlanEditorCanvas` hands to `editor.dropPoint`) or in the 3D view. A
+    press on a tile draws the same thing in two presses, for touch and
+    keyboard. `FloorPlan3dView` with `interactive` is a place to work: a press
+    selects (`select`, the selection is tinted), furniture is dragged over the
+    floor and a point along a wall and up and down it (`drag`, with `height`),
+    a drop or a press with the point tool says `place` with where it sits
+    (`LayerPointSeat` — on a wall at the height that was pointed at), Delete
+    says `remove`. The host applies them: `editor.select`, `editor.drag`,
+    `editor.remove` and `editor.addPointAt(seat.roomId, element, seat)`. The
+    renderer finds the surface under the pointer (`pick`); what that means in
+    the plan is plain functions (`selectionOf3dHit`, `pointSeatOf3dHit`).
+    Walls and corners are still moved in 2D.
+  - With `interactive="pick"` a press finds a point, a run or a zone before the
+    room under it (since 0.108.0 — SIGN-2036), so the conversation of a sketch
+    can be told «move this one»; `marks.picked` outlines them like anything
+    else that is pointed at. A hidden layer is never hit.
+  - The drawing and the 3D view draw the layers by themselves; `hiddenLayers`
+    takes the layers that are not shown. `FloorPlanLayerLegend` is the legend
+    (colour → the trade's name, with `toggle` to hide and show).
+  - The editor gets its layer panel and the three drawing tools when the app
+    gives `layers` (the company's own trades) and `moreLayers` (the rest) to
+    `FloorPlanEditorWorkspace`. Without them there is no panel.
+  - **The app owns the trades:** the package has no list of them. It reads
+    the platform's trade list from core and passes each trade's key and its
+    name in the person's language.
+  - A layer's colour is `layerTone(key)`: the same in every drawing, on every
+    surface (the project service's PDF has the same list).
+- **The 3D view shows what is there, nothing more** (since 0.107.0 —
+  SIGN-2077). The picture of a sketch is made from the snapshot, and what the
+  snapshot showed wrongly was drawn into the picture. Nothing to do in an app:
+  - **A wall is two halves only when the room on the other side has a wall
+    there.** Next to a room that is an outline only (a terrace) the wall is
+    the whole slab, 0.1 m. As a half it ended on the wall line — where the
+    backs of the cabinets against it end too — and they showed through on its
+    outside as grey patches.
+  - **A small box of walls is solid.** Walls of one room that close a ring of
+    at most `WALL_BOX_MAX_AREA` (0.6 m²) with no opening in them — a boxed-in
+    chimney, a shaft — get a lid just under the lowest wall top
+    (`wallBoxes(room)` finds them). A box under a sloped wall top is left open.
+  - **The snapshot has no roof film.** `snapshot()` and `snapshotWithCamera()`
+    draw `buildIllustration3d(plan)`: the light tones, no marks, no layers, and
+    not the translucent roof surface of a room with a sloped ceiling
+    (`buildFloorPlan3d(…, { roof: false })`). Seen from above the film dulled
+    every colour under it, so one wall had two tones and the floor was not the
+    colour the person chose. The view on the screen still has the film.
+- **A drawing that fills its box, with zoom** (since 0.106.0 — SIGN-2075).
+  Everything here is opt-in: without the new props the drawing, the 3D view,
+  the legend and `FloorPlanEditorWorkspace` are exactly as before.
+  - `FloorPlanDrawing` **`fill`**: the drawing measures its own box — width
+    AND height — and fits the plan into both, in the middle. `maxHeight` is not
+    read. The page gives it a box with a height (a flex or grid cell with
+    `min-height: 0`); the drawing is `height: 100%` of it and never pushes it.
+  - `FloorPlanDrawing` **`zoomable`** (only with `fill`): the wheel or a pinch
+    zooms about the pointer; a drag on what cannot be dragged moves the view,
+    and so does the middle button or Space held, anywhere; with the keyboard
+    `+` `−` zoom, `0` or `Home` fits, and the arrows move the view when nothing
+    is selected in the editor (there they move the selection). 1 is fitted,
+    `FLOOR_PLAN_ZOOM_MAX` (8) the most. Zoom is view state only — never part
+    of the plan — and the page resets it with `fit()` when it shows another
+    plan or mode. Texts and line widths keep their size on the screen, so a
+    zoomed drawing has room for more measurements, not larger letters. Nothing
+    is animated. The page's own buttons call the exposed `zoomIn()`,
+    `zoomOut()` and `fit()`, and read `zoomState` (`{ zoom, fitted, canZoomIn,
+    canZoomOut }`, also emitted as `zoom`); a zoom by those or by the keyboard
+    is read aloud by the drawing itself («Zoom 150 %»), so the page's readout
+    is not a live region. Under a drawing that can be zoomed the page does not
+    scroll with the wheel or a finger.
+
+    ```vue
+    <div class="canvas-area"> <!-- position: relative; flex: 1; min-height: 0 -->
+      <FloorPlanDrawing ref="drawing" fill zoomable interactive="pick" :plan="plan" :label="label" :locale="locale" @select="pick" @zoom="zoom = $event" />
+      <div class="canvas-zoom"> <!-- the page's own overlay -->
+        <v-btn :disabled="!zoom.canZoomOut" @click="drawing?.zoomOut()">−</v-btn>
+        <v-btn :disabled="zoom.fitted" @click="drawing?.fit()">{{ t('fit') }}</v-btn>
+        <v-btn :disabled="!zoom.canZoomIn" @click="drawing?.zoomIn()">+</v-btn>
+      </div>
+    </div>
+    ```
+
+    Who gets a press is one rule, `floorPlanPressAction`: the middle button or
+    Space moves the view; while a room is split or something is drawn in a
+    layer, a press places; a press on something that can be dragged selects
+    and drags it; any other press moves the view when it is dragged and
+    selects when it is let go without a drag. **In a zoomed view, and for a
+    finger, `select` for what cannot be dragged therefore comes on
+    `pointerup`** — with a mouse on a fitted view it comes on `pointerdown`, as
+    without zoom. The numbers are in `floorPlanViewport`
+    (`fitFloorPlanView`, `zoomFloorPlanView`, `panFloorPlanView`,
+    `clampFloorPlanView`, `floorPlanViewToPixels`/`ToPlan`).
+  - `FloorPlan3dView` **`fill`**: the stage takes the whole height of the box,
+    and the hint and «Reset» lie over its bottom edge on chips of the surface.
+    What the page lays over the stage goes in the **`overlay` slot**: it stands
+    above the hint, never on it. Camera, keys and snapshots are the same.
+
+    ```vue
+    <FloorPlan3dView ref="view3d" fill :plan="plan" :label="label" :locale="locale" :marks="marks3d" :hidden-layers="hidden">
+      <template #overlay><div class="canvas-chip"><FloorPlanLayerLegend dense toggle … /></div></template>
+    </FloorPlan3dView>
+    ```
+  - `FloorPlanLayerLegend` **`dense`**: tighter, for a legend laid over the
+    drawing. The legend has no background: the page draws the chip.
+  - **The editor as parts.** `useFloorPlanEditorSurface({ editor, locale,
+    layers, moreLayers, active, onSave, onSplitRefused })` is the editor
+    without a layout — what the toolbar can add and where, the hint by the
+    drawing (`hint`: `{ kind: 'split' | 'tool' | 'keyboard', text }`), the
+    split that is refused, the layers, and the page's shortcuts (Cmd/Ctrl+Z,
+    Shift+Z or Y, S), which rest while `active` is false. It is called once, in
+    the `setup` of a component that is an ancestor of the parts. The parts:
+    `FloorPlanEditorToolbar` (`surface`), `FloorPlanEditorCanvas` (`surface`,
+    `drawingLabel`, `fill`, `zoomable`, `hideHint`, `maxHeight`; exposes and
+    emits the drawing's zoom), `FloorPlanLayerPanel` (`editor`, `locale`,
+    `choices`) and `FloorPlanInspector`. `FloorPlanEditorWorkspace` is the
+    default composition of the same parts, with the layout, props and events
+    it has always had. Dirty state and the plan to save are the editor's own
+    (`editor.dirty`, `editor.plan`), as before.
+
+    ```vue
+    <script setup lang="ts">
+    const editor = useFloorPlanEditor<Sketch>()
+    const surface = useFloorPlanEditorSurface({ editor, locale, layers, moreLayers, active: () => mode.value === 'hand', onSave: save, onSplitRefused: (message) => toast.error(message) })
+    </script>
+
+    <template>
+      <FloorPlanEditorToolbar :surface="surface" />
+      <div class="canvas-area"><FloorPlanEditorCanvas ref="canvas" fill zoomable hide-hint :drawing-label="label" :surface="surface" @zoom="zoom = $event" /></div>
+      <p aria-live="polite">{{ surface.hint.value.text }}</p>
+      <aside>
+        <FloorPlanLayerPanel v-if="surface.layerChoices.value" :choices="surface.layerChoices.value" :editor="editor" :locale="locale" />
+        <FloorPlanInspector :editor="editor" :locale="locale" @split-refused="surface.splitRefused" />
+      </aside>
+      <footer><span v-if="editor.dirty.value">…</span><v-btn @click="cancel">…</v-btn><v-btn color="primary" :disabled="!editor.dirty.value" @click="save">…</v-btn></footer>
+    </template>
+    ```
+- `floor-plan.d.ts` is written by hand like the other declaration files, but it
+  is checked: `npm run type-check` fails when a declared value differs from what
+  `src/floor-plan` exports (`src/floor-plan/declarations.check.ts`).
+
+Styles are in `style.css` with the rest and use only tokens (`--nk-*`) and the
+host's Vuetify theme (`--v-theme-*`). The colours a person has chosen for a
+floor or a wall are data, not theme.
+
+### `@nordikode/components/project-list` (the project list, SIGN-2048)
+
+ONE project list for every app that shows the company's projects. Projects are
+shared by the products, so Sign and Sketch show them with the same components:
+cards with a picture, a table and narrow rows under one list head (`NkListPane`,
+`list-first`).
+
+```ts
+import { ProjectListPane, isProjectListView, type ProjectListRow } from '@nordikode/components/project-list'
+```
+
+- **`ProjectListPane`** is the whole surface. Props: `title`, `locale`, `rows`
+  (`ProjectListRow[]`, already searched, filtered and in order), `columns`
+  (`ProjectListColumn[]` — which of `customer`, `address`, `status`,
+  `lastActivity`, `assignee`, `value` the table shows; the order is fixed),
+  `view` (`cards`/`list`), `search` + `searchPlaceholder` + `searchFieldAttrs`,
+  `sorts` + `sort` + `sortLabel` (the menu is shown only with two or more
+  choices), `filters` + `filter` (the chips under the search field),
+  `selectedId`, `detailOpen`, `empty` (the company has no projects) and `texts`
+  (the app's own wording for some of the shared texts). Emits `select(id)`,
+  `open-unread(id)`, `update:search`, `update:view`, `update:sort`,
+  `update:filter` and `reset`. Slots: `#actions`, `#toolbar` (replaces the
+  filter chips), `#body` (replaces the whole list: loading, error, no access),
+  `#empty`, `#no-matches`, `#row-badges="{ row }"`, `#row-lines="{ row }"`,
+  `#row-footer="{ row }"` (the product's own content in the narrow rows) and
+  `#footer`. The list is cards, else a table from `md` up, else rows.
+- **`ProjectListCards`, `ProjectListTable`, `ProjectListRows`** are the three
+  bodies, for a surface that has its own head.
+- **The app owns the data**: the query (field sets differ by licence), the
+  mapping to `ProjectListRow`, the realtime subscription, and where the search,
+  the filter and the view are stored. The view is the person's own choice: store
+  it as a UI preference (`useUiPreferencesStore` in `@nordikode/app-core`) and
+  read it back with `isProjectListView`.
+- **A product's own vocabulary stays in the product.** The project status is
+  Sign's: Sign gives it as `chips` (`{ label, tone, testId? }`), and an app
+  without it gives an empty list and leaves the `status` column out. The count
+  mark (`unread`) and the value column work the same way.
+- **Rules that are the same everywhere** are exported for the apps' own
+  mapping: `PROJECT_LIST_VIEWS`, `PROJECT_LIST_VIEW_DEFAULT`, `isProjectListView`,
+  `PROJECT_LIST_COLUMNS`, `sortProjectsByActivity(projects, activityAt)`,
+  `projectMatchesSearch(fields, search)`, `formatProjectRelativeTime(iso, locale)`
+  and `projectAddressFrom(metadata)` (the project's own address, else the one
+  from the customer intake).
+- **Texts live in this package**, one file per language in
+  `src/project-list/texts/` (column heads, view names, «Ingen adresse», the
+  street-view pin, the no-match state). The components pick them from `locale`;
+  `projectListTexts(locale, overrides?)` gives them to the app. The readers
+  (`textsByLocale`, `textsFor`) are shared with the floor plan in
+  `src/texts/textFiles.ts`. `tests/project-list/projectList.test.ts` fails when a
+  language lacks a text.
+- `project-list.d.ts` is written by hand and checked by the type check
+  (`src/project-list/declarations.check.ts`), like `floor-plan.d.ts`.
+
+Styles are in `style.css` with the rest and use only tokens.
+
 ## Widgeter (SIGN-1850/1873/1911)
 
 En widgetflate (Signs dashbord og saksoversikt) er satt sammen av widgeter brukeren
@@ -492,6 +842,108 @@ trådkorset til nærmeste kategori og viser alle seriene der. Tekst bærer aldri
 - `niceTicks(max, count)` gir akse-trinnene (0, 5, 10 … eller 0, 2,5, 5 …) og kan brukes
   av andre figurer.
 
+### `@nordikode/components/contacts` (the contact register, SIGN-2048)
+
+The contact register's building blocks, moved here from Sign so Sign and Sketch
+show one register the same way. A contact is a company or a person; customer,
+subcontractor and supplier are **roles** on it. The components show what they
+are handed and say what the person did — the app owns the data.
+`@nordikode/app-core/contacts` has the data layer (operations, store, search,
+lookup by id) and the connected picker.
+
+```ts
+import { ContactForm, ContactListPane, contactTexts, type Contact } from '@nordikode/components/contacts'
+```
+
+- **`ContactListPane`** — the register as rows on `NkListPane`: letter groups,
+  person or company, the roles as chips, paging. Props `contacts`, `meta`,
+  `loading`, `search` (v-model), `filters` + `activeFilter`, `canCreate`,
+  `sortAscending`, `selectedId`, `detailOpen`; emits `filter`, `select`,
+  `create`, `page`, `toggleSort`. Slots `#actions`, `#row-meta="{ contact }"`
+  and `#extra-list` (with `combined` + `extraCount`) for what only one app has.
+  With `ranked` the server's order stands (no letter heads, no A–Z button);
+  `#sort` holds the owner's other orders, `#list-head` what stands above the
+  rows and `#row-columns="{ contact }"` columns on a row (Sign: last contact,
+  open offers, won).
+  The chip of the filter that is on (`panel-filter--active`) is styled by the
+  list itself, from tokens: an app has no rule for it in its own stylesheet.
+- **`ContactForm`** — new and changed contact. Starts from `contact` or
+  `initialValues`/`initialRoles`, emits `submit(ContactInput)`. `editableRoles`
+  says which roles the person may switch; `#role-fields="{ roles, hasRole }"`
+  holds the owner's fields for a role; `addressLookup` turns on address
+  suggestions in the street field; `hideActions` for a page with its own save
+  bar (`submit()`, `reset()`, `valid`, `dirty` are exposed). The form is laid
+  out in sections with a heading and one explaining line each;
+  `surface="cards"` makes every section a surface of its own (a page that
+  lays the form straight on the page), `headingTag` sets the level of the
+  section headings, and `hideContactPersons` leaves the contact persons out
+  — neither shown nor sent — for an owner that keeps them somewhere else.
+  A company has no field for «the contact person»: its `contact_name` is its
+  primary contact person, the first in the list, kept in step by the register
+  (SIGN-2073). The form never sends it; a prefilled `contact_name` becomes the
+  first contact person. `contactRecipients` puts a primary person without
+  channels of their own on the company's channel, once.
+- **`ContactDetailsCard`**, **`ContactPersonsCard`** — the cards of a contact
+  page. `ContactPersonsCard` has `#person-actions="{ person }"` and
+  `#head-action` (the way to where the persons are kept).
+- **`ContactPersonsPanel`** — a company's contact persons as a surface of
+  their own (Sign: the contact's «Contact persons» tab): the persons with
+  role, phone and e-mail, and with `canManage` «Add», «Edit», «Make primary»
+  and «Remove». A person has no id: every change hands the owner's
+  `save(persons)` the whole new list, and the owner saves the contact. One
+  person is a small form in a dialog; `#person-actions="{ person }"` as on
+  the card.
+- **`ContactQuickCreateForm`** — the small form inside the picker. The owner
+  runs the duplicate check (`submit` → `matches`) and saves.
+- **`ContactPickerField`** — the field in a form that shows the chosen contact
+  and asks the owner to open the picker (`NkContactPickerDialog`).
+- **`ContactRoleChip`**, the types (`Contact`, `ContactInput`, `ContactRole` …)
+  and the rules (`CONTACT_ROLES`, `contactHasRole`, `contactRoleLabel`,
+  `contactPickerItem`, `contactAddressLine`, `initialContactKind` …).
+- **Texts** — one file per language in `src/contacts/texts/`, read with
+  `contactTexts(locale)`; every component takes `locale`. A new language is a
+  new file; `tests/contacts/texts.test.ts` fails when a file lacks a key.
+- `contacts.d.ts` is written by hand like the other declaration files, and
+  `npm run type-check` compares it with what `src/contacts` exports
+  (`src/contacts/declarations.check.ts`).
+
+## Address field (SIGN-2048)
+
+`NkAddressField` is the one address field with suggestions. It is a `v-combobox`
+where free text is always valid; suggestions come from the lookup the app hands
+it (`createAddressLookup()` in `@nordikode/app-core` asks the platform, which
+asks the provider — no app holds a key or calls a third party from the browser).
+
+```vue
+<NkAddressField
+  v-model="address"
+  :label="t('project.address')"
+  :lookup="addressLookup"
+  name="project-address"
+  density="comfortable"
+  variant="outlined"
+/>
+```
+
+- `fill="singleLine"` (default) writes the whole address (a project's address);
+  `fill="street"` writes the street line, and the form fills postal code, city
+  and country from `@pick` (`NkAddressDetails`).
+- The lookup is asked 300 ms after the typing stops, from three characters, and
+  only while the field has focus. An answer to an older text is dropped. One
+  session token per typing session, renewed after a pick.
+- `available: false` or a failing lookup leaves a plain text field: no list and
+  no message. The provider's `attribution` is shown under the suggestions as it
+  is (`translate="no"`); no client hardcodes it.
+- `countryCode` is passed only when the person chose a country (it limits the
+  results). Without it the platform prefers the company's country.
+- `name` is required: the field stops the browser's own address suggestions
+  with Vuetify's `autocomplete="suppress"`, which needs a name (SIGN-1907).
+- An empty field is `null` or an empty string: an owner that keeps the address
+  as text can hand in `''`, and the label rests in the field as it does for
+  `null` (to the combobox itself an empty string is a value).
+- `labels.suggestions` names the list for screen readers; `labels.noMatches`
+  turns on a «no addresses» row. Both are optional.
+
 ## Package consumption
 
 Applications should consume `@nordikode/components` as a published package from GitHub Packages.
@@ -538,17 +990,22 @@ with the components it renders (see `tests/phoneNumberInput.test.ts`,
 `tests/dialog.test.ts`). Behaviour that must be the same in every app belongs
 here, not in the apps.
 
-`index.d.ts`, `web.d.ts` and `tokens.d.ts` are written by hand, and they are where
-consuming apps get their types from. The type check does not read them: a type
-changed in `src/` must be changed in the matching `.d.ts` in the same pull request.
+`index.d.ts`, `web.d.ts`, `tokens.d.ts`, `floor-plan.d.ts` and `project-list.d.ts` are written by hand,
+and they are where consuming apps get their types from. The type check does not
+read the first three: a type changed in `src/` must be changed in the matching
+`.d.ts` in the same pull request. `floor-plan.d.ts` is compared with
+`src/floor-plan` by the type check (SIGN-2041), which names the export that
+differs; `project-list.d.ts` is compared with `src/project-list` in the same
+way (SIGN-2048).
 
 ## Design tokens
 
-Produkttemaer: `signTheme` (Sign), `timeTheme`, `backofficeTheme` og `platformTheme`
+Produkttemaer: `signTheme` (Sign), `timeTheme`, `sketchTheme` (Nordikode Sketch — Signs
+nøytraler med teal som handling og rail, SIGN-2039), `backofficeTheme` og `platformTheme`
 (Nordikode-paletten for plattformappene company, account og developer — SIGN-657).
 
 `@nordikode/components/tokens` er kilden til sannhet for farger, radius, spacing
-og typografi — per produkt (Sign, Time, Backoffice), light + dark.
+og typografi — per produkt (Sign, Time, Sketch, Backoffice), light + dark.
 
 ```ts
 // src/plugins/vuetify.ts i en app:

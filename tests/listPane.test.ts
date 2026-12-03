@@ -230,3 +230,56 @@ describe('NkListPane', () => {
     expect(body.scrollTop).toBe(420)
   })
 })
+
+describe('NkListPane — slots som kommer etter monteringen (SIGN-2048)', () => {
+  // Filterbrikkene følger ofte med dataene: panelet monteres uten verktøyrad,
+  // og får den når listen er hentet. Panelet avgjorde før én gang, ved
+  // monteringen, om det hadde en verktøyrad — brikkene ble aldri vist.
+  const mountWithLateSlots = () => {
+    const withToolbar = ref(false)
+    const withFilters = ref(false)
+
+    host = document.createElement('div')
+    document.body.appendChild(host)
+    app = createApp({
+      render: () =>
+        h(
+          NkListPane,
+          { title: 'Prosjekter', labels: { filters: 'Filtre', resetFilters: 'Nullstill' } },
+          {
+            default: () => h('ul', [h('li', 'Rad')]),
+            ...(withToolbar.value ? { toolbar: () => h('span', { class: 'late-chip' }, 'Aktive') } : {}),
+            ...(withFilters.value ? { filters: () => h('div', 'Filter') } : {}),
+          },
+        ),
+    })
+    app.use(createVuetify({ components: { VBadge, VBtn, VCard, VIcon, VMenu, VTextField, VTooltip } }))
+    app.mount(host)
+
+    return { withToolbar, withFilters }
+  }
+
+  it('viser verktøyraden når den kommer senere, og tar den bort igjen', async () => {
+    const { withToolbar } = mountWithLateSlots()
+
+    expect(host!.querySelector('.nk-list-pane__collapsible')).toBeNull()
+
+    withToolbar.value = true
+    await nextTick()
+    expect(host!.querySelector('.nk-list-pane__collapsible .late-chip')?.textContent).toBe('Aktive')
+
+    withToolbar.value = false
+    await nextTick()
+    expect(host!.querySelector('.nk-list-pane__collapsible')).toBeNull()
+  })
+
+  it('viser søkeraden med filterknappen når filtrene kommer senere', async () => {
+    const { withFilters } = mountWithLateSlots()
+
+    expect(host!.querySelector('.nk-list-pane__search-row')).toBeNull()
+
+    withFilters.value = true
+    await nextTick()
+    expect(host!.querySelector('[data-testid="nk-list-pane-filters"]')).not.toBeNull()
+  })
+})

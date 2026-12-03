@@ -1,0 +1,138 @@
+{
+  "points": {
+    "socket": "Prise",
+    "socket_double": "Prise double",
+    "switch": "Interrupteur",
+    "dimmer": "Variateur",
+    "light_ceiling": "Plafonnier",
+    "light_wall": "Applique",
+    "spotlight": "Spot",
+    "junction_box": "Boîte de dérivation",
+    "distribution_board": "Tableau électrique",
+    "data_outlet": "Prise réseau",
+    "thermostat": "Thermostat",
+    "smoke_detector": "Détecteur de fumée",
+    "ev_charger": "Borne de recharge",
+    "water_tap": "Robinet",
+    "water_outlet": "Arrivée d’eau",
+    "drain_outlet": "Évacuation",
+    "floor_drain": "Siphon de sol",
+    "stop_valve": "Vanne d’arrêt",
+    "water_meter": "Compteur d’eau",
+    "water_heater": "Chauffe-eau",
+    "manifold_cabinet": "Coffret collecteur",
+    "radiator": "Radiateur",
+    "supply_valve": "Bouche de soufflage",
+    "extract_valve": "Bouche d’extraction",
+    "wall_vent": "Grille murale",
+    "roof_hood": "Sortie de toit",
+    "ventilation_unit": "Centrale de ventilation",
+    "kitchen_hood": "Hotte",
+    "heat_pump_indoor": "Pompe à chaleur, unité intérieure",
+    "heat_pump_outdoor": "Pompe à chaleur, unité extérieure",
+    "blocking": "Renfort"
+  },
+  "runs": {
+    "cable": "Câble",
+    "conduit": "Gaine",
+    "cable_tray": "Chemin de câbles",
+    "water_pipe_cold": "Tuyau d’eau froide",
+    "water_pipe_hot": "Tuyau d’eau chaude",
+    "waste_pipe": "Tuyau d’évacuation",
+    "heating_pipe": "Tuyau de chauffage",
+    "duct_supply": "Gaine de soufflage",
+    "duct_extract": "Gaine d’extraction",
+    "refrigerant_pipe": "Liaison frigorifique"
+  },
+  "zones": {
+    "tiles": "Carrelage",
+    "membrane": "Étanchéité",
+    "paint": "Peinture",
+    "wallpaper": "Papier peint",
+    "filler": "Enduit",
+    "flooring": "Revêtement de sol",
+    "underfloor_heating": "Chauffage au sol",
+    "panelling": "Lambris",
+    "insulation": "Isolation",
+    "demolition": "Démolition"
+  },
+  "kinds": {
+    "point": "Point",
+    "run": "Tracé",
+    "zone": "Zone"
+  },
+  "custom": {
+    "point": "Point libre",
+    "run": "Tracé libre",
+    "zone": "Zone libre"
+  },
+  "mounts": {
+    "wall": "Au mur",
+    "floor": "Au sol",
+    "ceiling": "Au plafond"
+  },
+  "surfaces": {
+    "wall": "Mur",
+    "floor": "Sol",
+    "ceiling": "Plafond"
+  },
+  "panel": {
+    "title": "Calques",
+    "empty": "Choisissez un calque pour y dessiner.",
+    "more": "Autres métiers",
+    "show": "Afficher {layer}",
+    "hide": "Masquer {layer}",
+    "drawIn": "Dessiner dans {layer}",
+    "active": "Vous dessinez dans ce calque",
+    "count": "{count} dessinés"
+  },
+  "legend": "Calques du dessin",
+  "tools": {
+    "title": "Dessiner dans le calque",
+    "point": "Point",
+    "run": "Tracé",
+    "zone": "Zone",
+    "type": "Type",
+    "where": "Où",
+    "wholeFloor": "Tout le sol",
+    "wholeCeiling": "Tout le plafond",
+    "partOfFloor": "Une partie du sol",
+    "partOfCeiling": "Une partie du plafond",
+    "onWall": "Un mur",
+    "label": "Qu’est-ce que c’est ?",
+    "done": "Terminer",
+    "stop": "Arrêter de dessiner",
+    "selectLayerFirst": "Choisissez d’abord un calque"
+  },
+  "palette": {
+    "point": "Points",
+    "run": "Tracés",
+    "zone": "Surfaces",
+    "hint": "Faites glisser un point dans le dessin, ou appuyez dessus puis à son emplacement.",
+    "all": "Afficher tous les types",
+    "own": "Afficher seulement les types du calque",
+    "drag": "Faites glisser {name} dans le dessin"
+  },
+  "hints": {
+    "point": "Appuyez à son emplacement. Près d’un mur, il se place sur le mur.",
+    "run": "Appuyez point par point. Appuyez sur Terminer ou Entrée une fois le tracé dessiné.",
+    "zone": "Appuyez coin par coin. Appuyez sur Terminer ou Entrée une fois la zone dessinée.",
+    "wall": "Appuyez sur le mur où se trouve la zone.",
+    "undo": "Retour arrière supprime le dernier point. Échap arrête."
+  },
+  "fields": {
+    "layer": "Calque",
+    "type": "Type",
+    "noType": "Sans type, texte seul",
+    "label": "Texte",
+    "mount": "Emplacement",
+    "notStated": "Non précisé",
+    "height": "Hauteur au-dessus du sol",
+    "bottom": "À partir de",
+    "top": "Jusqu’à",
+    "length": "Longueur",
+    "area": "Surface",
+    "delete": "Supprimer"
+  },
+  "item": "{name} dans {room}"
+}

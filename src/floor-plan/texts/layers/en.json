@@ -1,0 +1,138 @@
+{
+  "points": {
+    "socket": "Socket",
+    "socket_double": "Double socket",
+    "switch": "Switch",
+    "dimmer": "Dimmer",
+    "light_ceiling": "Ceiling light",
+    "light_wall": "Wall light",
+    "spotlight": "Spotlight",
+    "junction_box": "Junction box",
+    "distribution_board": "Fuse box",
+    "data_outlet": "Data outlet",
+    "thermostat": "Thermostat",
+    "smoke_detector": "Smoke detector",
+    "ev_charger": "Car charger",
+    "water_tap": "Tap",
+    "water_outlet": "Water point",
+    "drain_outlet": "Waste point",
+    "floor_drain": "Floor drain",
+    "stop_valve": "Stop valve",
+    "water_meter": "Water meter",
+    "water_heater": "Water heater",
+    "manifold_cabinet": "Manifold cabinet",
+    "radiator": "Radiator",
+    "supply_valve": "Supply air valve",
+    "extract_valve": "Extract air valve",
+    "wall_vent": "Wall vent",
+    "roof_hood": "Roof hood",
+    "ventilation_unit": "Ventilation unit",
+    "kitchen_hood": "Cooker hood",
+    "heat_pump_indoor": "Heat pump, indoor unit",
+    "heat_pump_outdoor": "Heat pump, outdoor unit",
+    "blocking": "Blocking"
+  },
+  "runs": {
+    "cable": "Cable",
+    "conduit": "Conduit",
+    "cable_tray": "Cable tray",
+    "water_pipe_cold": "Cold water pipe",
+    "water_pipe_hot": "Hot water pipe",
+    "waste_pipe": "Waste pipe",
+    "heating_pipe": "Heating pipe",
+    "duct_supply": "Supply air duct",
+    "duct_extract": "Extract air duct",
+    "refrigerant_pipe": "Refrigerant pipe"
+  },
+  "zones": {
+    "tiles": "Tiles",
+    "membrane": "Membrane",
+    "paint": "Paint",
+    "wallpaper": "Wallpaper",
+    "filler": "Filler",
+    "flooring": "Flooring",
+    "underfloor_heating": "Underfloor heating",
+    "panelling": "Panelling",
+    "insulation": "Insulation",
+    "demolition": "Demolition"
+  },
+  "kinds": {
+    "point": "Point",
+    "run": "Run",
+    "zone": "Zone"
+  },
+  "custom": {
+    "point": "Own point",
+    "run": "Own run",
+    "zone": "Own zone"
+  },
+  "mounts": {
+    "wall": "On the wall",
+    "floor": "In the floor",
+    "ceiling": "In the ceiling"
+  },
+  "surfaces": {
+    "wall": "Wall",
+    "floor": "Floor",
+    "ceiling": "Ceiling"
+  },
+  "panel": {
+    "title": "Layers",
+    "empty": "Pick a layer to draw in it.",
+    "more": "More trades",
+    "show": "Show {layer}",
+    "hide": "Hide {layer}",
+    "drawIn": "Draw in {layer}",
+    "active": "You draw in this layer",
+    "count": "{count} drawn"
+  },
+  "legend": "Layers in the drawing",
+  "tools": {
+    "title": "Draw in the layer",
+    "point": "Point",
+    "run": "Run",
+    "zone": "Zone",
+    "type": "Type",
+    "where": "Where",
+    "wholeFloor": "The whole floor",
+    "wholeCeiling": "The whole ceiling",
+    "partOfFloor": "A part of the floor",
+    "partOfCeiling": "A part of the ceiling",
+    "onWall": "A wall",
+    "label": "What is it?",
+    "done": "Done",
+    "stop": "Stop drawing",
+    "selectLayerFirst": "Pick a layer first"
+  },
+  "palette": {
+    "point": "Points",
+    "run": "Runs",
+    "zone": "Surfaces",
+    "hint": "Drag a point into the drawing, or press it and then where it sits.",
+    "all": "Show all types",
+    "own": "Show only the layer's types",
+    "drag": "Drag {name} into the drawing"
+  },
+  "hints": {
+    "point": "Press where it sits. Near a wall it is put on the wall.",
+    "run": "Press place by place. Press Done or Enter when the run is drawn.",
+    "zone": "Press corner by corner. Press Done or Enter when the zone is drawn.",
+    "wall": "Press the wall the zone is on.",
+    "undo": "Backspace removes the last place. Esc stops."
+  },
+  "fields": {
+    "layer": "Layer",
+    "type": "Type",
+    "noType": "No type, only a text",
+    "label": "Text",
+    "mount": "Sits",
+    "notStated": "Not stated",
+    "height": "Height above the floor",
+    "bottom": "From height",
+    "top": "To height",
+    "length": "Length",
+    "area": "Area",
+    "delete": "Delete"
+  },
+  "item": "{name} in {room}"
+}
