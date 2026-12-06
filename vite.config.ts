@@ -38,6 +38,16 @@ export default defineConfig({
         // Kontaktregisteret (SIGN-2048): listen, skjemaet, kortene, hurtigopprettelsen
         // og kontaktfeltet, delt av Sign og Sketch.
         contacts: resolve(__dirname, 'src/contacts/index.ts'),
+        // The procedure document (SIGN-2105): the reading view, the comparison and
+        // the editor, shared by Proof and Backoffice. Apps import only
+        // `procedure-document`; the parts are files of their own under
+        // `dist/procedure-document/`, so a page that only shows a document never
+        // downloads the editor — and TipTap (the editor's, an optional peer
+        // dependency) is never bundled.
+        'procedure-document': resolve(__dirname, 'src/procedure-document/index.ts'),
+        'procedure-document/model': resolve(__dirname, 'src/procedure-document/model.ts'),
+        'procedure-document/view': resolve(__dirname, 'src/procedure-document/view.ts'),
+        'procedure-document/editor': resolve(__dirname, 'src/procedure-document/editor.ts'),
       },
       formats: ['es'],
       fileName: (_format, entryName) => `${entryName}.js`,
@@ -50,17 +60,23 @@ export default defineConfig({
       // Appene eier Vuetify-oppsettet (inkl. vuetify-settings.scss).
       // three.js (3D-visningen av plantegninger) er appens egen avhengighet og
       // lastes først når en 3D-visning åpnes — aldri bundlet inn her.
-      external: ['vue', 'vuetify', /^vuetify\//, /^libphonenumber-js/, '@stripe/stripe-js', 'three', /^three\//],
+      // TipTap (the procedure editor, SIGN-2105) is the app's own dependency as
+      // well; ProseMirror comes through `@tiptap/pm/*`.
+      external: ['vue', 'vuetify', /^vuetify\//, /^libphonenumber-js/, '@stripe/stripe-js', 'three', /^three\//, /^@tiptap\//],
       output: {
         // Delte filer som bare inneholder plantegningskode legges i
         // `dist/floor-plan/`. Appene samler ellers alt fra `node_modules` i én
         // leverandørfil (`manualChunks`); med en fast mappe kan de unnta
         // plantegningen, så den deles opp etter hvilke sider som bruker den —
         // og tegneren som henter three.js forblir en fil som lastes ved behov.
-        chunkFileNames: (chunk) =>
-          chunk.moduleIds.length > 0 && chunk.moduleIds.every((id) => id.includes('/src/floor-plan/'))
-            ? 'floor-plan/[name]-[hash].js'
-            : '[name]-[hash].js',
+        // The procedure document (SIGN-2105) gets a folder of its own the same way.
+        chunkFileNames: (chunk) => {
+          const folder = ['floor-plan', 'procedure-document'].find(
+            (name) => chunk.moduleIds.length > 0 && chunk.moduleIds.every((id) => id.includes(`/src/${name}/`)),
+          )
+
+          return folder ? `${folder}/[name]-[hash].js` : '[name]-[hash].js'
+        },
         globals: {
           vue: 'Vue',
           vuetify: 'Vuetify',
