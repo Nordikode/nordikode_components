@@ -1,13 +1,11 @@
 // Generert av nk-mdi-registry (@nordikode/components) — ikke rediger for hånd.
 // Kilder: src. Regenerer med `npm run icons:generate`.
-import { mdiAccountGroupOutline, mdiAccountMultipleOutline, mdiAccountMultiplePlusOutline, mdiAccountOutline, mdiAccountRemoveOutline, mdiAccountSearchOutline, mdiArrowCollapse, mdiArrowCollapseVertical, mdiArrowDown, mdiArrowExpand, mdiArrowExpandVertical, mdiArrowRightThin, mdiArrowUp, mdiCheck, mdiChevronDown, mdiChevronLeft, mdiChevronRight, mdiClose, mdiDomain, mdiDotsVertical, mdiDrag, mdiEmailOutline, mdiEyeOffOutline, mdiEyeOutline, mdiEyedropper, mdiFileDocumentOutline, mdiFileOutline, mdiFilterVariant, mdiFolderOpenOutline, mdiFolderPlusOutline, mdiFormatListBulleted, mdiHistory, mdiHomeOutline, mdiImageOutline, mdiInboxArrowDownOutline, mdiMagnify, mdiMapMarkerOutline, mdiMenuDown, mdiMessageOutline, mdiPackageVariantRemove, mdiPaperclip, mdiPencilOutline, mdiPhoneOutline, mdiPlus, mdiRadioboxBlank, mdiRadioboxMarked, mdiRedo, mdiRestore, mdiRotateRight, mdiSend, mdiSortVariant, mdiStar, mdiStarOutline, mdiSvg, mdiSwapHorizontal, mdiTrashCanOutline, mdiTuneVariant, mdiUndo, mdiVectorLine, mdiVectorUnion, mdiViewGridOutline } from '@mdi/js'
+import { mdiAccountGroupOutline, mdiAccountMultipleOutline, mdiAccountOutline, mdiAccountSearchOutline, mdiArrowCollapse, mdiArrowCollapseVertical, mdiArrowDown, mdiArrowExpand, mdiArrowExpandVertical, mdiArrowRightThin, mdiArrowUp, mdiCheck, mdiChevronDown, mdiChevronLeft, mdiChevronRight, mdiClose, mdiDomain, mdiDrag, mdiEmailOutline, mdiEyeOffOutline, mdiEyeOutline, mdiEyedropper, mdiFileDocumentOutline, mdiFileOutline, mdiFilterVariant, mdiFolderOpenOutline, mdiFolderPlusOutline, mdiFormatListBulleted, mdiHistory, mdiHomeOutline, mdiImageOutline, mdiInboxArrowDownOutline, mdiMagnify, mdiMapMarkerOutline, mdiMenuDown, mdiMessageOutline, mdiPackageVariantRemove, mdiPaperclip, mdiPencilOutline, mdiPhoneOutline, mdiPlus, mdiRadioboxBlank, mdiRadioboxMarked, mdiRedo, mdiRestore, mdiRotateRight, mdiSend, mdiSortVariant, mdiStar, mdiSvg, mdiSwapHorizontal, mdiTrashCanOutline, mdiTuneVariant, mdiUndo, mdiVectorLine, mdiVectorUnion, mdiViewGridOutline } from '@mdi/js'
 
 export const mdiRegistry: Readonly<Record<string, string>> = {
   'mdi-account-group-outline': mdiAccountGroupOutline,
   'mdi-account-multiple-outline': mdiAccountMultipleOutline,
-  'mdi-account-multiple-plus-outline': mdiAccountMultiplePlusOutline,
   'mdi-account-outline': mdiAccountOutline,
-  'mdi-account-remove-outline': mdiAccountRemoveOutline,
   'mdi-account-search-outline': mdiAccountSearchOutline,
   'mdi-arrow-collapse': mdiArrowCollapse,
   'mdi-arrow-collapse-vertical': mdiArrowCollapseVertical,
@@ -22,7 +20,6 @@ export const mdiRegistry: Readonly<Record<string, string>> = {
   'mdi-chevron-right': mdiChevronRight,
   'mdi-close': mdiClose,
   'mdi-domain': mdiDomain,
-  'mdi-dots-vertical': mdiDotsVertical,
   'mdi-drag': mdiDrag,
   'mdi-email-outline': mdiEmailOutline,
   'mdi-eye-off-outline': mdiEyeOffOutline,
@@ -55,7 +52,6 @@ export const mdiRegistry: Readonly<Record<string, string>> = {
   'mdi-send': mdiSend,
   'mdi-sort-variant': mdiSortVariant,
   'mdi-star': mdiStar,
-  'mdi-star-outline': mdiStarOutline,
   'mdi-svg': mdiSvg,
   'mdi-swap-horizontal': mdiSwapHorizontal,
   'mdi-trash-can-outline': mdiTrashCanOutline,

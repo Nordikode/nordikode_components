@@ -46,6 +46,7 @@ const props = withDefaults(
 
 defineSlots<{
   widget(props: { widgetKey: string; size: WidgetSize; definition: WidgetDefinition; settings: Record<string, string> }): unknown
+  pending(): unknown
 }>()
 
 // TransitionGroup gir komponentinstansen; elementet ligger på $el.
@@ -167,6 +168,11 @@ onBeforeUnmount(() => {
       </div>
 
       <NkWidgetTools v-if="controller.editing.value" :controller="controller" :widget-key="tile.key" />
+    </div>
+
+    <!-- Til oppsettet er lest (SIGN-2085): appens skeleton, så flaten ikke står blank. -->
+    <div v-if="!controller.loaded.value && $slots.pending" key="__pending" class="nk-widget-grid__pending">
+      <slot name="pending" />
     </div>
   </TransitionGroup>
 </template>

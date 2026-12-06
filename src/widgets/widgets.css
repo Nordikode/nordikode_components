@@ -298,3 +298,13 @@
 .nk-widget-settings {
   min-width: calc(var(--nk-space-unit) * 26);
 }
+
+/* Ventetilstand til oppsettet er lest (SIGN-2085): appens skeleton over hele bredden. */
+.nk-widget-grid__pending {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.nk-widget-column__pending {
+  min-width: 0;
+}
