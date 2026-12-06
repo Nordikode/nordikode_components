@@ -237,6 +237,15 @@ export const NkConversation: DefineComponent<Record<string, unknown>, Record<str
 export const NkConversationListItem: DefineComponent<Record<string, unknown>, Record<string, unknown>, unknown>
 export const NkEmptyState: DefineComponent<Record<string, unknown>, Record<string, unknown>, unknown>
 /**
+ * NkSkeleton (SIGN-2085): formen på innholdet mens det hentes — «ukjent er aldri
+ * det samme som tom». Med `type` (Vuetifys skeleton-typer, f.eks.
+ * `list-item-two-line@5`, `table-row-divider@4`) tegnes bein for lister, tabeller
+ * og kort; uten `type` er det én strek i tekstlinjen med `width`/`height` (et tall,
+ * en etikett, en knapp som kommer). `label` leses opp og kommer fra appens i18n;
+ * uten `label` er skeletonet pynt (`aria-hidden`).
+ */
+export const NkSkeleton: DefineComponent<Record<string, unknown>, Record<string, unknown>, unknown>
+/**
  * NkListPane (SIGN-1845): det delte listepanelet i liste/detalj-flater. Hodet er
  * tittelraden (`title`, `#badge`, `#actions`), søkeraden (`v-model:search`,
  * `searchPlaceholder`, `searchFieldAttrs`, `#search-append`, filterknapp med
@@ -559,7 +568,9 @@ export declare function isStoredLayout(value: unknown): value is Partial<WidgetL
 /** Hvor mange kolonner og rader en widget spenner over i et rutenett med `columns` kolonner. */
 export declare function widgetSpan(size: WidgetSize, columns: number, definition?: WidgetDefinition): { w: number; h: number }
 /**
- * NkWidgetGrid: rutenettet på en widgetflate. Props `controller`, `zone`
+ * NkWidgetGrid: rutenettet på en widgetflate. Slot `pending` vises til oppsettet er lest
+ * (SIGN-2085) — appen legger skeleton der, så flaten ikke står blank.
+ * Props `controller`, `zone`
  * (standard `main`), `breakpoints` (`WidgetGridBreakpoint[]`; standard 2 kolonner
  * uten faste rader, 4 fra 760 px og 6 fra 1360 px med faste rader), `rowHeight`
  * (px, standard 136). Slot `#widget` med `widgetKey`, `size`, `definition` —

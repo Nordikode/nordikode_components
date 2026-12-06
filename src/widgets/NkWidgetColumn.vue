@@ -22,6 +22,7 @@ const props = withDefaults(
 defineSlots<{
   widget(props: { widgetKey: string; size: WidgetSize; definition: WidgetDefinition; settings: Record<string, string> }): unknown
   empty(): unknown
+  pending(): unknown
 }>()
 
 const pressItem = (event: PointerEvent, key: string): void => {
@@ -60,6 +61,11 @@ onMounted(() => {
       </div>
 
       <NkWidgetTools v-if="controller.editing.value" :controller="controller" :widget-key="item.key" />
+    </div>
+
+    <!-- Til oppsettet er lest (SIGN-2085): appens skeleton, så kolonnen ikke står blank. -->
+    <div v-if="!controller.loaded.value && $slots.pending" key="__pending" class="nk-widget-column__pending">
+      <slot name="pending" />
     </div>
 
     <!-- Tom kolonne i redigeringsmodus: en slippsone, så widgeter kan dras tilbake. -->
