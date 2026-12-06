@@ -318,6 +318,10 @@ const ArbeidI2dOg3d = defineComponent({
                 onDrag: editor.drag,
                 onRemove: editor.remove,
                 onPlace: (element: LayerDragElement, seat: LayerPointSeat) => editor.addPointAt(seat.roomId, element, seat),
+                onToolPlace: (point: { x: number; y: number }) => editor.placeAt(point),
+                onToolDone: editor.finishTool,
+                onToolUndo: editor.undoToolPlace,
+                onToolCancel: editor.stopTool,
               })
             : h(FloorPlanEditorCanvas, { surface, drawingLabel: 'Skisse: Bad', fill: true, zoomable: true }),
         ]),

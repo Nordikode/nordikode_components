@@ -115,8 +115,8 @@
   },
   "hints": {
     "point": "Naciśnij w miejscu montażu. Blisko ściany trafi na ścianę.",
-    "run": "Naciskaj punkt po punkcie. Naciśnij Gotowe lub Enter, gdy trasa jest narysowana.",
-    "zone": "Naciskaj narożnik po narożniku. Naciśnij Gotowe lub Enter, gdy strefa jest narysowana.",
+    "run": "Naciskaj miejsce po miejscu. Naciśnij ostatnie miejsce jeszcze raz – albo Enter – gdy trasa jest narysowana.",
+    "zone": "Naciskaj róg po rogu. Naciśnij ostatni róg jeszcze raz – albo Enter – gdy powierzchnia jest narysowana.",
     "wall": "Naciśnij ścianę, na której leży strefa.",
     "undo": "Backspace usuwa ostatni punkt. Esc kończy."
   },

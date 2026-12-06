@@ -551,6 +551,14 @@ import { FloorPlanDrawing, FloorPlanEditorWorkspace, useFloorPlanEditor, type Fl
     holds the symbols and is this package's own. A new type is a line in the
     catalogue, a name in `texts/layers/<language>.json` and a symbol — never a
     rule that reads a label.
+  - **Runs and surfaces in 3D, and a legend that says it hides (since 0.111.0 —
+    SIGN-2083).** A run or a surface ends when its last place is pressed once
+    more (`editor.placeAt`), so nobody looks for a button; Enter and «Done»
+    still work. `FloorPlan3dView` draws them too: with a run or zone `tool` a
+    press on a surface says `toolPlace`, the keys say `toolDone`, `toolUndo`
+    and `toolCancel`, and `tool.path` shows while it is drawn.
+    `FloorPlanLayerLegend` with `toggle` is headed «Layers» and every entry has
+    an eye, so it reads as the switch it is where a sketch is only looked at.
   - **Drag and drop, and work in 3D (since 0.109.0 — SIGN-2079).** The layer
     panel shows what can be drawn in the picked layer as a palette of tiles —
     points, runs and surfaces, each with the drawing's own symbol. A point is

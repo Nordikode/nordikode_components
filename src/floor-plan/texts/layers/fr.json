@@ -115,8 +115,8 @@
   },
   "hints": {
     "point": "Appuyez à son emplacement. Près d’un mur, il se place sur le mur.",
-    "run": "Appuyez point par point. Appuyez sur Terminer ou Entrée une fois le tracé dessiné.",
-    "zone": "Appuyez coin par coin. Appuyez sur Terminer ou Entrée une fois la zone dessinée.",
+    "run": "Appuyez point par point. Appuyez encore une fois sur le dernier point – ou sur Entrée – quand le tracé est dessiné.",
+    "zone": "Appuyez coin par coin. Appuyez encore une fois sur le dernier coin – ou sur Entrée – quand la surface est dessinée.",
     "wall": "Appuyez sur le mur où se trouve la zone.",
     "undo": "Retour arrière supprime le dernier point. Échap arrête."
   },

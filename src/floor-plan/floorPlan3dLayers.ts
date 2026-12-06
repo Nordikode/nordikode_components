@@ -81,6 +81,25 @@ const heightOf = (room: FloorPlanRoom, mount: string | null, height: number | nu
   return mount === 'ceiling' ? ceilingOf(room) - SURFACE_GAP - RUN_THICKNESS : mount === 'wall' ? DEFAULT_WALL_HEIGHT : SURFACE_GAP
 }
 
+/**
+ * What is being drawn in a layer (SIGN-2083), shown in the 3D view while it is drawn: a block at every place
+ * pressed so far and a bar between them, low over the floor, in the layer's colour. One mesh, with no element
+ * behind it — nothing to select.
+ */
+export const layerDraftMeshes = (roomId: string, layer: string, path: readonly FloorPlanPoint[]): FloorPlan3dMesh[] => {
+  const mesh: Builder = { positions: [], indices: [] }
+
+  for (let index = 0; index < path.length; index += 1) {
+    bar(mesh, path[index], path[index], POINT_SIZE, SURFACE_GAP, SURFACE_GAP + POINT_SIZE)
+
+    if (index > 0) {
+      bar(mesh, path[index - 1], path[index], RUN_THICKNESS, SURFACE_GAP, SURFACE_GAP + RUN_THICKNESS)
+    }
+  }
+
+  return mesh.indices.length === 0 ? [] : [{ kind: 'ghost', roomId, id: null, ...mesh, color: rgb(layerTone(layer)), opacity: 1 }]
+}
+
 /** The markers of every element of every layer that is shown, one mesh per element. */
 export const layerMeshes = (plan: FloorPlanDocument, hidden: ReadonlySet<string> = new Set()): FloorPlan3dMesh[] => {
   const meshes: FloorPlan3dMesh[] = []

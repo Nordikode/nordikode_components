@@ -115,8 +115,8 @@
   },
   "hints": {
     "point": "Trykk der det sitter. Nær en vegg legges det på veggen.",
-    "run": "Trykk sted for sted. Trykk Ferdig eller Enter når føringen er tegnet.",
-    "zone": "Trykk hjørne for hjørne. Trykk Ferdig eller Enter når sonen er tegnet.",
+    "run": "Trykk sted for sted. Trykk på det siste stedet en gang til – eller Enter – når føringen er tegnet.",
+    "zone": "Trykk hjørne for hjørne. Trykk på det siste hjørnet en gang til – eller Enter – når flaten er tegnet.",
     "wall": "Trykk på veggen sonen ligger på.",
     "undo": "Backspace tar bort det siste stedet. Esc avslutter."
   },
