@@ -67,6 +67,7 @@ const preview: Preview = {
           { value: 'sign', title: 'Sign' },
           { value: 'time', title: 'Time' },
           { value: 'sketch', title: 'Sketch' },
+          { value: 'plan', title: 'Plan' },
           { value: 'backoffice', title: 'Backoffice' },
           { value: 'platform', title: 'Plattform (company/account/developer)' },
         ],

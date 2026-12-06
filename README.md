@@ -988,11 +988,12 @@ way (SIGN-2048).
 ## Design tokens
 
 Produkttemaer: `signTheme` (Sign), `timeTheme`, `sketchTheme` (Nordikode Sketch — Signs
-nøytraler med teal som handling og rail, SIGN-2039), `backofficeTheme` og `platformTheme`
+nøytraler med teal som handling og rail, SIGN-2039), `planTheme` (Nordikode Plan — Signs
+nøytraler med fiolett som handling og rail, SIGN-2117), `backofficeTheme` og `platformTheme`
 (Nordikode-paletten for plattformappene company, account og developer — SIGN-657).
 
 `@nordikode/components/tokens` er kilden til sannhet for farger, radius, spacing
-og typografi — per produkt (Sign, Time, Sketch, Backoffice), light + dark.
+og typografi — per produkt (Sign, Time, Sketch, Plan, Backoffice), light + dark.
 
 ```ts
 // src/plugins/vuetify.ts i en app:

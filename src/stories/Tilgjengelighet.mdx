@@ -158,6 +158,30 @@ regner parene på nytt fra token-verdiene.
 | Rail-ikon (grafikk, krav 3:1) | `railIcon` / `surfaceRail` | krem 80 % på `#0e6b70` — **4,2:1** | som lys |
 | Aktivt rail-ikon (grafikk, krav 3:1) | `onFrame` / `frame` | `#f6f2ea` på `#3e898d` — **3,6:1** | som lys |
 
+### Plan (fiolett, SIGN-2117)
+
+Nordikode Plan bruker `planTheme` (`src/tokens/products/plan.ts`): samme
+nøytraler, status- og markeringsfarger som Sign, men handling, lenke og rail er
+fiolett i stedet for berry, og tittelen er tar. Violet (`#6541a8`) måler 2,6:1
+som tekst på nesten svart, så handlingen i mørk modus er light violet
+(`#b39bea`) med tar-etikett. Railen er fiolett i begge moduser, som berry er i
+Sign. Fargene er avledet i SIGN-2117 og venter på UX sitt vedtak;
+`tests/themeContrast.test.ts` regner parene på nytt fra token-verdiene.
+
+| Par | Tokens | Lys | Mørk |
+| --- | --- | --- | --- |
+| Primærknapp | `onPrimary` / `primary` | `#ffffff` på `#6541a8` — **7,3:1** | `#0d1c26` på `#b39bea` — **7,3:1** |
+| Primærknapp hover | `onPrimary` / `primaryHover` | `#ffffff` på `#56378f` — **9,0:1** | `#0d1c26` på `#c6b4ef` — **9,2:1** |
+| Primærknapp press | `onPrimary` / `primaryPress` | `#ffffff` på `#492f79` — **10,7:1** | `#0d1c26` på `#a18cd3` — **6,0:1** |
+| Lenke på kort | `link` / `surface` | `#6541a8` på `#ffffff` — **7,3:1** | `#b39bea` på `#0e1216` — **7,9:1** |
+| Lenke på side | `link` / `page` | `#6541a8` på `#f3f3f5` — **6,6:1** | `#b39bea` på `#050708` — **8,5:1** |
+| Lenke på valgt rad | `link` / `surfaceSoftAccent` | `#6541a8` på `#e6eef6` — **6,2:1** | `#b39bea` på `#1a222b` — **6,7:1** |
+| Tekst på myk handlingsflate | `onPrimarySoft` / `primarySoft` | `#4c317e` på `#e6e1f1` — **8,0:1** | `#d5c8f3` på `#282042` — **9,7:1** |
+| Tittel (tar) på kort | `textTitle` / `surface` | `#0d1c26` på `#ffffff` — **17,3:1** | `#e8e1f9` på `#0e1216` — **14,8:1** |
+| Lenke på panel | `onSurfacePanelLink` / `surfacePanel` | `#d5c8f3` på `#3d4951` — **5,9:1** | som lys |
+| Rail-ikon (grafikk, krav 3:1) | `railIcon` / `surfaceRail` | krem 80 % på `#6541a8` — **4,8:1** | som lys |
+| Aktivt rail-ikon (grafikk, krav 3:1) | `onFrame` / `frame` | `#f6f2ea` på `#8467b9` — **4,1:1** | som lys |
+
 ### Time og backoffice (felles statuspalett, SIGN-1158 og SIGN-1198)
 
 Time og backoffice har ikke adoptert Sign-paletten; de bruker den felles
