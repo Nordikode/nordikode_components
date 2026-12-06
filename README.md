@@ -989,7 +989,7 @@ way (SIGN-2048).
 
 Produkttemaer: `signTheme` (Sign), `timeTheme`, `sketchTheme` (Nordikode Sketch — Signs
 nøytraler med teal som handling og rail, SIGN-2039), `planTheme` (Nordikode Plan — Signs
-nøytraler med fiolett som handling og rail, SIGN-2117), `backofficeTheme` og `platformTheme`
+nøytraler med gold som handling og rail, SIGN-2117), `backofficeTheme` og `platformTheme`
 (Nordikode-paletten for plattformappene company, account og developer — SIGN-657).
 
 `@nordikode/components/tokens` er kilden til sannhet for farger, radius, spacing

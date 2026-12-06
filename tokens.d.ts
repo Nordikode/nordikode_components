@@ -160,7 +160,7 @@ export declare const signTheme: NkProductTheme
 export declare const timeTheme: NkProductTheme
 /** Paletten for Nordikode Sketch (SIGN-2039): Signs nøytraler med teal som handling og rail. */
 export declare const sketchTheme: NkProductTheme
-/** Paletten for Nordikode Plan (SIGN-2117): Signs nøytraler med fiolett som handling og rail. */
+/** Paletten for Nordikode Plan (SIGN-2117): Signs nøytraler med gold som handling og rail. */
 export declare const planTheme: NkProductTheme
 export declare const backofficeTheme: NkProductTheme
 /** Nordikode-paletten for plattformappene company, account og developer (SIGN-657). */
