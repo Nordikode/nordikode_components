@@ -115,8 +115,8 @@
   },
   "hints": {
     "point": "Tryck där den sitter. Nära en vägg läggs den på väggen.",
-    "run": "Tryck plats för plats. Tryck Klar eller Enter när dragningen är ritad.",
-    "zone": "Tryck hörn för hörn. Tryck Klar eller Enter när zonen är ritad.",
+    "run": "Tryck plats för plats. Tryck på den sista platsen en gång till – eller Enter – när dragningen är ritad.",
+    "zone": "Tryck hörn för hörn. Tryck på det sista hörnet en gång till – eller Enter – när ytan är ritad.",
     "wall": "Tryck på väggen som zonen ligger på.",
     "undo": "Backspace tar bort den senaste platsen. Esc avslutar."
   },
