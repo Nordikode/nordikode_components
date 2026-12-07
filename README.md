@@ -733,7 +733,7 @@ import { ProjectListPane, isProjectListView, type ProjectListRow } from '@nordik
   `#footer`. The list is cards, else a table from `md` up, else rows.
 - **`ProjectListCards`, `ProjectListTable`, `ProjectListRows`** are the three
   bodies, for a surface that has its own head.
-- **The cards on mobile (since 0.111.0 — SIGN-1951)** stand in two columns
+- **The cards on mobile (since 0.113.0 — SIGN-1951)** stand in two columns
   below 600 px: the title may use two lines, and the time has a line of its
   own under the status. Wider screens are as before.
 - **The app owns the data**: the query (field sets differ by licence), the
