@@ -142,6 +142,9 @@ export interface FloorPlanEditor<P extends FloorPlanDocument = FloorPlanDocument
 }
 
 /** An element of a layer that is being drawn. */
+/** A press this near the last place of what is drawn is the same place again, in metres. */
+const SAME_PLACE_REACH = 0.15
+
 export interface FloorPlanLayerTool {
   kind: FloorPlanLayerKind
   layer: string
@@ -284,6 +287,28 @@ export const useFloorPlanEditor = <P extends FloorPlanDocument = FloorPlanDocume
 
       return added !== room && seat.mount ? updateLayerElement(added, 'point', id, { mount: seat.mount, height: seat.height ?? null }) : added
     })
+  }
+
+  const finishTool: FloorPlanEditor<P>['finishTool'] = () => {
+    const current = tool.value
+    const room = current === null || current.path.length === 0 || plan.value === null ? null : roomAt(plan.value, current.path[0])
+
+    if (current === null || room === null || current.kind === 'point' || current.path.length < (current.kind === 'run' ? RUN_PATH_RANGE.min : ZONE_OUTLINE_RANGE.min)) {
+      return false
+    }
+
+    const id = newFloorPlanId()
+    const element = { id, layer: current.layer, type: current.type, label: current.label ?? null }
+    const added =
+      current.kind === 'run'
+        ? addAndSelect(room.id, 'run', id, (target) => addLayerRun(target, element, current.path))
+        : addAndSelect(room.id, 'zone', id, (target) => addLayerZone(target, element, current.surface === 'ceiling' ? 'ceiling' : 'floor', current.path))
+
+    if (added) {
+      tool.value = { ...current, path: [] }
+    }
+
+    return added
   }
 
   return {
@@ -517,31 +542,23 @@ export const useFloorPlanEditor = <P extends FloorPlanDocument = FloorPlanDocume
         if (seat !== null) {
           addAndSelect(room.id, 'zone', id, (target) => addLayerZoneOnWall(target, element, seat.wall.id))
         }
-      } else if (current.path.length < (current.kind === 'run' ? RUN_PATH_RANGE.max : ZONE_OUTLINE_RANGE.max)) {
-        tool.value = { ...current, path: [...current.path, { x: Math.round(point.x * 100) / 100, y: Math.round(point.y * 100) / 100 }] }
+      } else {
+        const last = current.path.at(-1)
+
+        // The last place pressed once more — a double press — says the run or the zone is drawn (SIGN-2083): nobody
+        // has to look for a button. A press there before there is enough to finish is just not a new place.
+        if (last !== undefined && Math.hypot(point.x - last.x, point.y - last.y) <= Math.min(reach, SAME_PLACE_REACH)) {
+          finishTool()
+
+          return
+        }
+
+        if (current.path.length < (current.kind === 'run' ? RUN_PATH_RANGE.max : ZONE_OUTLINE_RANGE.max)) {
+          tool.value = { ...current, path: [...current.path, { x: Math.round(point.x * 100) / 100, y: Math.round(point.y * 100) / 100 }] }
+        }
       }
     },
-    finishTool: () => {
-      const current = tool.value
-      const room = current === null || current.path.length === 0 || plan.value === null ? null : roomAt(plan.value, current.path[0])
-
-      if (current === null || room === null || current.kind === 'point' || current.path.length < (current.kind === 'run' ? RUN_PATH_RANGE.min : ZONE_OUTLINE_RANGE.min)) {
-        return false
-      }
-
-      const id = newFloorPlanId()
-      const element = { id, layer: current.layer, type: current.type, label: current.label ?? null }
-      const added =
-        current.kind === 'run'
-          ? addAndSelect(room.id, 'run', id, (target) => addLayerRun(target, element, current.path))
-          : addAndSelect(room.id, 'zone', id, (target) => addLayerZone(target, element, current.surface === 'ceiling' ? 'ceiling' : 'floor', current.path))
-
-      if (added) {
-        tool.value = { ...current, path: [] }
-      }
-
-      return added
-    },
+    finishTool,
     undoToolPlace: () => {
       if (tool.value !== null && tool.value.path.length > 0) {
         tool.value = { ...tool.value, path: tool.value.path.slice(0, -1) }

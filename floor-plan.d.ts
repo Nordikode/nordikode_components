@@ -2769,6 +2769,7 @@ type FloorPlan3dViewProps = {
     layer: string
     type: string | null
     label?: string | null
+    path?: readonly FloorPlanPoint[]
   } | null
 }
 type FloorPlan3dViewStatus = 'loading' | 'ready' | 'unavailable' | 'error'
@@ -2790,6 +2791,10 @@ export declare const FloorPlan3dView: import("vue").DefineComponent<FloorPlan3dV
   dragEnd: (selection: FloorPlanSelection) => any
   remove: (selection: FloorPlanSelection) => any
   place: (element: LayerDragElement, seat: LayerPointSeat) => any
+  toolPlace: (point: FloorPlanPoint) => any
+  toolDone: () => any
+  toolUndo: () => any
+  toolCancel: () => any
 }, string, import("vue").PublicProps, Readonly<FloorPlan3dViewProps> & Readonly<{
   onSelect?: ((selection: FloorPlanSelection | null) => any) | undefined
   onDrag?: ((payload: {
@@ -2800,6 +2805,10 @@ export declare const FloorPlan3dView: import("vue").DefineComponent<FloorPlan3dV
   onDragEnd?: ((selection: FloorPlanSelection) => any) | undefined
   onRemove?: ((selection: FloorPlanSelection) => any) | undefined
   onPlace?: ((element: LayerDragElement, seat: LayerPointSeat) => any) | undefined
+  onToolPlace?: ((point: FloorPlanPoint) => any) | undefined
+  onToolDone?: (() => any) | undefined
+  onToolUndo?: (() => any) | undefined
+  onToolCancel?: (() => any) | undefined
 }>, {
   fill: boolean
   marks: FloorPlan3dMarks | null
@@ -2811,6 +2820,7 @@ export declare const FloorPlan3dView: import("vue").DefineComponent<FloorPlan3dV
     layer: string
     type: string | null
     label?: string | null
+    path?: readonly FloorPlanPoint[]
   } | null
 }, {}, {}, {}, string, import("vue").ComponentProvideOptions, false, {}, any> & {
   new (): {

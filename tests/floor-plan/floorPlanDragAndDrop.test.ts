@@ -125,6 +125,26 @@ describe('the editor', () => {
     expect(roomPoints(editor.plan.value!.rooms[0]).at(-1)).toMatchObject({ type: 'switch', position: { x: 1, y: 0 }, mount: 'wall', height: 1 })
   })
 
+  it('the last place pressed once more finishes a run — nobody has to find a button (SIGN-2083)', () => {
+    const editor = editorWith()
+
+    editor.startTool({ kind: 'run', layer: 'plumbing', type: 'waste_pipe' })
+    editor.placeAt({ x: 1.2, y: 1.3 }, 0.05)
+    // The same place again before there is anything to finish is just not a new place.
+    editor.placeAt({ x: 1.21, y: 1.3 }, 0.05)
+    expect(editor.tool.value?.path).toHaveLength(1)
+
+    editor.placeAt({ x: 2.2, y: 1.3 }, 0.05)
+    editor.placeAt({ x: 2.2, y: 1.31 }, 0.05)
+
+    const run = editor.plan.value!.rooms[0].runs?.at(-1)
+
+    expect(run).toMatchObject({ layer: 'plumbing', type: 'waste_pipe', path: [{ x: 1.2, y: 1.3 }, { x: 2.2, y: 1.3 }], length: 1 })
+    expect(editor.selection.value).toMatchObject({ kind: 'run' })
+    // The tool stays on for the next one, with nothing drawn.
+    expect(editor.tool.value?.path).toEqual([])
+  })
+
   it('a point dragged on a wall in 3D moves along it and up it, as one step to undo', () => {
     const editor = editorWith()
     const selection: FloorPlanSelection = { kind: 'point', roomId: 'room-bad', elementId: 'point-socket' }
@@ -259,7 +279,15 @@ vi.mock('../../src/floor-plan/floorPlan3dRenderer', () => ({
 
 describe('the 3D view as a place to work', () => {
   const mountView = async (props: Record<string, unknown> = {}) => {
-    const said = { select: [] as Array<FloorPlanSelection | null>, drag: [] as unknown[], dragEnd: [] as unknown[], remove: [] as unknown[], place: [] as Array<[LayerDragElement, LayerPointSeat]> }
+    const said = {
+      select: [] as Array<FloorPlanSelection | null>,
+      drag: [] as unknown[],
+      dragEnd: [] as unknown[],
+      remove: [] as unknown[],
+      place: [] as Array<[LayerDragElement, LayerPointSeat]>,
+      toolPlace: [] as Array<{ x: number; y: number }>,
+      tool: [] as string[],
+    }
 
     three.hit = null
     three.floor = null
@@ -276,6 +304,10 @@ describe('the 3D view as a place to work', () => {
       onDragEnd: (selection: unknown) => said.dragEnd.push(selection),
       onRemove: (selection: unknown) => said.remove.push(selection),
       onPlace: (element: LayerDragElement, seat: LayerPointSeat) => said.place.push([element, seat]),
+      onToolPlace: (point: { x: number; y: number }) => said.toolPlace.push(point),
+      onToolDone: () => said.tool.push('done'),
+      onToolUndo: () => said.tool.push('undo'),
+      onToolCancel: () => said.tool.push('cancel'),
       ...props,
     })
 
@@ -352,9 +384,34 @@ describe('the 3D view as a place to work', () => {
     expect(said.drag[1]).toEqual({ selection: { kind: 'object', roomId: 'room-bad', objectId: 'object-toilet' }, to: { x: 1.4, y: 1.8 } })
   })
 
+  it('a run is drawn in the view too: every press on a surface is a place, it shows while it is drawn, and the keys are the drawing’s (SIGN-2083)', async () => {
+    const { stage, said } = await mountView({ tool: { kind: 'run', layer: 'plumbing', type: 'waste_pipe', path: [{ x: 1.2, y: 1.3 }] } })
+
+    // What is drawn so far stands in the scene, and is nothing to point at.
+    expect(three.scenes.at(-1)!.meshes.filter((mesh) => mesh.kind === 'ghost')).toHaveLength(1)
+
+    three.hit = hit('floor', null, [0.6, 0, 2])
+    pointer(stage, 'pointerdown', 100, 100)
+    pointer(stage, 'pointerup', 100, 100)
+    // On a wall the place is on the wall's line.
+    three.hit = hit('wall', 'bad-n', [2, 1.4, 0.06])
+    pointer(stage, 'pointerdown', 120, 60)
+    pointer(stage, 'pointerup', 120, 60)
+
+    expect(said.toolPlace).toEqual([{ x: 0.6, y: 2 }, { x: 2, y: 0 }])
+    expect(said.select).toEqual([])
+    expect(said.place).toEqual([])
+
+    for (const key of ['Enter', 'Backspace', 'Escape']) {
+      stage.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+    }
+
+    expect(said.tool).toEqual(['done', 'undo', 'cancel'])
+  })
+
   it('with the point tool a press places one; Delete removes what is selected and Esc lets go', async () => {
     const selection: FloorPlanSelection = { kind: 'point', roomId: 'room-bad', elementId: 'point-drain' }
-    const { stage, said } = await mountView({ tool: { kind: 'point', layer: 'plumbing', type: 'water_tap' }, selection })
+    const { stage, said, unmount } = await mountView({ tool: { kind: 'point', layer: 'plumbing', type: 'water_tap' }, selection })
 
     three.hit = hit('wall', 'bad-n', [0.5, 1, 0.06])
     pointer(stage, 'pointerdown', 100, 100)
@@ -363,11 +420,19 @@ describe('the 3D view as a place to work', () => {
     expect(said.place).toEqual([[{ layer: 'plumbing', type: 'water_tap', label: null }, { roomId: 'room-bad', position: { x: 0.5, y: 0 }, mount: 'wall', height: 1 }]])
     expect(said.select).toEqual([])
 
-    stage.dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', bubbles: true }))
+    // While something is drawn Esc stops the drawing; with nothing drawn it lets go of what is selected.
     stage.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    expect(said.tool).toEqual(['cancel'])
+    expect(said.select).toEqual([])
+    unmount()
 
-    expect(said.remove).toEqual([selection])
-    expect(said.select).toEqual([null])
+    const still = await mountView({ selection })
+
+    still.stage.dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', bubbles: true }))
+    still.stage.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+
+    expect(still.said.remove).toEqual([selection])
+    expect(still.said.select).toEqual([null])
   })
 
   it('what is selected is tinted, and a view that is only looked at says and takes nothing', async () => {

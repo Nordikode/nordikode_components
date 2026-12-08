@@ -556,6 +556,14 @@ import { FloorPlanDrawing, FloorPlanEditorWorkspace, useFloorPlanEditor, type Fl
     holds the symbols and is this package's own. A new type is a line in the
     catalogue, a name in `texts/layers/<language>.json` and a symbol — never a
     rule that reads a label.
+  - **Runs and surfaces in 3D, and a legend that says it hides (since 0.111.0 —
+    SIGN-2083).** A run or a surface ends when its last place is pressed once
+    more (`editor.placeAt`), so nobody looks for a button; Enter and «Done»
+    still work. `FloorPlan3dView` draws them too: with a run or zone `tool` a
+    press on a surface says `toolPlace`, the keys say `toolDone`, `toolUndo`
+    and `toolCancel`, and `tool.path` shows while it is drawn.
+    `FloorPlanLayerLegend` with `toggle` is headed «Layers» and every entry has
+    an eye, so it reads as the switch it is where a sketch is only looked at.
   - **Drag and drop, and work in 3D (since 0.109.0 — SIGN-2079).** The layer
     panel shows what can be drawn in the picked layer as a palette of tiles —
     points, runs and surfaces, each with the drawing's own symbol. A point is
@@ -730,6 +738,9 @@ import { ProjectListPane, isProjectListView, type ProjectListRow } from '@nordik
   `#footer`. The list is cards, else a table from `md` up, else rows.
 - **`ProjectListCards`, `ProjectListTable`, `ProjectListRows`** are the three
   bodies, for a surface that has its own head.
+- **The cards on mobile (since 0.113.0 — SIGN-1951)** stand in two columns
+  below 600 px: the title may use two lines, and the time has a line of its
+  own under the status. Wider screens are as before.
 - **The app owns the data**: the query (field sets differ by licence), the
   mapping to `ProjectListRow`, the realtime subscription, and where the search,
   the filter and the view are stored. The view is the person's own choice: store
