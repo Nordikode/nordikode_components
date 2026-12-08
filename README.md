@@ -115,6 +115,11 @@ flatene bruker `AppHeader` med de delte menyene.
   `title`, `description` og `actions`-slot; `size` `default` (primær-tonet ikonsirkel,
   hele flater/paneler) eller `compact` (dempet sirkel, «ingen treff» etter søk/filter).
   All tekst og alle handlinger kommer fra appen
+- `NkSkeleton` — formen på innholdet mens det hentes (SIGN-2085). Regelen: ukjent er
+  aldri det samme som tom — ingen tom-tekst, «opprett»-knapp, lås eller standardverdi
+  før svaret er kommet. `type` gir Vuetifys bein (`list-item-two-line@5`,
+  `table-row-divider@4`, `card`); uten `type` er det én strek i tekstlinjen med
+  `width`/`height`. `label` (fra appens i18n) leses opp; uten den er skeletonet pynt
 - `NkListPane` — det delte listepanelet i liste/detalj-flater (SIGN-1845): listen til
   venstre, det valgte til høyre. Hodet er tre rader og ikke mer — tittelraden (`title`,
   `#badge`, `#actions`), søkeraden (`v-model:search` + `searchPlaceholder`,
@@ -551,6 +556,14 @@ import { FloorPlanDrawing, FloorPlanEditorWorkspace, useFloorPlanEditor, type Fl
     holds the symbols and is this package's own. A new type is a line in the
     catalogue, a name in `texts/layers/<language>.json` and a symbol — never a
     rule that reads a label.
+  - **Runs and surfaces in 3D, and a legend that says it hides (since 0.111.0 —
+    SIGN-2083).** A run or a surface ends when its last place is pressed once
+    more (`editor.placeAt`), so nobody looks for a button; Enter and «Done»
+    still work. `FloorPlan3dView` draws them too: with a run or zone `tool` a
+    press on a surface says `toolPlace`, the keys say `toolDone`, `toolUndo`
+    and `toolCancel`, and `tool.path` shows while it is drawn.
+    `FloorPlanLayerLegend` with `toggle` is headed «Layers» and every entry has
+    an eye, so it reads as the switch it is where a sketch is only looked at.
   - **Drag and drop, and work in 3D (since 0.109.0 — SIGN-2079).** The layer
     panel shows what can be drawn in the picked layer as a palette of tiles —
     points, runs and surfaces, each with the drawing's own symbol. A point is
@@ -725,6 +738,9 @@ import { ProjectListPane, isProjectListView, type ProjectListRow } from '@nordik
   `#footer`. The list is cards, else a table from `md` up, else rows.
 - **`ProjectListCards`, `ProjectListTable`, `ProjectListRows`** are the three
   bodies, for a surface that has its own head.
+- **The cards on mobile (since 0.113.0 — SIGN-1951)** stand in two columns
+  below 600 px: the title may use two lines, and the time has a line of its
+  own under the status. Wider screens are as before.
 - **The app owns the data**: the query (field sets differ by licence), the
   mapping to `ProjectListRow`, the realtime subscription, and where the search,
   the filter and the view are stored. The view is the person's own choice: store
@@ -904,6 +920,106 @@ import { ContactForm, ContactListPane, contactTexts, type Contact } from '@nordi
   `npm run type-check` compares it with what `src/contacts` exports
   (`src/contacts/declarations.check.ts`).
 
+### `@nordikode/components/procedure-document` (the procedure document, SIGN-2105)
+
+ONE implementation of the procedure document — the reading view, the comparison
+between two versions and the editor — for every app that shows or writes
+procedures. It moved here from Proof, so Proof (the company's procedures) and
+Backoffice (Nordikode's procedure templates) use the same editor. The document
+is a ProseMirror document of blocks with fixed ids, in the format the services
+validate (backend proof `docs/PROCEDURES.md`, chapter 2). The app owns its
+data — where a document comes from, how it is saved, where its files are
+stored, where a reference to another procedure leads — and gives the
+components the document and the user's locale.
+
+```ts
+import { ProcedureDocumentView, ProcedureComparison, ProcedureEditor, asDocument, type ProcedureDocument } from '@nordikode/components/procedure-document'
+```
+
+- **The document** (`ProcedureDocument`, `BlockNode`, `InlineNode`, `DocMark`,
+  `ReferenceAttrs`, `ProcessStep`, `DiffStatus`, …), `asDocument` (the service's
+  loosely typed scalar as the format; anything else is an empty document),
+  `emptyDocument`, `newBlockId`, `documentInput`, and the helpers that read a
+  document or a comparison: `changeSegments`, `changeCount`,
+  `nestedAdditionsAndRemovals`, `collectReferences`, `headingOutline`,
+  `inlineText`, `diffStatusOf`. The shapes the components take besides the
+  document: `ProcedureDocumentAsset` (a file: `id`, `kind` `IMAGE`/`DOCUMENT`,
+  `name`, `mimeType`, `bytes`, `width`, `height`, `url` — a signed, short-lived
+  link), `ProcedureDocumentReferenceTarget` (a procedure a reference points at:
+  `id`, `number`, `title`, `available`), `ProcedureDocumentProcedureOption`
+  (what the reference picker lists: `id`, `number`, `title`).
+- **`ProcedureDocumentView`** — a document to read. Props `document`, `assets`,
+  `references`, `locale`, `procedureLink`. The `#after` slot is inside the
+  document's context: a page lists the references there with
+  **`ProcedureInline`** (`content`), and they look like the ones in the text.
+- **`ProcedureComparison`** — a comparison the service made (blocks with
+  `attrs.diff`, text with the marks `diffInsert`/`diffDelete`): each change
+  where it stands, with its label; with `fold` (default `true`) what did not
+  change between the changes is folded to one line. Every change carries
+  `data-change-index` for «next change». Same props as the view, plus `fold`.
+- **`procedureLink`** (`ProcedureDocumentLinkResolver`:
+  `(procedureId) => { href, navigate? } | null`) says where a reference to
+  another procedure leads; the package has no router. `navigate` gets a plain
+  click (main button, no modifier key — a click with one follows `href` in the
+  browser); the app prevents the default and routes. Without a resolver, or
+  for a procedure that is not `available`, the reference is shown as text.
+  Proof builds it from its router:
+
+  ```ts
+  const procedureLink = (procedureId: string) => {
+    const to = { name: 'procedure', params: { procedureId } }
+    return { href: router.resolve(to).href, navigate: (event: MouseEvent) => { event.preventDefault(); void router.push(to) } }
+  }
+  ```
+- **`ProcedureEditor`** — TipTap on exactly the document format: a toolbar, «/»
+  on an empty line, tables, highlighted boxes, process maps and references in
+  dialogs, text pasted from Word kept with its lists. Props `initial` (read
+  once), `assets`, `references`, `procedures` (what a reference can point at —
+  leave out the one being written), `locale` and `upload`
+  (`ProcedureDocumentUpload`: `(file: Blob, filename, kind: 'IMAGE' | 'DOCUMENT') => Promise<ProcedureDocumentAsset>`;
+  a picture is made smaller first). Emits `ready(document)` (the baseline, after
+  the editor's own small normalisations), `change(document)`, `asset(asset)`
+  (add it to `assets`) and `error(message, cause)` — the editor shows no toast;
+  the app does, with `message` in the person's language or its own reading of
+  `cause`. Exposes `focus`, `undo`, `redo`, `canUndo`, `canRedo` for the app's
+  own undo buttons (`procedureDocumentTexts(locale).editor.undo`/`.redo` name
+  them). The `#head` slot is the top of the sheet (Proof's title field).
+  **Without `upload` the editor offers no picture and no attachment at all**: no
+  picture button, no «/» item, a picture pasted or dropped is ignored, a pasted
+  picture block is left out and a pasted file reference becomes its words, and
+  a reference has no «Attachment» kind (Backoffice's templates have no files).
+  The page owns the draft: the editor never saves.
+- **The sheet is the app's.** The editor puts its text in
+  `<article class="procedure-sheet procedure-editor__sheet">`; the paper look
+  of `.procedure-sheet` (surface, border, radius, width, padding) comes from the
+  app (Proof's `procedureLayout.css`). The document's own look —
+  `.procedure-doc` and everything in it — is here, in `style.css`, from tokens.
+- **Texts live in this package**, one file per language in
+  `src/procedure-document/texts/`, read with `procedureDocumentTexts(locale)`;
+  `fillProcedureDocumentText(text, values)` fills `{placeholders}` and
+  `pluralProcedureDocumentText(forms, count, locale)` picks a counted text's
+  form by `Intl.PluralRules` (one form per plural category of the language —
+  Polish has one, few, many and other). A new language is a new file;
+  `tests/procedure-document/texts.test.ts` fails when a file lacks a key, a
+  placeholder or a plural form.
+- **TipTap is an optional peer dependency** (`@tiptap/core`, `@tiptap/vue-3`,
+  `@tiptap/pm`, `@tiptap/starter-kit`, `@tiptap/extension-table`,
+  `@tiptap/extension-unique-id`, `@tiptap/extensions`, ^3.35.0) and is never
+  bundled here: an app that uses this entry installs it. The build keeps the
+  parts in files of their own under `dist/procedure-document/` — the document
+  (`model.js`), showing (`view.js`) and editing (`editor.js`) — so a page that
+  only shows a document does not get the editor or TipTap. **An app that
+  gathers `node_modules` in one vendor chunk must leave these files out of
+  it**, or the vendor chunk pulls in the editor and TipTap at start-up:
+
+  ```ts
+  // vite.config.ts → build.rollupOptions.output.manualChunks
+  if (id.includes('/@nordikode/components/dist/procedure-document')) return undefined
+  ```
+- `procedure-document.d.ts` is written by hand like the other declaration
+  files, and `npm run type-check` compares it with what
+  `src/procedure-document` exports (`src/procedure-document/declarations.check.ts`).
+
 ## Address field (SIGN-2048)
 
 `NkAddressField` is the one address field with suggestions. It is a `v-combobox`
@@ -987,13 +1103,14 @@ with the components it renders (see `tests/phoneNumberInput.test.ts`,
 `tests/dialog.test.ts`). Behaviour that must be the same in every app belongs
 here, not in the apps.
 
-`index.d.ts`, `web.d.ts`, `tokens.d.ts`, `floor-plan.d.ts` and `project-list.d.ts` are written by hand,
+`index.d.ts`, `web.d.ts`, `tokens.d.ts`, `floor-plan.d.ts`, `project-list.d.ts`, `contacts.d.ts` and `procedure-document.d.ts` are written by hand,
 and they are where consuming apps get their types from. The type check does not
 read the first three: a type changed in `src/` must be changed in the matching
 `.d.ts` in the same pull request. `floor-plan.d.ts` is compared with
 `src/floor-plan` by the type check (SIGN-2041), which names the export that
-differs; `project-list.d.ts` is compared with `src/project-list` in the same
-way (SIGN-2048).
+differs; `project-list.d.ts` and `contacts.d.ts` are compared with their
+sources in the same way (SIGN-2048), and so is `procedure-document.d.ts`
+(SIGN-2105).
 
 ## Design tokens
 

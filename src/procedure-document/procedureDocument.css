@@ -1,0 +1,493 @@
+/*
+ * A procedure document (SIGN-2095, shared since SIGN-2105): one look for reading, comparing and
+ * writing — the editor's text (`.procedure-doc` on the ProseMirror element)
+ * looks like the text people read, so what the writer sees is what the
+ * reader gets. Only tokens: --nk-* and Vuetify's theme colours.
+ *
+ * Changes are never shown by colour alone: added text is underlined, removed
+ * text is struck through, and every change has a word for screen readers.
+ */
+
+.procedure-doc {
+  color: var(--nk-text-primary);
+  font-size: var(--nk-text-body);
+  line-height: 1.65;
+  max-width: 46rem;
+  overflow-wrap: anywhere;
+}
+
+.procedure-doc > :first-child,
+.procedure-doc .procedure-change > :nth-child(2),
+.procedure-doc .procedure-fold__body > :first-child {
+  margin-top: 0;
+}
+
+.procedure-doc p {
+  margin: 0 0 calc(var(--nk-space-unit) * 1.5);
+}
+
+.procedure-doc h2,
+.procedure-doc h3 {
+  color: var(--nk-text-title);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  scroll-margin-top: calc(var(--nk-space-unit) * 10);
+  text-wrap: balance;
+}
+
+.procedure-doc h2 {
+  font-size: 1.25rem;
+  margin: calc(var(--nk-space-unit) * 4) 0 var(--nk-space-unit);
+}
+
+.procedure-doc h3 {
+  font-size: 1.0625rem;
+  margin: calc(var(--nk-space-unit) * 3) 0 calc(var(--nk-space-unit) * 0.75);
+}
+
+.procedure-doc ul,
+.procedure-doc ol {
+  margin: 0 0 calc(var(--nk-space-unit) * 1.5);
+  padding-left: calc(var(--nk-space-unit) * 3);
+}
+
+.procedure-doc li + li {
+  margin-top: calc(var(--nk-space-unit) * 0.5);
+}
+
+.procedure-doc li > p {
+  margin: 0;
+}
+
+.procedure-doc li > ul,
+.procedure-doc li > ol {
+  margin: calc(var(--nk-space-unit) * 0.5) 0 0;
+}
+
+.procedure-doc strong {
+  font-weight: 700;
+}
+
+.procedure-doc a.procedure-doc__link {
+  color: var(--nk-link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.procedure-doc a.procedure-doc__link:hover {
+  color: var(--nk-link-hover);
+}
+
+.procedure-doc :is(a, summary, [tabindex]):focus-visible {
+  border-radius: var(--nk-radius-sm);
+  outline: 2px solid rgb(var(--v-theme-primary));
+  outline-offset: 2px;
+}
+
+/* ---------- callouts ---------- */
+
+.procedure-callout {
+  align-items: start;
+  background: var(--nk-info-soft);
+  border-radius: var(--nk-radius-md);
+  color: var(--nk-on-info-soft);
+  display: grid;
+  gap: calc(var(--nk-space-unit) * 1.25);
+  grid-template-columns: auto minmax(0, 1fr);
+  margin: calc(var(--nk-space-unit) * 2) 0;
+  padding: calc(var(--nk-space-unit) * 1.5) calc(var(--nk-space-unit) * 2);
+}
+
+.procedure-callout--warning {
+  background: var(--nk-warning-soft);
+  color: var(--nk-on-warning-soft);
+}
+
+.procedure-callout--danger {
+  background: var(--nk-error-soft);
+  color: var(--nk-on-error-soft);
+}
+
+.procedure-callout__icon {
+  margin-top: 2px;
+}
+
+.procedure-callout__label {
+  display: block;
+  font-size: var(--nk-text-label);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  margin-bottom: calc(var(--nk-space-unit) * 0.25);
+  text-transform: uppercase;
+}
+
+.procedure-callout__body > :last-child {
+  margin-bottom: 0;
+}
+
+/* ---------- pictures ---------- */
+
+.procedure-figure {
+  margin: calc(var(--nk-space-unit) * 2.5) 0;
+}
+
+.procedure-figure__image {
+  background: var(--nk-surface-soft);
+  border: 1px solid var(--nk-surface-border);
+  border-radius: var(--nk-radius-md);
+  display: block;
+  height: auto;
+  max-height: 32rem;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.procedure-figure__caption {
+  color: var(--nk-text-secondary);
+  font-size: var(--nk-text-body-compact);
+  margin-top: var(--nk-space-unit);
+}
+
+.procedure-figure__missing {
+  align-items: center;
+  background: var(--nk-surface-soft);
+  border: 1px dashed var(--nk-surface-border);
+  border-radius: var(--nk-radius-md);
+  color: var(--nk-text-secondary);
+  display: flex;
+  font-size: var(--nk-text-body-compact);
+  gap: var(--nk-space-unit);
+  padding: calc(var(--nk-space-unit) * 3);
+}
+
+.procedure-figure__compare {
+  display: grid;
+  gap: calc(var(--nk-space-unit) * 1.5);
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+}
+
+.procedure-figure__tag {
+  color: var(--nk-text-secondary);
+  display: block;
+  font-size: var(--nk-text-label);
+  font-weight: 600;
+  margin-bottom: calc(var(--nk-space-unit) * 0.5);
+}
+
+/* ---------- tables ---------- */
+
+.procedure-table {
+  border: 1px solid var(--nk-surface-border);
+  border-radius: var(--nk-radius-md);
+  margin: calc(var(--nk-space-unit) * 2) 0;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.procedure-table table {
+  border-collapse: collapse;
+  font-size: var(--nk-text-body-compact);
+  min-width: 100%;
+}
+
+.procedure-table th,
+.procedure-table td {
+  border-bottom: 1px solid var(--nk-surface-border);
+  min-width: 7rem;
+  padding: var(--nk-space-unit) calc(var(--nk-space-unit) * 1.5);
+  text-align: left;
+  vertical-align: top;
+}
+
+.procedure-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.procedure-table thead th {
+  background: var(--nk-surface-soft);
+  color: var(--nk-text-primary);
+  font-weight: 600;
+}
+
+.procedure-table tbody th {
+  font-weight: 600;
+}
+
+.procedure-table :is(th, td) > p {
+  margin: 0;
+}
+
+/* ---------- references ---------- */
+
+.procedure-ref {
+  align-items: baseline;
+  background: var(--nk-surface);
+  border: 1px solid var(--nk-surface-border);
+  border-radius: var(--nk-radius-pill);
+  color: var(--nk-text-primary);
+  display: inline-flex;
+  font-size: var(--nk-text-body-compact);
+  gap: calc(var(--nk-space-unit) * 0.75);
+  line-height: 1.6;
+  margin: 0 1px;
+  padding: 0 calc(var(--nk-space-unit) * 1.25);
+  text-decoration: none;
+  vertical-align: baseline;
+}
+
+a.procedure-ref:hover {
+  background: var(--nk-surface-soft-accent);
+}
+
+.procedure-ref__kind {
+  color: var(--nk-link);
+  font-size: var(--nk-text-label);
+  font-weight: 700;
+}
+
+.procedure-ref--unavailable {
+  border-style: dashed;
+  color: var(--nk-text-secondary);
+}
+
+/* ---------- process maps ---------- */
+
+.procedure-process {
+  list-style: none;
+  margin: calc(var(--nk-space-unit) * 2.5) 0;
+  padding: 0;
+}
+
+.procedure-process__step {
+  display: grid;
+  gap: calc(var(--nk-space-unit) * 1.5);
+  grid-template-columns: 2rem minmax(0, 1fr);
+  position: relative;
+  scroll-margin-top: calc(var(--nk-space-unit) * 10);
+}
+
+.procedure-process__step + .procedure-process__step {
+  margin-top: calc(var(--nk-space-unit) * 1.5);
+}
+
+/* The line from one step to the next. */
+.procedure-process__step:not(:last-child)::before {
+  background: var(--nk-surface-border);
+  bottom: calc(var(--nk-space-unit) * -1.5);
+  content: '';
+  left: calc(1rem - 1px);
+  position: absolute;
+  top: 2rem;
+  width: 2px;
+}
+
+.procedure-process__marker {
+  align-items: center;
+  background: var(--nk-surface);
+  border: 2px solid var(--nk-surface-border);
+  border-radius: 50%;
+  color: var(--nk-text-primary);
+  display: inline-flex;
+  font-size: var(--nk-text-body-compact);
+  font-weight: 700;
+  height: 2rem;
+  justify-content: center;
+  position: relative;
+  width: 2rem;
+  z-index: 1;
+}
+
+.procedure-process__step--decision .procedure-process__marker {
+  border-color: rgb(var(--v-theme-primary));
+  border-radius: var(--nk-radius-sm);
+  transform: rotate(45deg) scale(0.85);
+}
+
+.procedure-process__step--decision .procedure-process__number {
+  transform: rotate(-45deg) scale(1.15);
+}
+
+.procedure-process__step--end .procedure-process__marker {
+  background: var(--nk-surface-soft);
+}
+
+/* The step beside its marker, without a frame: the line and the markers carry the flow. */
+.procedure-process__box {
+  border-radius: var(--nk-radius-md);
+  padding: calc(var(--nk-space-unit) * 0.5) 0 calc(var(--nk-space-unit) * 0.5);
+}
+
+.procedure-process__title {
+  font-weight: 600;
+  margin: 0;
+}
+
+.procedure-process__description {
+  color: var(--nk-text-secondary);
+  font-size: var(--nk-text-body-compact);
+  margin: calc(var(--nk-space-unit) * 0.25) 0 0;
+}
+
+.procedure-process__meta {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  font-size: var(--nk-text-body-compact);
+  gap: calc(var(--nk-space-unit) * 0.5) calc(var(--nk-space-unit) * 1.5);
+  margin-top: calc(var(--nk-space-unit) * 0.75);
+}
+
+.procedure-process__responsible {
+  align-items: center;
+  color: var(--nk-text-secondary);
+  display: inline-flex;
+  gap: calc(var(--nk-space-unit) * 0.5);
+}
+
+.procedure-process__branch {
+  color: var(--nk-text-secondary);
+}
+
+a.procedure-process__branch {
+  color: var(--nk-link);
+}
+
+.procedure-process__tag {
+  color: var(--nk-text-secondary);
+  display: block;
+  font-size: var(--nk-text-label);
+  font-weight: 700;
+  margin-bottom: calc(var(--nk-space-unit) * 0.25);
+}
+
+/* ---------- comparisons ---------- */
+
+.procedure-doc__ins {
+  background: var(--nk-success-soft);
+  border-radius: 2px;
+  color: var(--nk-on-success-soft);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.procedure-doc__del {
+  background: var(--nk-error-soft);
+  border-radius: 2px;
+  color: var(--nk-on-error-soft);
+  text-decoration: line-through;
+}
+
+.procedure-change {
+  border-left: 3px solid var(--nk-surface-border);
+  margin: calc(var(--nk-space-unit) * 2) 0;
+  padding: calc(var(--nk-space-unit) * 0.5) 0 calc(var(--nk-space-unit) * 0.5) calc(var(--nk-space-unit) * 2);
+  scroll-margin-top: calc(var(--nk-space-unit) * 12);
+}
+
+.procedure-change--added {
+  border-left-color: var(--nk-success);
+}
+
+.procedure-change--removed {
+  border-left-color: var(--nk-error);
+}
+
+.procedure-change--changed {
+  border-left-color: rgb(var(--v-theme-primary));
+}
+
+.procedure-change__tag {
+  margin-bottom: calc(var(--nk-space-unit) * 0.75);
+}
+
+.procedure-change > :last-child {
+  margin-bottom: 0;
+}
+
+/* A removed block reads as removed: struck through and quieter. */
+.procedure-change--removed > :not(.procedure-change__tag),
+.procedure-doc .is-removed {
+  color: var(--nk-text-secondary);
+  text-decoration: line-through;
+}
+
+.procedure-doc .is-added {
+  background: var(--nk-success-soft);
+}
+
+.procedure-doc li.is-added,
+.procedure-doc li.is-removed {
+  border-radius: var(--nk-radius-sm);
+  padding: 0 calc(var(--nk-space-unit) * 0.5);
+}
+
+.procedure-doc tr.is-added > *,
+.procedure-doc td.is-added {
+  background: var(--nk-success-soft);
+}
+
+.procedure-doc tr.is-removed > * {
+  background: var(--nk-error-soft);
+}
+
+.procedure-process__step.is-added .procedure-process__box {
+  background: var(--nk-success-soft);
+  padding-inline: var(--nk-space-unit);
+}
+
+.procedure-process__step.is-removed .procedure-process__box {
+  color: var(--nk-text-secondary);
+  text-decoration: line-through;
+}
+
+.procedure-process__step:is(.is-changed, .is-moved) .procedure-process__marker {
+  border-color: rgb(var(--v-theme-primary));
+}
+
+.procedure-change-context > :is(h2, h3) {
+  color: var(--nk-text-secondary);
+}
+
+.procedure-fold {
+  border-radius: var(--nk-radius-md);
+  margin: calc(var(--nk-space-unit) * 1.5) 0;
+}
+
+.procedure-fold__summary {
+  align-items: center;
+  background: var(--nk-surface-soft);
+  border-radius: var(--nk-radius-md);
+  color: var(--nk-text-secondary);
+  cursor: pointer;
+  display: flex;
+  font-size: var(--nk-text-body-compact);
+  gap: calc(var(--nk-space-unit) * 0.5);
+  list-style: none;
+  min-height: 2.75rem;
+  padding: 0 calc(var(--nk-space-unit) * 1.5);
+}
+
+.procedure-fold__summary::-webkit-details-marker {
+  display: none;
+}
+
+.procedure-fold__summary:hover {
+  background: var(--nk-surface-soft-accent);
+  color: var(--nk-text-primary);
+}
+
+.procedure-fold[open] > .procedure-fold__summary .procedure-fold__icon {
+  transform: rotate(90deg);
+}
+
+.procedure-fold__body {
+  padding: calc(var(--nk-space-unit) * 1.5) 0 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .procedure-fold__icon {
+    transition: transform 0.15s ease;
+  }
+}

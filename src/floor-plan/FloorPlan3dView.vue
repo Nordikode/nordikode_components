@@ -19,6 +19,7 @@ import { pointSeatOf3dHit, selectionOf3dHit, type FloorPlan3dHit, type LayerPoin
 import type { FloorPlan3dRenderer } from './floorPlan3dRenderer'
 import type { FloorPlanSelection } from './floorPlanEditing'
 import { hasLayerDrag, readLayerDrag, type LayerDragElement } from './floorPlanLayerDrag'
+import { layerDraftMeshes } from './floorPlan3dLayers'
 import { roomPoints } from './floorPlanLayers'
 import type { FloorPlanPoint } from './model'
 import { floorPlan3dRuntime } from './floorPlan3dRuntime'
@@ -86,7 +87,7 @@ const props = withDefaults(
     /** What is selected (only with `interactive`): it is tinted. */
     selection?: FloorPlanSelection | null
     /** With `interactive`: the point that is being drawn in a layer — a press on a surface places one. */
-    tool?: { kind: string; layer: string; type: string | null; label?: string | null } | null
+    tool?: { kind: string; layer: string; type: string | null; label?: string | null; path?: readonly FloorPlanPoint[] } | null
   }>(),
   { marks: null, hiddenLayers: () => [], fill: false, interactive: false, selection: null, tool: null },
 )
@@ -102,6 +103,14 @@ const emit = defineEmits<{
   remove: [selection: FloorPlanSelection]
   /** A point of a layer is put on a surface — dropped from the palette, or pressed with the point tool. */
   place: [element: LayerDragElement, seat: LayerPointSeat]
+  /** A run or a surface is drawn (SIGN-2083): a place on a surface is pressed, in the plan's numbers. The same place twice is the end of it. */
+  toolPlace: [point: FloorPlanPoint]
+  /** Enter: the run or the surface that is drawn is done. */
+  toolDone: []
+  /** Backspace: the last place is taken away. */
+  toolUndo: []
+  /** Esc: stop drawing. */
+  toolCancel: []
 }>()
 
 defineSlots<{
@@ -190,16 +199,19 @@ const selectedInScene = computed<{ kinds: readonly string[]; id: string } | null
 
 const scene = computed<FloorPlan3dScene>(() => {
   const built = buildFloorPlan3d(props.plan, tones.value, { marks: props.marks, layers: { hidden: props.hiddenLayers } })
+  // What is being drawn shows while it is drawn, as in the plan (SIGN-2083).
+  const drafted = props.interactive && props.tool?.path && props.tool.path.length > 0 ? layerDraftMeshes(props.plan.rooms[0]?.id ?? '', props.tool.layer, props.tool.path) : []
+  const meshes = drafted.length > 0 ? [...built.meshes, ...drafted] : built.meshes
   const selected = selectedInScene.value
   const tint = hexToRgb(themeColor('primary', ''))
 
   if (selected === null || tint === null) {
-    return built
+    return { ...built, meshes }
   }
 
   const tinted = (color: Rgb): Rgb => [color[0] + (tint[0] - color[0]) * SELECTED_TINT, color[1] + (tint[1] - color[1]) * SELECTED_TINT, color[2] + (tint[2] - color[2]) * SELECTED_TINT]
 
-  return { ...built, meshes: built.meshes.map((mesh) => (mesh.id === selected.id && selected.kinds.includes(mesh.kind) ? { ...mesh, color: tinted(mesh.color) } : mesh)) }
+  return { ...built, meshes: meshes.map((mesh) => (mesh.id === selected.id && selected.kinds.includes(mesh.kind) ? { ...mesh, color: tinted(mesh.color) } : mesh)) }
 })
 
 const show = (): void => {
@@ -506,6 +518,17 @@ const onPointerUp = (event: PointerEvent): void => {
     return
   }
 
+  // A run or a surface is drawn place by place, on whatever surface is pressed: a place on a wall is on the wall's line.
+  if (props.tool !== null) {
+    const seat = current.hit === null || current.hit.kind === 'layer' ? null : pointSeatOf3dHit(props.plan, current.hit, null)
+
+    if (seat !== null) {
+      emit('toolPlace', seat.position)
+    }
+
+    return
+  }
+
   emit('select', current.selection)
 }
 
@@ -552,6 +575,27 @@ const REMOVABLE: readonly string[] = ['opening', 'object', 'point', 'run', 'zone
 /** The keys of the work: Delete removes what is selected, Esc lets go. True when the key was used. */
 const onWorkKey = (event: KeyboardEvent): boolean => {
   const selection = props.selection
+
+  // While something is drawn the keys are the drawing's, as in the plan.
+  if (working.value && props.tool !== null) {
+    if (event.key === 'Enter') {
+      emit('toolDone')
+
+      return true
+    }
+
+    if (event.key === 'Backspace') {
+      emit('toolUndo')
+
+      return true
+    }
+
+    if (event.key === 'Escape') {
+      emit('toolCancel')
+
+      return true
+    }
+  }
 
   if (!working.value || selection === null) {
     return false

@@ -115,8 +115,8 @@
   },
   "hints": {
     "point": "Press where it sits. Near a wall it is put on the wall.",
-    "run": "Press place by place. Press Done or Enter when the run is drawn.",
-    "zone": "Press corner by corner. Press Done or Enter when the zone is drawn.",
+    "run": "Press place by place. Press the last place once more – or Enter – when the run is drawn.",
+    "zone": "Press corner by corner. Press the last corner once more – or Enter – when the surface is drawn.",
     "wall": "Press the wall the zone is on.",
     "undo": "Backspace removes the last place. Esc stops."
   },
