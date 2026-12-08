@@ -1,0 +1,219 @@
+{
+  "common": {
+    "close": "Lukk",
+    "cancel": "Avbryt",
+    "save": "Lagre"
+  },
+  "diff": {
+    "addedText": "lagt til: ",
+    "removedText": "fjernet: ",
+    "before": "Før",
+    "now": "Nå",
+    "fold": {
+      "one": "{count} avsnitt uten endringer",
+      "other": "{count} avsnitt uten endringer"
+    },
+    "block": {
+      "added": "Nytt",
+      "removed": "Fjernet",
+      "changed": "Endret",
+      "moved": "Flyttet",
+      "movedChanged": "Flyttet og endret"
+    },
+    "nested": {
+      "added": "Nytt: ",
+      "removed": "Fjernet: ",
+      "changed": "Endret: ",
+      "moved": "Flyttet: "
+    },
+    "row": {
+      "added": "Ny rad: ",
+      "removed": "Fjernet rad: ",
+      "changed": "Endret rad: ",
+      "moved": "Flyttet rad: "
+    }
+  },
+  "callout": {
+    "tones": {
+      "info": "Merk",
+      "warning": "Viktig",
+      "danger": "Fare"
+    }
+  },
+  "image": {
+    "missing": "Bildet finnes ikke lenger."
+  },
+  "table": {
+    "label": "Tabell"
+  },
+  "process": {
+    "label": "Prosesskart",
+    "stepLabel": "{kind} {number}:",
+    "responsible": "Ansvarlig:",
+    "yes": "Ja: videre til neste steg",
+    "no": "Nei: gå til steg {number} «{title}»",
+    "kinds": {
+      "step": "Steg",
+      "decision": "Beslutning",
+      "end": "Slutt"
+    },
+    "diff": {
+      "added": "Nytt steg",
+      "removed": "Fjernet steg",
+      "changed": "Endret steg",
+      "moved": "Flyttet steg"
+    }
+  },
+  "reference": {
+    "kinds": {
+      "law": "Lov",
+      "procedure": "Prosedyre",
+      "url": "Lenke",
+      "file": "Vedlegg"
+    },
+    "kindNames": {
+      "law": "Lov og forskrift",
+      "procedure": "Prosedyre",
+      "url": "Nettside",
+      "file": "Vedlegg"
+    },
+    "unavailable": "Prosedyren er ikke publisert, eller den er arkivert.",
+    "newTitle": "Sett inn henvisning",
+    "editTitle": "Endre henvisning",
+    "kindLabel": "Hva henvisningen peker på",
+    "law": "Lov eller forskrift",
+    "lawHint": "Slik den heter, uten forkortelser.",
+    "section": "Paragraf (valgfritt)",
+    "sectionHint": "Slik loven skriver det.",
+    "lawUrl": "Lenke til loven (valgfritt)",
+    "procedure": "Prosedyre",
+    "noProcedures": "Ingen andre prosedyrer ennå.",
+    "procedureRequired": "Velg en prosedyre.",
+    "text": "Tekst som vises",
+    "url": "Adresse",
+    "urlInvalid": "Adressen må starte med https://.",
+    "urlRequired": "Skriv inn adressen.",
+    "labelRequired": "Skriv inn en tekst.",
+    "chooseFile": "Velg fil",
+    "replaceFile": "Bytt fil",
+    "fileRequired": "Velg en fil.",
+    "remove": "Fjern henvisningen",
+    "insert": "Sett inn"
+  },
+  "link": {
+    "newTitle": "Legg til lenke",
+    "editTitle": "Endre lenke",
+    "address": "Nettadresse eller e-post",
+    "hint": "For eksempel en nettside eller en e-postadresse.",
+    "text": "Tekst",
+    "required": "Skriv inn en adresse.",
+    "invalid": "Det ser ikke ut som en nettadresse eller e-postadresse.",
+    "remove": "Fjern lenken"
+  },
+  "editor": {
+    "placeholder": "Skriv prosedyren her. Skriv / på en tom linje for overskrift, liste, bilde, tabell og mer.",
+    "contentLabel": "Prosedyrens tekst",
+    "toolbar": "Formatering",
+    "undo": "Angre",
+    "redo": "Gjør om",
+    "bold": "Fet",
+    "italic": "Kursiv",
+    "link": "Lenke",
+    "callout": "Uthevet boks",
+    "calloutKind": "Type boks: {kind}. Velg en annen",
+    "slashMenu": "Sett inn",
+    "uploading": "Laster opp bildet …",
+    "uploadError": "Kunne ikke laste opp filen.",
+    "caption": "Bildetekst",
+    "alt": "Beskrivelse for skjermlesere",
+    "altHint": "Hva bildet viser, for dem som ikke ser det.",
+    "removeImage": "Fjern bildet",
+    "removeProcessMap": "Fjern prosesskartet",
+    "editProcessMap": "Rediger prosesskart",
+    "editReference": "Endre henvisningen {label}",
+    "blocks": {
+      "image": "Bilde",
+      "processMap": "Prosesskart"
+    },
+    "table": {
+      "toolbar": "Tabell",
+      "title": "Tabell",
+      "addRow": "Rad",
+      "addColumn": "Kolonne",
+      "deleteRow": "Slett rad",
+      "deleteColumn": "Slett kolonne",
+      "headerRow": "Overskriftsrad",
+      "delete": "Slett tabellen"
+    },
+    "insert": {
+      "paragraph": {
+        "label": "Avsnitt",
+        "hint": "Vanlig tekst"
+      },
+      "heading": {
+        "label": "Overskrift",
+        "hint": "Ny del av prosedyren"
+      },
+      "subheading": {
+        "label": "Underoverskrift",
+        "hint": "Del av en del"
+      },
+      "bulletList": {
+        "label": "Punktliste",
+        "hint": "Punkter uten rekkefølge"
+      },
+      "orderedList": {
+        "label": "Nummerert liste",
+        "hint": "Steg i rekkefølge"
+      },
+      "calloutInfo": {
+        "label": "Merk",
+        "hint": "Nyttig å vite"
+      },
+      "calloutWarning": {
+        "label": "Viktig",
+        "hint": "Noe som må følges"
+      },
+      "calloutDanger": {
+        "label": "Fare",
+        "hint": "Fare for liv og helse"
+      },
+      "image": {
+        "label": "Bilde",
+        "hint": "Fra mobil eller PC"
+      },
+      "table": {
+        "label": "Tabell",
+        "hint": "Rader og kolonner"
+      },
+      "processMap": {
+        "label": "Prosesskart",
+        "hint": "Steg, beslutninger og hvem som gjør hva"
+      },
+      "reference": {
+        "label": "Henvisning",
+        "hint": "Lov, prosedyre, nettside eller vedlegg"
+      }
+    },
+    "placeholderWithoutFiles": "Skriv prosedyren her. Skriv / på en tom linje for overskrift, liste, tabell og mer.",
+    "referenceHintWithoutFiles": "Lov, prosedyre eller nettside"
+  },
+  "processEditor": {
+    "title": "Prosesskart",
+    "lead": "Steg for steg: hva som skjer, og hvem som gjør det.",
+    "kind": "Type for steg {number}",
+    "stepTitle": "Hva skjer",
+    "responsible": "Ansvarlig (valgfritt)",
+    "description": "Beskrivelse (valgfritt)",
+    "noTarget": "Ved nei, gå til",
+    "noTargetHint": "Ved ja går prosessen videre til neste steg.",
+    "noTargetNone": "Ingen, prosessen stopper",
+    "stepOption": "Steg {number}: {title}",
+    "untitled": "uten tittel",
+    "moveUp": "Flytt steg {number} opp",
+    "moveDown": "Flytt steg {number} ned",
+    "remove": "Fjern steg {number}",
+    "add": "Legg til steg",
+    "done": "Ferdig"
+  }
+}
