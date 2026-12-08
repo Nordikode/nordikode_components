@@ -1,6 +1,6 @@
 {
   "name": "@nordikode/components",
-  "version": "0.111.0",
+  "version": "0.117.0",
   "private": false,
   "repository": {
     "type": "git",
@@ -23,6 +23,7 @@
     "floor-plan.d.ts",
     "project-list.d.ts",
     "contacts.d.ts",
+    "procedure-document.d.ts",
     "style.css"
   ],
   "exports": {
@@ -54,6 +55,10 @@
       "types": "./contacts.d.ts",
       "import": "./dist/contacts.js"
     },
+    "./procedure-document": {
+      "types": "./procedure-document.d.ts",
+      "import": "./dist/procedure-document.js"
+    },
     "./style.css": "./style.css"
   },
   "publishConfig": {
@@ -74,6 +79,13 @@
   },
   "peerDependencies": {
     "@stripe/stripe-js": "^9.0.0",
+    "@tiptap/core": "^3.35.0",
+    "@tiptap/extension-table": "^3.35.0",
+    "@tiptap/extension-unique-id": "^3.35.0",
+    "@tiptap/extensions": "^3.35.0",
+    "@tiptap/pm": "^3.35.0",
+    "@tiptap/starter-kit": "^3.35.0",
+    "@tiptap/vue-3": "^3.35.0",
     "three": "^0.187.0",
     "vue": "^3.5.0",
     "vuetify": "^4.0.0"
@@ -83,6 +95,13 @@
     "@storybook/addon-docs": "^10.5.9",
     "@storybook/vue3-vite": "^10.5.9",
     "@stripe/stripe-js": "^9.17.0",
+    "@tiptap/core": "^3.35.0",
+    "@tiptap/extension-table": "^3.35.0",
+    "@tiptap/extension-unique-id": "^3.35.0",
+    "@tiptap/extensions": "^3.35.0",
+    "@tiptap/pm": "^3.35.0",
+    "@tiptap/starter-kit": "^3.35.0",
+    "@tiptap/vue-3": "^3.35.0",
     "@types/three": "^0.187.0",
     "@vitejs/plugin-vue": "^6.0.6",
     "@vue/tsconfig": "^0.9.1",
@@ -102,6 +121,27 @@
   },
   "peerDependenciesMeta": {
     "@stripe/stripe-js": {
+      "optional": true
+    },
+    "@tiptap/core": {
+      "optional": true
+    },
+    "@tiptap/extension-table": {
+      "optional": true
+    },
+    "@tiptap/extension-unique-id": {
+      "optional": true
+    },
+    "@tiptap/extensions": {
+      "optional": true
+    },
+    "@tiptap/pm": {
+      "optional": true
+    },
+    "@tiptap/starter-kit": {
+      "optional": true
+    },
+    "@tiptap/vue-3": {
       "optional": true
     },
     "three": {

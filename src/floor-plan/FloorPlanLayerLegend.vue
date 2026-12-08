@@ -10,6 +10,11 @@ import { fillFloorPlanText } from './textFiles'
  * layer the plan uses — its colour and the trade's name. With `toggle` each
  * entry is a button that hides or shows the layer (`update:hidden`), for a
  * page where the person reads the drawing; without it the legend is text.
+ * A legend that hides and shows says so (SIGN-2083): it is headed «Layers»,
+ * every entry carries an eye — open or crossed — and a hidden layer's name
+ * is struck through. Without them it read as a key to the colours, and
+ * nobody found that the layers could be switched off where the sketch is
+ * only looked at.
  * A plan without layers has no legend at all.
  *
  * The names of the trades are the platform's: the app passes them in
@@ -51,7 +56,8 @@ const flip = (key: string): void => {
 </script>
 
 <template>
-  <ul v-if="entries.length > 0" :aria-label="text.legend" class="layer-legend" :class="{ 'layer-legend--dense': dense }" data-testid="floor-plan-layer-legend">
+  <ul v-if="entries.length > 0" :aria-label="text.legend" class="layer-legend" :class="{ 'layer-legend--dense': dense, 'layer-legend--toggle': toggle }" data-testid="floor-plan-layer-legend">
+    <li v-if="toggle" aria-hidden="true" class="layer-legend__title">{{ text.panel.title }}</li>
     <li v-for="entry in entries" :key="entry.key" class="layer-legend__entry" :class="{ 'layer-legend__entry--hidden': entry.hidden }">
       <button
         v-if="toggle"
@@ -63,8 +69,9 @@ const flip = (key: string): void => {
         @click="flip(entry.key)"
       >
         <span aria-hidden="true" class="layer-legend__swatch" :style="{ background: entry.tone }" />
-        <span>{{ entry.name }}</span>
+        <span class="layer-legend__name">{{ entry.name }}</span>
         <span class="layer-legend__count">{{ entry.count }}</span>
+        <v-icon aria-hidden="true" class="layer-legend__eye" :icon="entry.hidden ? 'mdi-eye-off-outline' : 'mdi-eye-outline'" size="x-small" />
       </button>
       <template v-else>
         <span aria-hidden="true" class="layer-legend__swatch" :style="{ background: entry.tone }" />
@@ -110,7 +117,32 @@ const flip = (key: string): void => {
 }
 
 .layer-legend__entry--hidden {
-  opacity: 0.5;
+  opacity: 0.55;
+}
+
+.layer-legend__entry--hidden .layer-legend__name {
+  text-decoration: line-through;
+}
+
+.layer-legend__title {
+  align-items: center;
+  color: var(--nk-text-secondary);
+  display: inline-flex;
+  font-weight: 600;
+}
+
+.layer-legend__eye {
+  color: var(--nk-text-secondary);
+}
+
+/* A legend that hides and shows: each entry is plainly a button. */
+.layer-legend--toggle .layer-legend__button {
+  border: 1px solid var(--nk-surface-border);
+  padding: 0 var(--nk-space-unit);
+}
+
+.layer-legend--toggle .layer-legend__button:hover {
+  border-color: rgb(var(--v-theme-primary));
 }
 
 .layer-legend__swatch {

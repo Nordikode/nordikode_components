@@ -282,12 +282,45 @@ const coverOf = (row: ProjectListRow): ProjectListRow['cover'] =>
   white-space: nowrap;
 }
 
-/* One column on mobile. */
+/* Two columns on mobile (SIGN-1951): twice as many projects without scrolling.
+   The card is fitted to the narrow width, and every card in a row is equally
+   tall. */
 @media (max-width: 599.98px) {
   .nk-project-cards {
     gap: calc(var(--nk-space-unit) * 1.25);
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     padding: calc(var(--nk-space-unit) * 1.5);
+  }
+
+  .nk-project-card-body {
+    padding: calc(var(--nk-space-unit) * 1.25);
+  }
+
+  /* The title may use two lines on the narrow card, and always takes the
+     room of two, so the lines under it line up across the row. */
+  .nk-project-card-title {
+    -webkit-box-orient: vertical;
+    display: -webkit-box;
+    font-size: 0.875rem;
+    hyphens: auto;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    line-height: 1.25;
+    min-height: 2.5em;
+    overflow-wrap: break-word;
+    white-space: normal;
+  }
+
+  /* The time gets a line of its own under the status, so neither is cut to
+     nothing. */
+  .nk-project-card-footer {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: calc(var(--nk-space-unit) * 0.5);
+  }
+
+  .nk-project-card-chips {
+    max-width: 100%;
   }
 }
 </style>
