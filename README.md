@@ -115,6 +115,11 @@ flatene bruker `AppHeader` med de delte menyene.
   `title`, `description` og `actions`-slot; `size` `default` (primær-tonet ikonsirkel,
   hele flater/paneler) eller `compact` (dempet sirkel, «ingen treff» etter søk/filter).
   All tekst og alle handlinger kommer fra appen
+- `NkSkeleton` — formen på innholdet mens det hentes (SIGN-2085). Regelen: ukjent er
+  aldri det samme som tom — ingen tom-tekst, «opprett»-knapp, lås eller standardverdi
+  før svaret er kommet. `type` gir Vuetifys bein (`list-item-two-line@5`,
+  `table-row-divider@4`, `card`); uten `type` er det én strek i tekstlinjen med
+  `width`/`height`. `label` (fra appens i18n) leses opp; uten den er skeletonet pynt
 - `NkListPane` — det delte listepanelet i liste/detalj-flater (SIGN-1845): listen til
   venstre, det valgte til høyre. Hodet er tre rader og ikke mer — tittelraden (`title`,
   `#badge`, `#actions`), søkeraden (`v-model:search` + `searchPlaceholder`,
