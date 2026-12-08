@@ -1,0 +1,220 @@
+{
+  "common": {
+    "close": "Fermer",
+    "cancel": "Annuler",
+    "save": "Enregistrer"
+  },
+  "diff": {
+    "addedText": "ajouté : ",
+    "removedText": "supprimé : ",
+    "before": "Avant",
+    "now": "Maintenant",
+    "fold": {
+      "one": "{count} section inchangée",
+      "many": "{count} sections inchangées",
+      "other": "{count} sections inchangées"
+    },
+    "block": {
+      "added": "Nouveau",
+      "removed": "Supprimé",
+      "changed": "Modifié",
+      "moved": "Déplacé",
+      "movedChanged": "Déplacé et modifié"
+    },
+    "nested": {
+      "added": "Nouveau : ",
+      "removed": "Supprimé : ",
+      "changed": "Modifié : ",
+      "moved": "Déplacé : "
+    },
+    "row": {
+      "added": "Nouvelle ligne : ",
+      "removed": "Ligne supprimée : ",
+      "changed": "Ligne modifiée : ",
+      "moved": "Ligne déplacée : "
+    }
+  },
+  "callout": {
+    "tones": {
+      "info": "Remarque",
+      "warning": "Important",
+      "danger": "Danger"
+    }
+  },
+  "image": {
+    "missing": "L’image n’est plus disponible."
+  },
+  "table": {
+    "label": "Tableau"
+  },
+  "process": {
+    "label": "Logigramme",
+    "stepLabel": "{kind} {number} :",
+    "responsible": "Responsable :",
+    "yes": "Oui : passer à l’étape suivante",
+    "no": "Non : aller à l’étape {number} « {title} »",
+    "kinds": {
+      "step": "Étape",
+      "decision": "Décision",
+      "end": "Fin"
+    },
+    "diff": {
+      "added": "Nouvelle étape",
+      "removed": "Étape supprimée",
+      "changed": "Étape modifiée",
+      "moved": "Étape déplacée"
+    }
+  },
+  "reference": {
+    "kinds": {
+      "law": "Loi",
+      "procedure": "Procédure",
+      "url": "Lien",
+      "file": "Pièce jointe"
+    },
+    "kindNames": {
+      "law": "Loi et règlement",
+      "procedure": "Procédure",
+      "url": "Page web",
+      "file": "Pièce jointe"
+    },
+    "unavailable": "La procédure n’est pas publiée, ou elle est archivée.",
+    "newTitle": "Insérer une référence",
+    "editTitle": "Modifier la référence",
+    "kindLabel": "À quoi renvoie la référence",
+    "law": "Loi ou règlement",
+    "lawHint": "Son nom complet, sans abréviation.",
+    "section": "Article (facultatif)",
+    "sectionHint": "Tel qu’indiqué dans la loi.",
+    "lawUrl": "Lien vers la loi (facultatif)",
+    "procedure": "Procédure",
+    "noProcedures": "Aucune autre procédure pour l’instant.",
+    "procedureRequired": "Choisissez une procédure.",
+    "text": "Texte affiché",
+    "url": "Adresse",
+    "urlInvalid": "L’adresse doit commencer par https://.",
+    "urlRequired": "Saisissez l’adresse.",
+    "labelRequired": "Saisissez un texte.",
+    "chooseFile": "Choisir un fichier",
+    "replaceFile": "Remplacer le fichier",
+    "fileRequired": "Choisissez un fichier.",
+    "remove": "Retirer la référence",
+    "insert": "Insérer"
+  },
+  "link": {
+    "newTitle": "Ajouter un lien",
+    "editTitle": "Modifier le lien",
+    "address": "Adresse web ou e-mail",
+    "hint": "Par exemple une page web ou une adresse e-mail.",
+    "text": "Texte",
+    "required": "Saisissez une adresse.",
+    "invalid": "Cela ne ressemble ni à une adresse web ni à une adresse e-mail.",
+    "remove": "Retirer le lien"
+  },
+  "editor": {
+    "placeholder": "Rédigez la procédure ici. Tapez / sur une ligne vide pour un titre, une liste, une image, un tableau et plus encore.",
+    "contentLabel": "Le texte de la procédure",
+    "toolbar": "Mise en forme",
+    "undo": "Annuler",
+    "redo": "Rétablir",
+    "bold": "Gras",
+    "italic": "Italique",
+    "link": "Lien",
+    "callout": "Encadré",
+    "calloutKind": "Type d’encadré : {kind}. En choisir un autre",
+    "slashMenu": "Insérer",
+    "uploading": "Envoi de l’image…",
+    "uploadError": "Impossible d’envoyer le fichier.",
+    "caption": "Légende",
+    "alt": "Description pour les lecteurs d’écran",
+    "altHint": "Ce que montre l’image, pour ceux qui ne la voient pas.",
+    "removeImage": "Retirer l’image",
+    "removeProcessMap": "Retirer le logigramme",
+    "editProcessMap": "Modifier le logigramme",
+    "editReference": "Modifier la référence {label}",
+    "blocks": {
+      "image": "Image",
+      "processMap": "Logigramme"
+    },
+    "table": {
+      "toolbar": "Tableau",
+      "title": "Tableau",
+      "addRow": "Ligne",
+      "addColumn": "Colonne",
+      "deleteRow": "Supprimer la ligne",
+      "deleteColumn": "Supprimer la colonne",
+      "headerRow": "Ligne d’en-tête",
+      "delete": "Supprimer le tableau"
+    },
+    "insert": {
+      "paragraph": {
+        "label": "Paragraphe",
+        "hint": "Texte simple"
+      },
+      "heading": {
+        "label": "Titre",
+        "hint": "Une nouvelle partie de la procédure"
+      },
+      "subheading": {
+        "label": "Sous-titre",
+        "hint": "Une partie d’une partie"
+      },
+      "bulletList": {
+        "label": "Liste à puces",
+        "hint": "Des points sans ordre"
+      },
+      "orderedList": {
+        "label": "Liste numérotée",
+        "hint": "Des étapes dans l’ordre"
+      },
+      "calloutInfo": {
+        "label": "Remarque",
+        "hint": "Bon à savoir"
+      },
+      "calloutWarning": {
+        "label": "Important",
+        "hint": "Une consigne à respecter"
+      },
+      "calloutDanger": {
+        "label": "Danger",
+        "hint": "Danger pour la vie et la santé"
+      },
+      "image": {
+        "label": "Image",
+        "hint": "Depuis votre téléphone ou votre PC"
+      },
+      "table": {
+        "label": "Tableau",
+        "hint": "Lignes et colonnes"
+      },
+      "processMap": {
+        "label": "Logigramme",
+        "hint": "Étapes, décisions et qui fait quoi"
+      },
+      "reference": {
+        "label": "Référence",
+        "hint": "Loi, procédure, page web ou pièce jointe"
+      }
+    },
+    "placeholderWithoutFiles": "Rédigez la procédure ici. Tapez / sur une ligne vide pour un titre, une liste, un tableau et plus encore.",
+    "referenceHintWithoutFiles": "Loi, procédure ou page web"
+  },
+  "processEditor": {
+    "title": "Logigramme",
+    "lead": "Étape par étape : ce qui se passe, et qui le fait.",
+    "kind": "Type de l’étape {number}",
+    "stepTitle": "Ce qui se passe",
+    "responsible": "Responsable (facultatif)",
+    "description": "Description (facultatif)",
+    "noTarget": "Si non, aller à",
+    "noTargetHint": "Si oui, le processus passe à l’étape suivante.",
+    "noTargetNone": "Nulle part, le processus s’arrête",
+    "stepOption": "Étape {number} : {title}",
+    "untitled": "sans titre",
+    "moveUp": "Déplacer l’étape {number} vers le haut",
+    "moveDown": "Déplacer l’étape {number} vers le bas",
+    "remove": "Retirer l’étape {number}",
+    "add": "Ajouter une étape",
+    "done": "Terminé"
+  }
+}

@@ -1,0 +1,219 @@
+{
+  "common": {
+    "close": "Close",
+    "cancel": "Cancel",
+    "save": "Save"
+  },
+  "diff": {
+    "addedText": "added: ",
+    "removedText": "removed: ",
+    "before": "Before",
+    "now": "Now",
+    "fold": {
+      "one": "{count} unchanged section",
+      "other": "{count} unchanged sections"
+    },
+    "block": {
+      "added": "New",
+      "removed": "Removed",
+      "changed": "Changed",
+      "moved": "Moved",
+      "movedChanged": "Moved and changed"
+    },
+    "nested": {
+      "added": "New: ",
+      "removed": "Removed: ",
+      "changed": "Changed: ",
+      "moved": "Moved: "
+    },
+    "row": {
+      "added": "New row: ",
+      "removed": "Removed row: ",
+      "changed": "Changed row: ",
+      "moved": "Moved row: "
+    }
+  },
+  "callout": {
+    "tones": {
+      "info": "Note",
+      "warning": "Important",
+      "danger": "Danger"
+    }
+  },
+  "image": {
+    "missing": "The picture is no longer there."
+  },
+  "table": {
+    "label": "Table"
+  },
+  "process": {
+    "label": "Process map",
+    "stepLabel": "{kind} {number}:",
+    "responsible": "Responsible:",
+    "yes": "Yes: on to the next step",
+    "no": "No: go to step {number} «{title}»",
+    "kinds": {
+      "step": "Step",
+      "decision": "Decision",
+      "end": "End"
+    },
+    "diff": {
+      "added": "New step",
+      "removed": "Removed step",
+      "changed": "Changed step",
+      "moved": "Moved step"
+    }
+  },
+  "reference": {
+    "kinds": {
+      "law": "Law",
+      "procedure": "Procedure",
+      "url": "Link",
+      "file": "Attachment"
+    },
+    "kindNames": {
+      "law": "Law and regulation",
+      "procedure": "Procedure",
+      "url": "Web page",
+      "file": "Attachment"
+    },
+    "unavailable": "The procedure is not published, or it is archived.",
+    "newTitle": "Insert a reference",
+    "editTitle": "Edit the reference",
+    "kindLabel": "What the reference points to",
+    "law": "Law or regulation",
+    "lawHint": "Its full name, without abbreviations.",
+    "section": "Section (optional)",
+    "sectionHint": "As the law writes it.",
+    "lawUrl": "Link to the law (optional)",
+    "procedure": "Procedure",
+    "noProcedures": "No other procedures yet.",
+    "procedureRequired": "Choose a procedure.",
+    "text": "Text shown",
+    "url": "Address",
+    "urlInvalid": "The address must start with https://.",
+    "urlRequired": "Enter the address.",
+    "labelRequired": "Enter a text.",
+    "chooseFile": "Choose a file",
+    "replaceFile": "Replace the file",
+    "fileRequired": "Choose a file.",
+    "remove": "Remove the reference",
+    "insert": "Insert"
+  },
+  "link": {
+    "newTitle": "Add a link",
+    "editTitle": "Edit the link",
+    "address": "Web address or e-mail",
+    "hint": "For example a web page or an e-mail address.",
+    "text": "Text",
+    "required": "Enter an address.",
+    "invalid": "That does not look like a web address or an e-mail address.",
+    "remove": "Remove the link"
+  },
+  "editor": {
+    "placeholder": "Write the procedure here. Type / on an empty line for a heading, list, picture, table and more.",
+    "contentLabel": "The text of the procedure",
+    "toolbar": "Formatting",
+    "undo": "Undo",
+    "redo": "Redo",
+    "bold": "Bold",
+    "italic": "Italic",
+    "link": "Link",
+    "callout": "Highlighted box",
+    "calloutKind": "Kind of box: {kind}. Choose another",
+    "slashMenu": "Insert",
+    "uploading": "Uploading the picture…",
+    "uploadError": "Could not upload the file.",
+    "caption": "Caption",
+    "alt": "Description for screen readers",
+    "altHint": "What the picture shows, for those who cannot see it.",
+    "removeImage": "Remove the picture",
+    "removeProcessMap": "Remove the process map",
+    "editProcessMap": "Edit process map",
+    "editReference": "Edit the reference {label}",
+    "blocks": {
+      "image": "Picture",
+      "processMap": "Process map"
+    },
+    "table": {
+      "toolbar": "Table",
+      "title": "Table",
+      "addRow": "Row",
+      "addColumn": "Column",
+      "deleteRow": "Delete row",
+      "deleteColumn": "Delete column",
+      "headerRow": "Header row",
+      "delete": "Delete the table"
+    },
+    "insert": {
+      "paragraph": {
+        "label": "Paragraph",
+        "hint": "Plain text"
+      },
+      "heading": {
+        "label": "Heading",
+        "hint": "A new part of the procedure"
+      },
+      "subheading": {
+        "label": "Subheading",
+        "hint": "A part of a part"
+      },
+      "bulletList": {
+        "label": "Bulleted list",
+        "hint": "Points in no order"
+      },
+      "orderedList": {
+        "label": "Numbered list",
+        "hint": "Steps in order"
+      },
+      "calloutInfo": {
+        "label": "Note",
+        "hint": "Good to know"
+      },
+      "calloutWarning": {
+        "label": "Important",
+        "hint": "Something that must be followed"
+      },
+      "calloutDanger": {
+        "label": "Danger",
+        "hint": "Danger to life and health"
+      },
+      "image": {
+        "label": "Picture",
+        "hint": "From your phone or PC"
+      },
+      "table": {
+        "label": "Table",
+        "hint": "Rows and columns"
+      },
+      "processMap": {
+        "label": "Process map",
+        "hint": "Steps, decisions and who does what"
+      },
+      "reference": {
+        "label": "Reference",
+        "hint": "Law, procedure, web page or attachment"
+      }
+    },
+    "placeholderWithoutFiles": "Write the procedure here. Type / on an empty line for a heading, list, table and more.",
+    "referenceHintWithoutFiles": "Law, procedure or web page"
+  },
+  "processEditor": {
+    "title": "Process map",
+    "lead": "Step by step: what happens, and who does it.",
+    "kind": "Type of step {number}",
+    "stepTitle": "What happens",
+    "responsible": "Responsible (optional)",
+    "description": "Description (optional)",
+    "noTarget": "If no, go to",
+    "noTargetHint": "If yes, the process goes on to the next step.",
+    "noTargetNone": "Nowhere, the process stops",
+    "stepOption": "Step {number}: {title}",
+    "untitled": "untitled",
+    "moveUp": "Move step {number} up",
+    "moveDown": "Move step {number} down",
+    "remove": "Remove step {number}",
+    "add": "Add a step",
+    "done": "Done"
+  }
+}

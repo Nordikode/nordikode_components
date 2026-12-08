@@ -1,0 +1,219 @@
+{
+  "common": {
+    "close": "Stäng",
+    "cancel": "Avbryt",
+    "save": "Spara"
+  },
+  "diff": {
+    "addedText": "tillagt: ",
+    "removedText": "borttaget: ",
+    "before": "Före",
+    "now": "Nu",
+    "fold": {
+      "one": "{count} oförändrat avsnitt",
+      "other": "{count} oförändrade avsnitt"
+    },
+    "block": {
+      "added": "Nytt",
+      "removed": "Borttaget",
+      "changed": "Ändrat",
+      "moved": "Flyttat",
+      "movedChanged": "Flyttat och ändrat"
+    },
+    "nested": {
+      "added": "Nytt: ",
+      "removed": "Borttaget: ",
+      "changed": "Ändrat: ",
+      "moved": "Flyttat: "
+    },
+    "row": {
+      "added": "Ny rad: ",
+      "removed": "Borttagen rad: ",
+      "changed": "Ändrad rad: ",
+      "moved": "Flyttad rad: "
+    }
+  },
+  "callout": {
+    "tones": {
+      "info": "Obs",
+      "warning": "Viktigt",
+      "danger": "Fara"
+    }
+  },
+  "image": {
+    "missing": "Bilden finns inte längre."
+  },
+  "table": {
+    "label": "Tabell"
+  },
+  "process": {
+    "label": "Processkarta",
+    "stepLabel": "{kind} {number}:",
+    "responsible": "Ansvarig:",
+    "yes": "Ja: vidare till nästa steg",
+    "no": "Nej: gå till steg {number} «{title}»",
+    "kinds": {
+      "step": "Steg",
+      "decision": "Beslut",
+      "end": "Slut"
+    },
+    "diff": {
+      "added": "Nytt steg",
+      "removed": "Borttaget steg",
+      "changed": "Ändrat steg",
+      "moved": "Flyttat steg"
+    }
+  },
+  "reference": {
+    "kinds": {
+      "law": "Lag",
+      "procedure": "Rutin",
+      "url": "Länk",
+      "file": "Bilaga"
+    },
+    "kindNames": {
+      "law": "Lag och föreskrift",
+      "procedure": "Rutin",
+      "url": "Webbsida",
+      "file": "Bilaga"
+    },
+    "unavailable": "Rutinen är inte publicerad, eller så är den arkiverad.",
+    "newTitle": "Infoga en hänvisning",
+    "editTitle": "Redigera hänvisningen",
+    "kindLabel": "Vad hänvisningen pekar på",
+    "law": "Lag eller föreskrift",
+    "lawHint": "Hela namnet, utan förkortningar.",
+    "section": "Paragraf (valfritt)",
+    "sectionHint": "Som lagen skriver det.",
+    "lawUrl": "Länk till lagen (valfritt)",
+    "procedure": "Rutin",
+    "noProcedures": "Inga andra rutiner ännu.",
+    "procedureRequired": "Välj en rutin.",
+    "text": "Text som visas",
+    "url": "Adress",
+    "urlInvalid": "Adressen måste börja med https://.",
+    "urlRequired": "Skriv in adressen.",
+    "labelRequired": "Skriv in en text.",
+    "chooseFile": "Välj en fil",
+    "replaceFile": "Byt fil",
+    "fileRequired": "Välj en fil.",
+    "remove": "Ta bort hänvisningen",
+    "insert": "Infoga"
+  },
+  "link": {
+    "newTitle": "Lägg till en länk",
+    "editTitle": "Redigera länken",
+    "address": "Webbadress eller e-post",
+    "hint": "Till exempel en webbsida eller en e-postadress.",
+    "text": "Text",
+    "required": "Skriv in en adress.",
+    "invalid": "Det ser inte ut som en webbadress eller en e-postadress.",
+    "remove": "Ta bort länken"
+  },
+  "editor": {
+    "placeholder": "Skriv rutinen här. Skriv / på en tom rad för rubrik, lista, bild, tabell och mer.",
+    "contentLabel": "Rutinens text",
+    "toolbar": "Formatering",
+    "undo": "Ångra",
+    "redo": "Gör om",
+    "bold": "Fet",
+    "italic": "Kursiv",
+    "link": "Länk",
+    "callout": "Framhävd ruta",
+    "calloutKind": "Typ av ruta: {kind}. Välj en annan",
+    "slashMenu": "Infoga",
+    "uploading": "Laddar upp bilden…",
+    "uploadError": "Kunde inte ladda upp filen.",
+    "caption": "Bildtext",
+    "alt": "Beskrivning för skärmläsare",
+    "altHint": "Vad bilden visar, för dem som inte kan se den.",
+    "removeImage": "Ta bort bilden",
+    "removeProcessMap": "Ta bort processkartan",
+    "editProcessMap": "Redigera processkarta",
+    "editReference": "Redigera hänvisningen {label}",
+    "blocks": {
+      "image": "Bild",
+      "processMap": "Processkarta"
+    },
+    "table": {
+      "toolbar": "Tabell",
+      "title": "Tabell",
+      "addRow": "Rad",
+      "addColumn": "Kolumn",
+      "deleteRow": "Ta bort rad",
+      "deleteColumn": "Ta bort kolumn",
+      "headerRow": "Rubrikrad",
+      "delete": "Ta bort tabellen"
+    },
+    "insert": {
+      "paragraph": {
+        "label": "Stycke",
+        "hint": "Vanlig text"
+      },
+      "heading": {
+        "label": "Rubrik",
+        "hint": "En ny del av rutinen"
+      },
+      "subheading": {
+        "label": "Underrubrik",
+        "hint": "En del av en del"
+      },
+      "bulletList": {
+        "label": "Punktlista",
+        "hint": "Punkter utan ordning"
+      },
+      "orderedList": {
+        "label": "Numrerad lista",
+        "hint": "Steg i ordning"
+      },
+      "calloutInfo": {
+        "label": "Obs",
+        "hint": "Bra att veta"
+      },
+      "calloutWarning": {
+        "label": "Viktigt",
+        "hint": "Något som måste följas"
+      },
+      "calloutDanger": {
+        "label": "Fara",
+        "hint": "Fara för liv och hälsa"
+      },
+      "image": {
+        "label": "Bild",
+        "hint": "Från mobilen eller datorn"
+      },
+      "table": {
+        "label": "Tabell",
+        "hint": "Rader och kolumner"
+      },
+      "processMap": {
+        "label": "Processkarta",
+        "hint": "Steg, beslut och vem som gör vad"
+      },
+      "reference": {
+        "label": "Hänvisning",
+        "hint": "Lag, rutin, webbsida eller bilaga"
+      }
+    },
+    "placeholderWithoutFiles": "Skriv rutinen här. Skriv / på en tom rad för rubrik, lista, tabell och mer.",
+    "referenceHintWithoutFiles": "Lag, rutin eller webbsida"
+  },
+  "processEditor": {
+    "title": "Processkarta",
+    "lead": "Steg för steg: vad som händer, och vem som gör det.",
+    "kind": "Typ för steg {number}",
+    "stepTitle": "Vad händer",
+    "responsible": "Ansvarig (valfritt)",
+    "description": "Beskrivning (valfritt)",
+    "noTarget": "Om nej, gå till",
+    "noTargetHint": "Om ja går processen vidare till nästa steg.",
+    "noTargetNone": "Ingenstans, processen stannar",
+    "stepOption": "Steg {number}: {title}",
+    "untitled": "utan titel",
+    "moveUp": "Flytta steg {number} uppåt",
+    "moveDown": "Flytta steg {number} nedåt",
+    "remove": "Ta bort steg {number}",
+    "add": "Lägg till ett steg",
+    "done": "Klar"
+  }
+}
