@@ -4,22 +4,22 @@ import { EditorContent, useEditor } from '@tiptap/vue-3'
 import type { Editor } from '@tiptap/core'
 import './procedureDocument.css'
 import LinkDialog from './LinkDialog.vue'
-import ProcessMapDialog from './ProcessMapDialog.vue'
 import ReferenceDialog from './ReferenceDialog.vue'
 import { provideProcedureDocumentContext } from './documentContext'
 import { provideEditorActions } from './editorActions'
 import { procedureExtensions, sliceWithoutFiles } from './extensions'
 import { prepareImage } from './imageResize'
+import { freshStep, requestEditing } from './processMapDraft'
 import { editorNodeViews } from './nodeViews'
 import { INSERT_ITEMS, filterInsertItems, slashQueryAt, type InsertItem, type InsertKind, type SlashQuery } from './slashMenu'
 import {
   asDocument,
+  newBlockId,
   type ProcedureDocument,
   type ProcedureDocumentAsset,
   type ProcedureDocumentProcedureOption,
   type ProcedureDocumentReferenceTarget,
   type ProcedureDocumentUpload,
-  type ProcessStep,
   type ReferenceAttrs,
 } from './types'
 import { cleanWordHtml, isWordHtml } from './wordPaste'
@@ -34,9 +34,14 @@ import { cleanWordHtml, isWordHtml } from './wordPaste'
  *
  * The page owns the draft: the editor reports every change and never saves
  * by itself. It stores files only through `upload`, which the app gives
- * (Proof: the procedure's files). Without `upload` the editor offers no
- * picture and no attachment at all — no button, no «/» item, nothing from
- * a paste or a drop (Backoffice's procedure templates have no files).
+ * (Proof: the procedure's files; Backoffice: the template's). Without
+ * `upload` the editor offers no picture and no attachment at all — no
+ * button, no «/» item, nothing from a paste or a drop.
+ *
+ * A process map is edited in place, in its own block (the design review
+ * 08.12.2026). The toolbar stands over the sheet, or in a band the page
+ * names with `toolbarTarget` (Proof: under the top bar, above the panel and
+ * the sheet).
  */
 const props = withDefaults(
   defineProps<{
@@ -52,8 +57,14 @@ const props = withDefaults(
     locale?: string | null
     /** Stores a picture or an attached file and answers with the file as the document points at it. */
     upload?: ProcedureDocumentUpload | null
+    /**
+     * Where the toolbar goes, as a selector: a band the page has under its
+     * top bar, above the panel and the sheet. Left out, it stands over the
+     * sheet.
+     */
+    toolbarTarget?: string | null
   }>(),
-  { assets: () => [], references: () => [], procedures: () => [], locale: null, upload: null },
+  { assets: () => [], references: () => [], procedures: () => [], locale: null, upload: null, toolbarTarget: null },
 )
 
 const emit = defineEmits<{
@@ -238,9 +249,13 @@ const insert = (kind: InsertKind): void => {
     case 'table':
       run((chain) => chain.insertTable({ rows: 3, cols: 3, withHeaderRow: true }))
       break
-    case 'processMap':
-      openProcessMap([], (steps) => run((chain) => chain.insertContent({ type: 'processMap', attrs: { steps } })))
+    case 'processMap': {
+      // Edited in place: the new map opens ready to edit, with one step to start from.
+      const id = newBlockId()
+      requestEditing(id)
+      run((chain) => chain.insertContent({ type: 'processMap', attrs: { id, steps: [freshStep(texts.value.processEditor.firstStep)] } }))
       break
+    }
     case 'reference':
       openReference(null, (attrs) => run((chain) => chain.insertContent([{ type: 'reference', attrs }, { type: 'text', text: ' ' }])))
       break
@@ -397,17 +412,7 @@ const saveLink = ({ href, text }: { href: string; text: string }): void => {
 
 const removeLink = (): void => run((chain) => chain.extendMarkRange('link').unsetLink())
 
-/* ---------- process maps and references (asked for by blocks too) ---------- */
-
-const processOpen = ref(false)
-const processSteps = ref<ProcessStep[]>([])
-let processSave: ((steps: ProcessStep[]) => void) | null = null
-
-const openProcessMap = (steps: ProcessStep[], save: (steps: ProcessStep[]) => void): void => {
-  processSteps.value = steps
-  processSave = save
-  processOpen.value = true
-}
+/* ---------- references (asked for by blocks too) ---------- */
 
 const referenceOpen = ref(false)
 const referenceEdited = ref<ReferenceAttrs | null>(null)
@@ -445,20 +450,26 @@ const uploadReferenceFile = async (file: File, done: (asset: { id: string; name:
   }
 }
 
-/** What the dialogs answer goes to the block that asked. */
-const saveProcessMap = (steps: ProcessStep[]): void => processSave?.(steps)
+/** What the dialog answers goes to the block that asked. */
 const saveReference = (attrs: ReferenceAttrs): void => referenceSave?.(attrs)
 const removeReference = (): void => referenceRemove?.()
 
 provideEditorActions({
-  editProcessMap: (steps, save) => openProcessMap(steps, save),
   editReference: (attrs, save, remove) => openReference(attrs, save, remove),
 })
 
 /* ---------- the toolbar's keys ---------- */
 
-/** Arrow keys move between a toolbar's buttons (WAI-ARIA toolbar); listened for once, on the editor. */
+/**
+ * Arrow keys move between a toolbar's buttons (WAI-ARIA toolbar): listened
+ * for on the editor, and on the toolbar itself when it stands in the page's
+ * band (outside the editor). A key handled once is not handled again.
+ */
 const onToolbarKey = (event: KeyboardEvent): void => {
+  if (event.defaultPrevented) {
+    return
+  }
+
   if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight' && event.key !== 'Home' && event.key !== 'End') {
     return
   }
@@ -495,7 +506,14 @@ defineExpose({ focus, undo, redo, canUndo, canRedo })
 
 <template>
   <div ref="surface" class="procedure-editor">
-    <div :aria-label="texts.editor.toolbar" class="procedure-editor__toolbar" role="toolbar">
+    <Teleport defer :disabled="!props.toolbarTarget" :to="props.toolbarTarget || 'body'">
+    <div
+      :aria-label="texts.editor.toolbar"
+      :class="['procedure-editor__toolbar', { 'procedure-editor__toolbar--band': props.toolbarTarget }]"
+      data-testid="editor-toolbar"
+      role="toolbar"
+      @keydown="onToolbarKey"
+    >
       <div class="procedure-editor__group">
         <v-menu location="bottom start">
           <template #activator="{ props: menuProps }">
@@ -535,6 +553,7 @@ defineExpose({ focus, undo, redo, canUndo, canRedo })
         </v-menu>
       </div>
     </div>
+    </Teleport>
 
     <!-- Inside a table: rows, columns and the header row. -->
     <div v-if="inTable" :aria-label="texts.editor.table.toolbar" class="procedure-editor__toolbar procedure-editor__toolbar--table" role="toolbar">
@@ -550,6 +569,8 @@ defineExpose({ focus, undo, redo, canUndo, canRedo })
     <article class="procedure-sheet procedure-editor__sheet">
       <slot name="head" />
       <EditorContent class="procedure-editor__surface" data-testid="procedure-editor" :editor="editor" />
+      <!-- Always there, under the text: how to insert, paste and upload. -->
+      <p class="procedure-editor__hint" data-testid="editor-hint">{{ canUpload ? texts.editor.hint : texts.editor.hintWithoutFiles }}</p>
     </article>
 
     <!-- The «/» menu, under the line it was typed on. -->
@@ -586,7 +607,6 @@ defineExpose({ focus, undo, redo, canUndo, canRedo })
     <input v-if="canUpload" ref="imageInput" accept="image/png,image/jpeg,image/webp" :aria-label="texts.editor.insert.image.label" class="d-sr-only" multiple tabindex="-1" type="file" @change="onImageChosen" />
 
     <LinkDialog v-model="linkOpen" :has-selection="linkHasSelection" :href="linkHref" @remove="removeLink" @save="saveLink" />
-    <ProcessMapDialog v-model="processOpen" :steps="processSteps" @save="saveProcessMap" />
     <ReferenceDialog
       v-model="referenceOpen"
       :allow-files="canUpload"
@@ -838,5 +858,34 @@ defineExpose({ focus, undo, redo, canUndo, canRedo })
     scrollbar-width: none;
   }
 
+}
+
+/* The band under the page's top bar: full width, a hairline under it, sideways on a narrow screen. */
+.procedure-editor__toolbar--band {
+  border: 0;
+  border-radius: 0;
+  flex-wrap: nowrap;
+  margin: 0;
+  max-width: none;
+  overflow-x: auto;
+  padding: calc(var(--nk-space-unit) * 0.5) calc(var(--nk-space-unit) * 2);
+  position: static;
+  scrollbar-width: none;
+}
+
+.procedure-editor__toolbar--band::-webkit-scrollbar {
+  display: none;
+}
+
+.procedure-editor__toolbar--band > * {
+  flex: none;
+}
+
+.procedure-editor__hint {
+  border-top: 1px solid var(--nk-surface-border);
+  color: var(--nk-text-secondary);
+  font-size: var(--nk-text-label);
+  margin: calc(var(--nk-space-unit) * 3) 0 0;
+  padding-top: calc(var(--nk-space-unit) * 1.5);
 }
 </style>

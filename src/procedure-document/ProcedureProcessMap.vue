@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import NkStatusChip from '../components/NkStatusChip.vue'
+import type { NkStatusChipTone } from '../types/NkStatusChipTone'
 import { useProcedureDocumentContext } from './documentContext'
 import { fillProcedureDocumentText } from './procedureDocumentTexts'
 import type { ProcessStep } from './types'
@@ -35,6 +37,8 @@ const noTargetOf = (step: ProcessStep): { number: number; title: string; id: str
 }
 
 const diffTone = (step: ProcessStep): string | null => (step.diff ? `is-${step.diff}` : null)
+/** The step's tag in the comparison's tones: a visible word, never colour alone. */
+const TAG_TONES: Record<string, NkStatusChipTone> = { added: 'success', removed: 'error', changed: 'neutral', moved: 'neutral' }
 </script>
 
 <template>
@@ -46,7 +50,7 @@ const diffTone = (step: ProcessStep): string | null => (step.diff ? `is-${step.d
       </span>
 
       <div class="procedure-process__box">
-        <span v-if="step.diff" class="procedure-process__tag">{{ texts.process.diff[step.diff] }}</span>
+        <NkStatusChip v-if="step.diff" class="procedure-process__tag" :label="texts.process.diff[step.diff]" size="sm" :tone="TAG_TONES[step.diff] ?? 'neutral'" />
         <span class="d-sr-only">{{ fillProcedureDocumentText(texts.process.stepLabel, { kind: kindWord(step), number: index + 1 }) }}</span>
 
         <p class="procedure-process__title">
