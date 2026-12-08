@@ -1,0 +1,221 @@
+{
+  "common": {
+    "close": "Zamknij",
+    "cancel": "Anuluj",
+    "save": "Zapisz"
+  },
+  "diff": {
+    "addedText": "dodano: ",
+    "removedText": "usunięto: ",
+    "before": "Wcześniej",
+    "now": "Teraz",
+    "fold": {
+      "one": "{count} niezmieniony fragment",
+      "few": "{count} niezmienione fragmenty",
+      "many": "{count} niezmienionych fragmentów",
+      "other": "{count} niezmienionego fragmentu"
+    },
+    "block": {
+      "added": "Dodano",
+      "removed": "Usunięto",
+      "changed": "Zmieniono",
+      "moved": "Przeniesiono",
+      "movedChanged": "Przeniesiono i zmieniono"
+    },
+    "nested": {
+      "added": "Dodano: ",
+      "removed": "Usunięto: ",
+      "changed": "Zmieniono: ",
+      "moved": "Przeniesiono: "
+    },
+    "row": {
+      "added": "Nowy wiersz: ",
+      "removed": "Usunięty wiersz: ",
+      "changed": "Zmieniony wiersz: ",
+      "moved": "Przeniesiony wiersz: "
+    }
+  },
+  "callout": {
+    "tones": {
+      "info": "Uwaga",
+      "warning": "Ważne",
+      "danger": "Niebezpieczeństwo"
+    }
+  },
+  "image": {
+    "missing": "Tego obrazu już nie ma."
+  },
+  "table": {
+    "label": "Tabela"
+  },
+  "process": {
+    "label": "Mapa procesu",
+    "stepLabel": "{kind} {number}:",
+    "responsible": "Odpowiedzialny:",
+    "yes": "Tak: przejdź do następnego kroku",
+    "no": "Nie: przejdź do kroku {number} „{title}”",
+    "kinds": {
+      "step": "Krok",
+      "decision": "Decyzja",
+      "end": "Koniec"
+    },
+    "diff": {
+      "added": "Nowy krok",
+      "removed": "Usunięty krok",
+      "changed": "Zmieniony krok",
+      "moved": "Przeniesiony krok"
+    }
+  },
+  "reference": {
+    "kinds": {
+      "law": "Przepis",
+      "procedure": "Procedura",
+      "url": "Link",
+      "file": "Załącznik"
+    },
+    "kindNames": {
+      "law": "Przepisy prawa",
+      "procedure": "Procedura",
+      "url": "Strona internetowa",
+      "file": "Załącznik"
+    },
+    "unavailable": "Procedura nie jest opublikowana albo została zarchiwizowana.",
+    "newTitle": "Wstaw odwołanie",
+    "editTitle": "Edytuj odwołanie",
+    "kindLabel": "Na co wskazuje odwołanie",
+    "law": "Ustawa lub rozporządzenie",
+    "lawHint": "Pełna nazwa, bez skrótów.",
+    "section": "Artykuł lub paragraf (opcjonalnie)",
+    "sectionHint": "Tak, jak zapisano w przepisie.",
+    "lawUrl": "Link do przepisu (opcjonalnie)",
+    "procedure": "Procedura",
+    "noProcedures": "Nie ma jeszcze innych procedur.",
+    "procedureRequired": "Wybierz procedurę.",
+    "text": "Wyświetlany tekst",
+    "url": "Adres",
+    "urlInvalid": "Adres musi zaczynać się od https://.",
+    "urlRequired": "Wpisz adres.",
+    "labelRequired": "Wpisz tekst.",
+    "chooseFile": "Wybierz plik",
+    "replaceFile": "Zmień plik",
+    "fileRequired": "Wybierz plik.",
+    "remove": "Usuń odwołanie",
+    "insert": "Wstaw"
+  },
+  "link": {
+    "newTitle": "Dodaj link",
+    "editTitle": "Edytuj link",
+    "address": "Adres internetowy lub e-mail",
+    "hint": "Na przykład strona internetowa albo adres e-mail.",
+    "text": "Tekst",
+    "required": "Wpisz adres.",
+    "invalid": "To nie wygląda na adres internetowy ani adres e-mail.",
+    "remove": "Usuń link"
+  },
+  "editor": {
+    "placeholder": "Napisz tutaj procedurę. Wpisz / w pustym wierszu, aby wstawić nagłówek, listę, obraz, tabelę i nie tylko.",
+    "contentLabel": "Tekst procedury",
+    "toolbar": "Formatowanie",
+    "undo": "Cofnij",
+    "redo": "Ponów",
+    "bold": "Pogrubienie",
+    "italic": "Kursywa",
+    "link": "Link",
+    "callout": "Wyróżniona ramka",
+    "calloutKind": "Rodzaj ramki: {kind}. Wybierz inny",
+    "slashMenu": "Wstaw",
+    "uploading": "Przesyłanie obrazu…",
+    "uploadError": "Nie udało się przesłać pliku.",
+    "caption": "Podpis",
+    "alt": "Opis dla czytników ekranu",
+    "altHint": "Co przedstawia obraz, dla osób, które go nie widzą.",
+    "removeImage": "Usuń obraz",
+    "removeProcessMap": "Usuń mapę procesu",
+    "editProcessMap": "Edytuj mapę procesu",
+    "editReference": "Edytuj odwołanie {label}",
+    "blocks": {
+      "image": "Obraz",
+      "processMap": "Mapa procesu"
+    },
+    "table": {
+      "toolbar": "Tabela",
+      "title": "Tabela",
+      "addRow": "Wiersz",
+      "addColumn": "Kolumna",
+      "deleteRow": "Usuń wiersz",
+      "deleteColumn": "Usuń kolumnę",
+      "headerRow": "Wiersz nagłówka",
+      "delete": "Usuń tabelę"
+    },
+    "insert": {
+      "paragraph": {
+        "label": "Akapit",
+        "hint": "Zwykły tekst"
+      },
+      "heading": {
+        "label": "Nagłówek",
+        "hint": "Nowa część procedury"
+      },
+      "subheading": {
+        "label": "Podnagłówek",
+        "hint": "Część części"
+      },
+      "bulletList": {
+        "label": "Lista punktowana",
+        "hint": "Punkty w dowolnej kolejności"
+      },
+      "orderedList": {
+        "label": "Lista numerowana",
+        "hint": "Kroki po kolei"
+      },
+      "calloutInfo": {
+        "label": "Uwaga",
+        "hint": "Warto wiedzieć"
+      },
+      "calloutWarning": {
+        "label": "Ważne",
+        "hint": "Coś, czego trzeba przestrzegać"
+      },
+      "calloutDanger": {
+        "label": "Niebezpieczeństwo",
+        "hint": "Zagrożenie dla życia i zdrowia"
+      },
+      "image": {
+        "label": "Obraz",
+        "hint": "Z telefonu lub komputera"
+      },
+      "table": {
+        "label": "Tabela",
+        "hint": "Wiersze i kolumny"
+      },
+      "processMap": {
+        "label": "Mapa procesu",
+        "hint": "Kroki, decyzje i kto co robi"
+      },
+      "reference": {
+        "label": "Odwołanie",
+        "hint": "Przepis, procedura, strona internetowa lub załącznik"
+      }
+    },
+    "placeholderWithoutFiles": "Napisz tutaj procedurę. Wpisz / w pustym wierszu, aby wstawić nagłówek, listę, tabelę i nie tylko.",
+    "referenceHintWithoutFiles": "Przepis, procedura lub strona internetowa"
+  },
+  "processEditor": {
+    "title": "Mapa procesu",
+    "lead": "Krok po kroku: co się dzieje i kto to robi.",
+    "kind": "Rodzaj kroku {number}",
+    "stepTitle": "Co się dzieje",
+    "responsible": "Odpowiedzialny (opcjonalnie)",
+    "description": "Opis (opcjonalnie)",
+    "noTarget": "Jeśli nie, przejdź do",
+    "noTargetHint": "Jeśli tak, proces przechodzi do następnego kroku.",
+    "noTargetNone": "Donikąd, proces się zatrzymuje",
+    "stepOption": "Krok {number}: {title}",
+    "untitled": "bez tytułu",
+    "moveUp": "Przenieś krok {number} w górę",
+    "moveDown": "Przenieś krok {number} w dół",
+    "remove": "Usuń krok {number}",
+    "add": "Dodaj krok",
+    "done": "Gotowe"
+  }
+}

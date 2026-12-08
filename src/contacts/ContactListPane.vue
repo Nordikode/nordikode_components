@@ -147,7 +147,9 @@ const shownEmptyText = computed(
     </template>
 
     <div v-if="showContacts" class="panel-count-row">
-      <span class="panel-count">{{ fillContactText(texts.list.countOf, { count: contacts.length, total: meta?.total ?? contacts.length }) }}</span>
+      <!-- Antallet er ukjent til første svar (SIGN-2085): aldri «0 av 0» mens lista hentes. -->
+      <span v-if="meta === null && loading" aria-hidden="true" class="panel-count panel-count--pending" />
+      <span v-else class="panel-count">{{ fillContactText(texts.list.countOf, { count: contacts.length, total: meta?.total ?? contacts.length }) }}</span>
       <button class="panel-sort" type="button" @click="emit('toggleSort')">
         {{ texts.list.sort }}
         <v-icon :icon="sortAscending ? 'mdi-arrow-down' : 'mdi-arrow-up'" size="13" />
@@ -355,6 +357,11 @@ const shownEmptyText = computed(
   align-items: center;
   justify-content: space-between;
   padding: 0 20px 8px;
+}
+
+/* Plassen til antallet holdes av til første svar (SIGN-2085). */
+.panel-count--pending {
+  min-height: 1em;
 }
 
 .panel-count {
