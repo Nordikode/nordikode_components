@@ -1,0 +1,141 @@
+{
+  "camera": {
+    "title": "Kamera",
+    "close": "Lukk kameraet",
+    "done": "Ferdig",
+    "notNow": "Ikke nå",
+    "viewfinder": "Kamerabildet",
+    "shutter": "Ta bilde",
+    "gallery": "Galleri",
+    "flip": "Snu",
+    "chooseFiles": "Velg bilder eller filer",
+    "takePhotos": "Ta bilder nå",
+    "keep": "Behold bildet",
+    "empty": "Ingen bilder ennå",
+    "count": {
+      "one": "{count} bilde",
+      "other": "{count} bilder"
+    },
+    "shotsLabel": "Bildene dine",
+    "shot": "Bilde {n}. {status}",
+    "removeShot": "Fjern bilde {n}",
+    "status": {
+      "checking": "Sjekkes",
+      "ok": "Mottatt",
+      "retake": "Bør tas på nytt",
+      "uploading": "Lastes opp",
+      "uploaded": "Lastet opp",
+      "good": "Ser bra ut"
+    },
+    "edit": {
+      "label": "Marker på det siste bildet",
+      "pen": "Tegn",
+      "arrow": "Pil",
+      "text": "Tekst",
+      "blur": "Sladd"
+    },
+    "voice": {
+      "mute": "Skru av opplesningen",
+      "unmute": "Skru på opplesningen"
+    },
+    "device": {
+      "blurry": "Dette bildet ble litt uskarpt. Kan du ta et nytt?",
+      "dark": "Dette bildet ble litt mørkt. Kan du ta et nytt med mer lys?",
+      "bright": "Dette bildet ble veldig lyst. Kan du ta et nytt uten motlys?"
+    },
+    "video": {
+      "modeLabel": "Bilde eller video",
+      "modePhoto": "Bilde",
+      "modeVideo": "Video",
+      "record": "Start opptak",
+      "stop": "Stopp opptak",
+      "timer": "Opptak: {elapsed} av {max}",
+      "notRecordingYet": "Tar ikke opp ennå",
+      "tapToStart": "Trykk for å starte",
+      "othersLabel": "Andre måter å vise jobben på",
+      "takePhotos": "Ta bilder",
+      "upload": "Last opp",
+      "later": "Senere",
+      "shot": "Video. {status}",
+      "remove": "Fjern videoen",
+      "count": "Video",
+      "countWithPhotos": {
+        "one": "Video og {count} bilde",
+        "other": "Video og {count} bilder"
+      },
+      "tooShort": "Opptaket ble veldig kort. Vil du prøve en gang til?",
+      "limitReached": "Opptaket stoppet ved {limit}. Du kan ta ett til, eller trykke Ferdig."
+    }
+  },
+  "photoEditor": {
+    "title": "Rediger bildet",
+    "loading": "Åpner bildet…",
+    "canvas": "Bildet du redigerer. Tegn med fingeren.",
+    "skip": "Hopp over",
+    "use": "Bruk bildet",
+    "undo": "Angre",
+    "remove": "Fjern",
+    "trash": "Slipp for å fjerne",
+    "toolsLabel": "Verktøy",
+    "tools": {
+      "pen": "Tegn",
+      "text": "Tekst",
+      "emoji": "Emoji og merkelapper",
+      "blur": "Sladd",
+      "crop": "Beskjær"
+    },
+    "drawKinds": {
+      "free": "Fri tegning",
+      "arrow": "Pil",
+      "ring": "Runding",
+      "rect": "Firkant"
+    },
+    "colors": {
+      "white": "Hvit",
+      "black": "Svart",
+      "red": "Rød",
+      "yellow": "Gul",
+      "green": "Grønn",
+      "blue": "Blå"
+    },
+    "sizes": {
+      "thin": "Tynn strek",
+      "medium": "Middels strek",
+      "thick": "Tykk strek"
+    },
+    "blurSizes": {
+      "narrow": "Smal sladd",
+      "wide": "Bred sladd"
+    },
+    "crop": {
+      "rotate": "Roter",
+      "reset": "Tilbakestill",
+      "done": "Ferdig"
+    },
+    "text": {
+      "done": "Ferdig",
+      "placeholder": "Skriv her",
+      "input": "Tekst på bildet",
+      "styleLabel": "Tekststil",
+      "styles": {
+        "bar": "Klassisk",
+        "big": "Stor tekst",
+        "pill": "Etikett"
+      }
+    },
+    "sheet": {
+      "labels": "Merkelapper",
+      "emoji": "Emoji",
+      "close": "Lukk"
+    },
+    "labels": {
+      "here": "Her!",
+      "leak": "Lekkasje",
+      "replace": "Skal byttes",
+      "paint": "Skal males",
+      "damp": "Fukt?",
+      "dontTouch": "Ikke rør",
+      "old": "Gammel"
+    }
+  }
+}

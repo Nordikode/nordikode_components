@@ -48,6 +48,10 @@ export default defineConfig({
         'procedure-document/model': resolve(__dirname, 'src/procedure-document/model.ts'),
         'procedure-document/view': resolve(__dirname, 'src/procedure-document/view.ts'),
         'procedure-document/editor': resolve(__dirname, 'src/procedure-document/editor.ts'),
+        // The camera and the photo editor (SIGN-2195): one full-screen camera with
+        // the phone's sharpness check, video and the photo editor, from Sign's
+        // customer intake, for every app where a photo is taken (Proof, Sign).
+        camera: resolve(__dirname, 'src/camera/index.ts'),
       },
       formats: ['es'],
       fileName: (_format, entryName) => `${entryName}.js`,

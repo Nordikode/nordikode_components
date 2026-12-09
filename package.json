@@ -1,6 +1,6 @@
 {
   "name": "@nordikode/components",
-  "version": "0.115.0",
+  "version": "0.117.0",
   "private": false,
   "repository": {
     "type": "git",
@@ -24,6 +24,7 @@
     "project-list.d.ts",
     "contacts.d.ts",
     "procedure-document.d.ts",
+    "camera.d.ts",
     "style.css"
   ],
   "exports": {
@@ -58,6 +59,10 @@
     "./procedure-document": {
       "types": "./procedure-document.d.ts",
       "import": "./dist/procedure-document.js"
+    },
+    "./camera": {
+      "types": "./camera.d.ts",
+      "import": "./dist/camera.js"
     },
     "./style.css": "./style.css"
   },
