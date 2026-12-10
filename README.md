@@ -972,10 +972,14 @@ import { ProcedureDocumentView, ProcedureComparison, ProcedureEditor, asDocument
   }
   ```
 - **`ProcedureEditor`** — TipTap on exactly the document format: a toolbar, «/»
-  on an empty line, tables, highlighted boxes, process maps and references in
-  dialogs, text pasted from Word kept with its lists. Props `initial` (read
-  once), `assets`, `references`, `procedures` (what a reference can point at —
-  leave out the one being written), `locale` and `upload`
+  on an empty line, tables, highlighted boxes, references in a dialog, process
+  maps edited in place (the steps as rows under the map, «Ferdig» keeps them;
+  a new map opens with one step), a hint under the text, and text pasted from
+  Word kept with its lists. Props `initial` (read once), `assets`,
+  `references`, `procedures` (what a reference can point at — leave out the
+  one being written), `locale`, `toolbarTarget` (a selector for a band the page
+  has under its top bar: the toolbar goes there, full width; left out, it
+  stands over the sheet) and `upload`
   (`ProcedureDocumentUpload`: `(file: Blob, filename, kind: 'IMAGE' | 'DOCUMENT') => Promise<ProcedureDocumentAsset>`;
   a picture is made smaller first). Emits `ready(document)` (the baseline, after
   the editor's own small normalisations), `change(document)`, `asset(asset)`
@@ -987,7 +991,7 @@ import { ProcedureDocumentView, ProcedureComparison, ProcedureEditor, asDocument
   **Without `upload` the editor offers no picture and no attachment at all**: no
   picture button, no «/» item, a picture pasted or dropped is ignored, a pasted
   picture block is left out and a pasted file reference becomes its words, and
-  a reference has no «Attachment» kind (Backoffice's templates have no files).
+  a reference has no «Attachment» kind, and the hint leaves out pictures.
   The page owns the draft: the editor never saves.
 - **The sheet is the app's.** The editor puts its text in
   `<article class="procedure-sheet procedure-editor__sheet">`; the paper look

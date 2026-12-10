@@ -31,6 +31,16 @@
       "removed": "Removed row: ",
       "changed": "Changed row: ",
       "moved": "Moved row: "
+    },
+    "tag": {
+      "item": {
+        "added": "New item",
+        "removed": "Removed item"
+      },
+      "row": {
+        "added": "New row",
+        "removed": "Removed row"
+      }
     }
   },
   "callout": {
@@ -196,17 +206,17 @@
       }
     },
     "placeholderWithoutFiles": "Write the procedure here. Type / on an empty line for a heading, list, table and more.",
+    "hint": "Type / on an empty line to insert a block. Pasting from Word keeps headings, lists and tables. Large pictures are made smaller before they are uploaded.",
+    "hintWithoutFiles": "Type / on an empty line to insert a block. Pasting from Word keeps headings, lists and tables.",
     "referenceHintWithoutFiles": "Law, procedure or web page"
   },
   "processEditor": {
-    "title": "Process map",
-    "lead": "Step by step: what happens, and who does it.",
     "kind": "Type of step {number}",
     "stepTitle": "What happens",
     "responsible": "Responsible (optional)",
+    "responsibleShort": "Responsible",
     "description": "Description (optional)",
     "noTarget": "If no, go to",
-    "noTargetHint": "If yes, the process goes on to the next step.",
     "noTargetNone": "Nowhere, the process stops",
     "stepOption": "Step {number}: {title}",
     "untitled": "untitled",
@@ -214,6 +224,8 @@
     "moveDown": "Move step {number} down",
     "remove": "Remove step {number}",
     "add": "Add a step",
+    "firstStep": "First step",
+    "newStep": "New step",
     "done": "Done"
   }
 }
