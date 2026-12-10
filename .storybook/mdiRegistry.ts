@@ -1,11 +1,13 @@
 // Generert av nk-mdi-registry (@nordikode/components) — ikke rediger for hånd.
 // Kilder: src. Regenerer med `npm run icons:generate`.
-import { mdiAccountGroupOutline, mdiAccountMultipleOutline, mdiAccountOutline, mdiAccountSearchOutline, mdiAlertBoxOutline, mdiAlertOctagonOutline, mdiAlertOutline, mdiArrowCollapse, mdiArrowCollapseVertical, mdiArrowDown, mdiArrowExpand, mdiArrowExpandVertical, mdiArrowRightThin, mdiArrowUp, mdiCheck, mdiChevronDown, mdiChevronLeft, mdiChevronRight, mdiClose, mdiDeleteOutline, mdiDomain, mdiDrag, mdiEmailOutline, mdiEyeOffOutline, mdiEyeOutline, mdiEyedropper, mdiFileDocumentOutline, mdiFileOutline, mdiFilterVariant, mdiFlagCheckered, mdiFolderOpenOutline, mdiFolderPlusOutline, mdiFormatBold, mdiFormatHeader2, mdiFormatHeader3, mdiFormatItalic, mdiFormatListBulleted, mdiFormatListNumbered, mdiHistory, mdiHomeOutline, mdiImageOffOutline, mdiImageOutline, mdiInboxArrowDownOutline, mdiInformationOutline, mdiLink, mdiLinkVariant, mdiMagnify, mdiMapMarkerOutline, mdiMenuDown, mdiMessageOutline, mdiPackageVariantRemove, mdiPaperclip, mdiPencilOutline, mdiPhoneOutline, mdiPlus, mdiRadioboxBlank, mdiRadioboxMarked, mdiRedo, mdiRestore, mdiRotateRight, mdiSend, mdiSitemapOutline, mdiSortVariant, mdiStar, mdiSvg, mdiSwapHorizontal, mdiTable, mdiTableColumnPlusAfter, mdiTableColumnRemove, mdiTableHeadersEye, mdiTableRemove, mdiTableRowPlusAfter, mdiTableRowRemove, mdiText, mdiTrashCanOutline, mdiTuneVariant, mdiUndo, mdiVectorLine, mdiVectorUnion, mdiViewGridOutline } from '@mdi/js'
+import { mdiAccountGroupOutline, mdiAccountMultipleOutline, mdiAccountMultiplePlusOutline, mdiAccountOutline, mdiAccountRemoveOutline, mdiAccountSearchOutline, mdiAlertBoxOutline, mdiAlertOctagonOutline, mdiAlertOutline, mdiArrowCollapse, mdiArrowCollapseVertical, mdiArrowDown, mdiArrowExpand, mdiArrowExpandVertical, mdiArrowRightThin, mdiArrowUp, mdiCheck, mdiChevronDown, mdiChevronLeft, mdiChevronRight, mdiClose, mdiDeleteOutline, mdiDomain, mdiDotsVertical, mdiDrag, mdiEmailOutline, mdiEyeOffOutline, mdiEyeOutline, mdiEyedropper, mdiFileDocumentOutline, mdiFileOutline, mdiFilterVariant, mdiFlagCheckered, mdiFolderOpenOutline, mdiFolderPlusOutline, mdiFormatBold, mdiFormatHeader2, mdiFormatHeader3, mdiFormatItalic, mdiFormatListBulleted, mdiFormatListNumbered, mdiHistory, mdiHomeOutline, mdiImageOffOutline, mdiImageOutline, mdiInboxArrowDownOutline, mdiInformationOutline, mdiLink, mdiLinkVariant, mdiMagnify, mdiMapMarkerOutline, mdiMenuDown, mdiMessageOutline, mdiPackageVariantRemove, mdiPaperclip, mdiPencilOutline, mdiPhoneOutline, mdiPlus, mdiRadioboxBlank, mdiRadioboxMarked, mdiRedo, mdiRestore, mdiRotateRight, mdiSend, mdiSitemapOutline, mdiSortVariant, mdiStar, mdiStarOutline, mdiSvg, mdiSwapHorizontal, mdiTable, mdiTableColumnPlusAfter, mdiTableColumnRemove, mdiTableHeadersEye, mdiTableRemove, mdiTableRowPlusAfter, mdiTableRowRemove, mdiText, mdiTrashCanOutline, mdiTuneVariant, mdiUndo, mdiVectorLine, mdiVectorUnion, mdiViewGridOutline } from '@mdi/js'
 
 export const mdiRegistry: Readonly<Record<string, string>> = {
   'mdi-account-group-outline': mdiAccountGroupOutline,
   'mdi-account-multiple-outline': mdiAccountMultipleOutline,
+  'mdi-account-multiple-plus-outline': mdiAccountMultiplePlusOutline,
   'mdi-account-outline': mdiAccountOutline,
+  'mdi-account-remove-outline': mdiAccountRemoveOutline,
   'mdi-account-search-outline': mdiAccountSearchOutline,
   'mdi-alert-box-outline': mdiAlertBoxOutline,
   'mdi-alert-octagon-outline': mdiAlertOctagonOutline,
@@ -24,6 +26,7 @@ export const mdiRegistry: Readonly<Record<string, string>> = {
   'mdi-close': mdiClose,
   'mdi-delete-outline': mdiDeleteOutline,
   'mdi-domain': mdiDomain,
+  'mdi-dots-vertical': mdiDotsVertical,
   'mdi-drag': mdiDrag,
   'mdi-email-outline': mdiEmailOutline,
   'mdi-eye-off-outline': mdiEyeOffOutline,
@@ -67,6 +70,7 @@ export const mdiRegistry: Readonly<Record<string, string>> = {
   'mdi-sitemap-outline': mdiSitemapOutline,
   'mdi-sort-variant': mdiSortVariant,
   'mdi-star': mdiStar,
+  'mdi-star-outline': mdiStarOutline,
   'mdi-svg': mdiSvg,
   'mdi-swap-horizontal': mdiSwapHorizontal,
   'mdi-table': mdiTable,
