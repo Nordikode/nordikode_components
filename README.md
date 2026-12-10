@@ -864,10 +864,6 @@ are handed and say what the person did — the app owns the data.
 `@nordikode/app-core/contacts` has the data layer (operations, store, search,
 lookup by id) and the connected picker.
 
-Since 0.110.0 (SIGN-1988) the register is as it was in 0.100.0: the form in
-sections, `ContactPersonsPanel`, the ranked list and the form without a
-contact-person field (0.101.0 and 0.105.0) are taken out again.
-
 ```ts
 import { ContactForm, ContactListPane, contactTexts, type Contact } from '@nordikode/components/contacts'
 ```
@@ -878,6 +874,10 @@ import { ContactForm, ContactListPane, contactTexts, type Contact } from '@nordi
   `sortAscending`, `selectedId`, `detailOpen`; emits `filter`, `select`,
   `create`, `page`, `toggleSort`. Slots `#actions`, `#row-meta="{ contact }"`
   and `#extra-list` (with `combined` + `extraCount`) for what only one app has.
+  With `ranked` the server's order stands (no letter heads, no A–Z button);
+  `#sort` holds the owner's other orders, `#list-head` what stands above the
+  rows and `#row-columns="{ contact }"` columns on a row (Sign: last contact,
+  open offers, won).
   The chip of the filter that is on (`panel-filter--active`) is styled by the
   list itself, from tokens: an app has no rule for it in its own stylesheet.
 - **`ContactForm`** — new and changed contact. Starts from `contact` or
@@ -885,9 +885,27 @@ import { ContactForm, ContactListPane, contactTexts, type Contact } from '@nordi
   says which roles the person may switch; `#role-fields="{ roles, hasRole }"`
   holds the owner's fields for a role; `addressLookup` turns on address
   suggestions in the street field; `hideActions` for a page with its own save
-  bar (`submit()`, `reset()`, `valid`, `dirty` are exposed).
+  bar (`submit()`, `reset()`, `valid`, `dirty` are exposed). The form is laid
+  out in sections with a heading and one explaining line each;
+  `surface="cards"` makes every section a surface of its own (a page that
+  lays the form straight on the page), `headingTag` sets the level of the
+  section headings, and `hideContactPersons` leaves the contact persons out
+  — neither shown nor sent — for an owner that keeps them somewhere else.
+  A company has no field for «the contact person»: its `contact_name` is its
+  primary contact person, the first in the list, kept in step by the register
+  (SIGN-2073). The form never sends it; a prefilled `contact_name` becomes the
+  first contact person. `contactRecipients` puts a primary person without
+  channels of their own on the company's channel, once.
 - **`ContactDetailsCard`**, **`ContactPersonsCard`** — the cards of a contact
-  page. `ContactPersonsCard` has `#person-actions="{ person }"`.
+  page. `ContactPersonsCard` has `#person-actions="{ person }"` and
+  `#head-action` (the way to where the persons are kept).
+- **`ContactPersonsPanel`** — a company's contact persons as a surface of
+  their own (Sign: the contact's «Contact persons» tab): the persons with
+  role, phone and e-mail, and with `canManage` «Add», «Edit», «Make primary»
+  and «Remove». A person has no id: every change hands the owner's
+  `save(persons)` the whole new list, and the owner saves the contact. One
+  person is a small form in a dialog; `#person-actions="{ person }"` as on
+  the card.
 - **`ContactQuickCreateForm`** — the small form inside the picker. The owner
   runs the duplicate check (`submit` → `matches`) and saves.
 - **`ContactPickerField`** — the field in a form that shows the chosen contact
@@ -954,10 +972,14 @@ import { ProcedureDocumentView, ProcedureComparison, ProcedureEditor, asDocument
   }
   ```
 - **`ProcedureEditor`** — TipTap on exactly the document format: a toolbar, «/»
-  on an empty line, tables, highlighted boxes, process maps and references in
-  dialogs, text pasted from Word kept with its lists. Props `initial` (read
-  once), `assets`, `references`, `procedures` (what a reference can point at —
-  leave out the one being written), `locale` and `upload`
+  on an empty line, tables, highlighted boxes, references in a dialog, process
+  maps edited in place (the steps as rows under the map, «Ferdig» keeps them;
+  a new map opens with one step), a hint under the text, and text pasted from
+  Word kept with its lists. Props `initial` (read once), `assets`,
+  `references`, `procedures` (what a reference can point at — leave out the
+  one being written), `locale`, `toolbarTarget` (a selector for a band the page
+  has under its top bar: the toolbar goes there, full width; left out, it
+  stands over the sheet) and `upload`
   (`ProcedureDocumentUpload`: `(file: Blob, filename, kind: 'IMAGE' | 'DOCUMENT') => Promise<ProcedureDocumentAsset>`;
   a picture is made smaller first). Emits `ready(document)` (the baseline, after
   the editor's own small normalisations), `change(document)`, `asset(asset)`
@@ -969,7 +991,7 @@ import { ProcedureDocumentView, ProcedureComparison, ProcedureEditor, asDocument
   **Without `upload` the editor offers no picture and no attachment at all**: no
   picture button, no «/» item, a picture pasted or dropped is ignored, a pasted
   picture block is left out and a pasted file reference becomes its words, and
-  a reference has no «Attachment» kind (Backoffice's templates have no files).
+  a reference has no «Attachment» kind, and the hint leaves out pictures.
   The page owns the draft: the editor never saves.
 - **The sheet is the app's.** The editor puts its text in
   `<article class="procedure-sheet procedure-editor__sheet">`; the paper look
