@@ -256,7 +256,15 @@ from its own theme (see below).
   the company block in `#tenant` (SIGN-561, see below), nav from a
   `nav` prop rendered both as desktop
   nav (one dropdown level, active by `currentPath` prefix) and as the built-in
-  burger drawer below 640px. Widths: `standard` (64rem), `wide` (72rem),
+  burger drawer. The header measures its own row (`headerNavFit.ts`, SIGN-2188):
+  the nav is shown only when every item fits on one line, otherwise the burger
+  takes its place at any width, since the menu is content and its length varies
+  by language. When not even the buttons fit, the brand's wordmark gives way to
+  its symbol. Before the first measurement (server render) the nav shrinks and
+  clips, so the buttons on the right are never pushed out of view. Below 640px
+  the nav is always in the drawer; what a surface takes out of the row on small
+  screens goes in `#drawer-actions` (scoped `close`), at the bottom of the
+  drawer (the website's «Logg inn»). Widths: `standard` (64rem), `wide` (72rem),
   `full`. **Standard order** on every signed-in surface: brand → thin divider →
   `#tenant` → nav → … → `#actions` → ThemeToggle → NotificationBellMenu →
   AppLauncherMenu → AccountIdentityMenu → burger. The left side says where the
