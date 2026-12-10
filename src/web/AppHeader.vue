@@ -40,9 +40,18 @@
  * headeren på alle flater. Headeren kaller ikke API: modusbytte og avslutt
  * sendes som `support-session-mode` og `support-session-end`. I en
  * `v-app-bar` med fast høyde legges `useSupportBannerHeight()` til høyden.
+ *
+ * Menyraden (SIGN-2188): punktene står alltid på én linje, og raden vises
+ * bare når den faktisk får plass. Ellers viser headeren menyknappen, også på
+ * brede skjermer, for menyen er innhold og kan bli lengre enn skjermen.
+ * Raden måles etter at siden er i gang (`headerNavFit.ts`); før det krymper
+ * den og klippes, så knappene til høyre aldri skyves ut av bildet. Det som
+ * viker fra raden på smale skjermer (nettsidens «Logg inn») legges i
+ * `#drawer-actions`, nederst i menyen bak menyknappen.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useSlots, watch, type Component } from 'vue'
 import BrandWordmark from './BrandWordmark.vue'
+import { measureHeaderRow } from './headerNavFit'
 import ProductSymbol from './ProductSymbol.vue'
 import SupportSessionBanner from './SupportSessionBanner.vue'
 import type {
@@ -187,13 +196,103 @@ function onKeydown(event: KeyboardEvent) {
   if (event.key === 'Escape' && (openDropdown.value || drawerOpen.value)) closeAll()
 }
 
+/*
+ * Hva får plass i raden (SIGN-2188)? `null` til det er målt: serveren kan
+ * ikke måle, under mobilbrytepunktet er menyraden uansett lagt bort, og en
+ * egen merkevare i `#brand` har ingen logo å bytte.
+ */
+const innerRoot = ref<HTMLElement | null>(null)
+const endRoot = ref<HTMLElement | null>(null)
+const burgerRoot = ref<HTMLElement | null>(null)
+const navFits = ref<boolean | null>(null)
+const fullBrandFits = ref<boolean | null>(null)
+/** Har headeren målt seg selv? Ikke på serveren og ikke før skriptene kjører. */
+const measured = ref(false)
+/** Hele logoens bredde delt på høyden, målt sist den var synlig. */
+let fullLogoRatio: number | null = null
+
+function measureNav() {
+  const inner = innerRoot.value
+  if (!inner) return
+  observeRow(inner)
+
+  const brand = inner.querySelector<HTMLElement>(':scope > .nk-header__brand')
+  const fullLogo = brand?.querySelector<HTMLElement>('.nk-header__brand-logo--full') ?? null
+  const compactLogo = brand?.querySelector<HTMLElement>('.nk-header__brand-logo--compact') ?? null
+
+  if (fullLogo) {
+    const box = fullLogo.getBoundingClientRect()
+    if (box.width > 0 && box.height > 0) fullLogoRatio = box.width / box.height
+  }
+
+  const fit = measureHeaderRow(
+    { inner, nav: navRoot.value, end: endRoot.value, burger: burgerRoot.value, brand, fullLogo, compactLogo },
+    fullLogoRatio,
+  )
+
+  if (fit.brand !== null) fullBrandFits.value = fit.brand
+  if (fit.nav !== null && fit.nav !== navFits.value) {
+    navFits.value = fit.nav
+    // Får raden plass igjen, er skuffen borte; lukk den så den ikke dukker
+    // opp av seg selv neste gang raden legges bort.
+    if (fit.nav) drawerOpen.value = false
+  }
+}
+
+let measureFrame = 0
+let resizeObserver: ResizeObserver | null = null
+const observed = new Set<Element>()
+
+/*
+ * Bredden på skjermen, logoen (et bilde som lastes etter siden), menyene til
+ * høyre (lastes etter hvert), punktene (språk, marked) og skriften som lastes
+ * sent kan alle endre svaret. Headeren følger derfor raden og hver del i den,
+ * også deler som kommer og går med slottene.
+ */
+function observeRow(inner: HTMLElement) {
+  if (!resizeObserver) return
+  const current = new Set<Element>([inner, ...Array.from(inner.children)])
+  for (const element of observed) {
+    if (current.has(element)) continue
+    resizeObserver.unobserve(element)
+    observed.delete(element)
+  }
+  for (const element of current) {
+    if (observed.has(element)) continue
+    resizeObserver.observe(element)
+    observed.add(element)
+  }
+}
+
+function scheduleMeasure() {
+  if (measureFrame !== 0) return
+  measureFrame = requestAnimationFrame(() => {
+    measureFrame = 0
+    measureNav()
+  })
+}
+
+watch([innerRoot, navRoot, endRoot], () => {
+  if (resizeObserver) scheduleMeasure()
+})
+
 onMounted(() => {
   document.addEventListener('pointerdown', onDocumentPointerDown)
   document.addEventListener('keydown', onKeydown)
+
+  if (typeof ResizeObserver !== 'undefined') resizeObserver = new ResizeObserver(scheduleMeasure)
+  // Med en gang, så første bilde etter oppstart er riktig.
+  measureNav()
+  measured.value = true
+  void document.fonts?.ready.then(scheduleMeasure)
 })
 onBeforeUnmount(() => {
   document.removeEventListener('pointerdown', onDocumentPointerDown)
   document.removeEventListener('keydown', onKeydown)
+  resizeObserver?.disconnect()
+  resizeObserver = null
+  observed.clear()
+  if (measureFrame !== 0) cancelAnimationFrame(measureFrame)
 })
 
 // Navigasjon lukker skuff og nedtrekk (SPA-konsumenter navigerer uten sidelast).
@@ -202,7 +301,14 @@ watch(
   () => void nextTick(closeAll),
 )
 
-const rootClass = computed(() => ['nk-header', slots.tenant ? 'nk-header--tenant' : null])
+const rootClass = computed(() => [
+  'nk-header',
+  measured.value ? null : 'nk-header--unmeasured',
+  slots.tenant ? 'nk-header--tenant' : null,
+  navFits.value === true ? 'nk-header--nav-fits' : null,
+  navFits.value === false ? 'nk-header--nav-collapsed' : null,
+  fullBrandFits.value === false ? 'nk-header--brand-compact' : null,
+])
 
 const innerClass = computed(() => [
   'nk-header__inner',
@@ -231,7 +337,7 @@ const drawerItems = computed(() =>
       @mode="emit('support-session-mode', $event)"
       @end="emit('support-session-end')"
     />
-    <div :class="innerClass">
+    <div ref="innerRoot" :class="innerClass">
       <slot name="brand" :close="closeAll">
         <component :is="linkComponent ?? 'a'" v-bind="{ [hrefProp]: brandHref }" class="nk-header__brand">
           <!-- Hele logoen (SIGN-641); med firmablokk på smale mobiler vises kun
@@ -334,11 +440,12 @@ const drawerItems = computed(() =>
 
       <span class="nk-header__spacer" />
 
-      <div class="nk-header__end">
+      <div ref="endRoot" class="nk-header__end">
         <slot name="actions" />
         <slot name="menus" />
         <button
           v-if="nav.length > 0"
+          ref="burgerRoot"
           type="button"
           class="nk-header__burger"
           :aria-label="labels.menu"
@@ -394,6 +501,9 @@ const drawerItems = computed(() =>
           {{ row.item.label }}
         </a>
       </template>
+      <!-- Det som viker fra headerraden på smale skjermer (SIGN-2188),
+           f.eks. nettsidens «Logg inn». Verts-appen bestemmer selv når. -->
+      <slot name="drawer-actions" :close="closeAll" />
     </div>
   </header>
 </template>
@@ -453,8 +563,28 @@ const drawerItems = computed(() =>
   flex-shrink: 0;
 }
 
+/* Før headeren har målt seg selv (serverrendering, før skriptene) kan ikke
+   ordet vike for symbolet. Da krymper og klippes logoen heller enn at
+   knappene til høyre skyves ut av skjermen (SIGN-2188); målingen rett etter
+   oppstart gir den hele bredden tilbake eller bytter til symbolet. */
+.nk-header--unmeasured .nk-header__brand {
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
 .nk-header__brand-logo--compact {
   display: none;
+}
+
+/* Får ikke knappene til høyre plass med hele logoen, viker ordet for
+   symbolet (SIGN-2188, samme grep som med firmablokken i SIGN-561). */
+.nk-header--brand-compact .nk-header__brand-logo--full {
+  display: none;
+}
+
+.nk-header--brand-compact .nk-header__brand-logo--compact {
+  display: inline-flex;
 }
 
 .nk-header__divider {
@@ -500,6 +630,31 @@ const drawerItems = computed(() =>
   display: none;
   align-items: center;
   gap: 1.25rem;
+  /* Punktene står alltid på én linje (SIGN-2188). Til raden er målt
+     (serverrendering, første bilde) krymper den og klippes, så knappene til
+     høyre aldri skyves ut av bildet. Nedtrekkene kan ikke åpnes før siden
+     er i gang, og da er raden målt og klippingen borte. */
+  white-space: nowrap;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* Raden får plass: naturlig bredde, ingenting klippes (nedtrekkene henger
+   under raden). */
+.nk-header--nav-fits .nk-header__nav {
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+/* Raden får ikke plass: den legges utenfor flyten og skjules (også for
+   skjermlesere), men beholder bredden sin så den kan måles igjen. */
+.nk-header--nav-collapsed .nk-header__nav {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+  overflow: visible;
 }
 
 .nk-header__link {
@@ -706,6 +861,12 @@ const drawerItems = computed(() =>
   .nk-header__burger,
   .nk-header__drawer {
     display: none;
+  }
+
+  /* Får ikke raden plass, er menyknappen menyen også her (SIGN-2188). */
+  .nk-header--nav-collapsed .nk-header__burger,
+  .nk-header--nav-collapsed .nk-header__drawer {
+    display: flex;
   }
 }
 

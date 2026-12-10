@@ -320,6 +320,51 @@ export const FirmablokkHoyreLangtNavn: Story = {
   }),
 }
 
+/**
+ * Menyen er innhold (SIGN-2188): med flere punkter enn raden har plass til,
+ * viser headeren menyknappen i stedet, også på brede skjermer. Det som viker
+ * fra raden på smale skjermer (nettsidens «Logg inn») står nederst i menyen
+ * via `#drawer-actions`. Får ikke engang knappene til høyre plass, viker ordet
+ * i logoen for symbolet. Rammen er 720 px; dra den bredere i lerretet for å
+ * se raden komme tilbake når den får plass.
+ */
+export const MangeMenypunkter: Story = {
+  name: 'Mange menypunkter – menyknapp når raden ikke får plass (720 px)',
+  args: {
+    labels,
+    currentPath: '/',
+    nav: [
+      { key: 'home', label: 'Hjem', href: '/' },
+      { key: 'pricing', label: 'Pris', href: '/#pricing' },
+      { key: 'about', label: 'Om oss', href: '/#about' },
+      { key: 'careers', label: 'Karriere', href: '/careers' },
+      { key: 'help', label: 'Hjelpesenter', href: '/helpcenter' },
+      { key: 'blog', label: 'Blogg', href: '/blog' },
+      { key: 'contact', label: 'Kontakt', href: '/#contact' },
+    ],
+  },
+  decorators: [
+    () => ({
+      template: `<div style="width: 720px; max-width: 100%; resize: horizontal; overflow: auto; outline: 1px dashed #c00;"><story /></div>`,
+    }),
+  ],
+  render: (args) => ({
+    components: { AppHeader, ThemeToggle },
+    setup: () => ({ args, toggleLabels }),
+    template: `
+      <AppHeader v-bind="args">
+        <template #menus>
+          <ThemeToggle :labels="toggleLabels" />
+          <span style="padding: 0.375rem 1rem; border-radius: 9999px; background: var(--color-action); color: var(--color-on-action); font-size: 0.875rem; font-weight: 600; white-space: nowrap;">Prøv Sign gratis</span>
+        </template>
+        <template #drawer-actions="{ close }">
+          <a href="#" class="nk-header__drawer-link" @click="close">Logg inn</a>
+        </template>
+      </AppHeader>
+    `,
+  }),
+}
+
 /** Uten logo (eller når logoen feiler å laste) står initialene i samme rute. */
 export const FirmablokkUtenLogo: Story = {
   name: 'Firmablokk – uten logo (initialer)',
