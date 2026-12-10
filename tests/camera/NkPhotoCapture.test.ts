@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, reactive } from 'vue'
 import NkPhotoCapture from '../../src/camera/NkPhotoCapture.vue'
 import type { PhotoQuality } from '../../src/camera/photoQuality'
+import type { PhotoCaptureItem } from '../../src/camera/types'
 import { button, flush, installCanvasStubs, mountWithApp, unmountAll } from './support'
 
 /**
@@ -11,7 +12,8 @@ import { button, flush, installCanvasStubs, mountWithApp, unmountAll } from './s
  * photo gets the phone's mark, a photo the phone is unsure of gets a word in
  * the bubble and can be kept or replaced by the next one, a photo drawn on
  * replaces the one in the row, one-photo places keep only the last, and the
- * app gets the files in the order they were taken — never losing one.
+ * app gets the files in the order they were taken — never losing one — with
+ * what the person did with each (`edited`, for Proof's photo page, SIGN-2205).
  */
 
 const camera = vi.hoisted(() => ({
@@ -47,14 +49,32 @@ const blurry: PhotoQuality = { verdict: 'blurry', sharpness: 12, brightness: 130
 const mountCapture = async (initial: Record<string, unknown> = {}) => {
   const props = reactive<Record<string, unknown>>({ locale: 'no', ...initial })
   const done: File[][] = []
+  const items: PhotoCaptureItem[][] = []
+  const onDone = (files: File[], captured: PhotoCaptureItem[]) => {
+    done.push(files)
+    items.push(captured)
+  }
   const Host = defineComponent({
-    setup: () => () => h(NkPhotoCapture, { ...props, onDone: (files: File[]) => done.push(files) }),
+    setup: () => () => h(NkPhotoCapture, { ...props, onDone }),
   })
   mountWithApp(Host)
   await flush()
   await flush()
 
-  return { props, done }
+  return { props, done, items }
+}
+
+/** Opens the editor from the camera's «Draw» by the last photo. */
+const openEditor = async () => {
+  testid('nk-camera-edit-pen')!.click()
+  await flush()
+  await flush()
+}
+
+const useInEditor = async () => {
+  button('Bruk bildet')!.click()
+  await flush()
+  await flush()
 }
 
 const testid = (id: string) => document.querySelector<HTMLElement>(`[data-testid="${id}"]`)
@@ -200,6 +220,53 @@ describe('NkPhotoCapture', () => {
     expect(done[0]).toHaveLength(1)
     expect(done[0][0].name).toBe('camera-1.jpg')
     expect(done[0][0].size).toBe(2)
+  })
+
+  it('tells the app which photos were drawn on, file by file in the same order', async () => {
+    const { done, items } = await mountCapture()
+
+    // The first photo gets a label…
+    await shoot()
+    await openEditor()
+    button('Emoji og merkelapper')!.click()
+    await flush()
+    button('Her!')!.click()
+    await flush()
+    await useInEditor()
+
+    // …the second is opened in the editor and used as it was, and the third is never opened.
+    await shoot()
+    await openEditor()
+    await useInEditor()
+    await shoot()
+
+    testid('nk-camera-done')!.click()
+    await flush()
+
+    expect(done[0].map((file) => file.name)).toEqual(['camera-1.jpg', 'camera-2.jpg', 'camera-3.jpg'])
+    expect(items[0].map((item) => item.edited)).toEqual([true, false, false])
+    expect(items[0].map((item) => item.file)).toEqual(done[0])
+    expect(items[0][0].file.size).toBe(2)
+  })
+
+  it('a new photo in a one-photo place is not edited, even when the one it replaces was', async () => {
+    const { items } = await mountCapture({ multiple: false })
+
+    await shoot()
+    await openEditor()
+    button('Emoji og merkelapper')!.click()
+    await flush()
+    button('Her!')!.click()
+    await flush()
+    await useInEditor()
+    await shoot()
+
+    testid('nk-camera-done')!.click()
+    await flush()
+
+    expect(items[0]).toHaveLength(1)
+    expect(items[0][0]).toMatchObject({ edited: false })
+    expect(items[0][0].file.name).toBe('camera-2.jpg')
   })
 
   it('shows what the photo belongs to in the bubble', async () => {

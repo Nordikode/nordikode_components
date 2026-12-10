@@ -10,6 +10,10 @@
 // nå», lukk eller Escape), får appen filene i den rekkefølgen de ble tatt,
 // og laster dem opp slik den alltid har gjort. Et bilde telefonen var usikker
 // på, følger med likevel: brukeren mister aldri et bilde (som i Sign).
+// Sammen med filene får appen hva brukeren gjorde med hvert bilde
+// (`PhotoCaptureItem`): `edited` når det er tegnet, skrevet, sladdet eller
+// beskåret i redigereren — Proofs bildeside (SIGN-2205) viser og filtrerer
+// bildene som er merket eller redigert.
 //
 // Et bilde brukeren har tegnet på, erstatter bildet i raden — det er det
 // tegnede bildet som brukes. (Signs kundeinntak legger det tegnede bildet ved
@@ -19,7 +23,7 @@ import NkCamera from './NkCamera.vue'
 import NkPhotoEditor from './NkPhotoEditor.vue'
 import { cameraTexts, fillCameraText } from './cameraTexts'
 import { needsDeviceRetake, type PhotoQuality } from './photoQuality'
-import type { CameraCapture, CameraEditTool, CameraShot, CameraShotStatus, CameraVideo, PhotoEditorLabel, PhotoEditorResult } from './types'
+import type { CameraCapture, CameraEditTool, CameraShot, CameraShotStatus, CameraVideo, PhotoCaptureItem, PhotoEditorLabel, PhotoEditorResult } from './types'
 import { formatRecordingTime, VIDEO_MAX_SECONDS } from './videoRecorder'
 
 const props = withDefaults(defineProps<{
@@ -54,8 +58,12 @@ const props = withDefaults(defineProps<{
 })
 
 const emit = defineEmits<{
-  /** Brukeren er ferdig: filene i den rekkefølgen de ble tatt (tom når ingenting ble tatt). */
-  done: [files: File[]]
+  /**
+   * Brukeren er ferdig: filene i den rekkefølgen de ble tatt (tom når
+   * ingenting ble tatt), og de samme filene i samme rekkefølge med det
+   * brukeren gjorde med dem. En app som bare trenger filene, lytter som før.
+   */
+  done: [files: File[], items: PhotoCaptureItem[]]
 }>()
 
 interface Shot {
@@ -67,6 +75,8 @@ interface Shot {
   quality: PhotoQuality | null
   /** Brukeren valgte å beholde et bilde telefonen var usikker på (eller tegnet på det). */
   kept: boolean
+  /** Brukeren tegnet, skrev, sladdet eller beskar bildet i redigereren: `file` er det redigerte bildet. */
+  edited: boolean
 }
 
 const texts = computed(() => cameraTexts(props.locale).camera)
@@ -122,6 +132,7 @@ const addShot = (file: File, kind: Shot['kind'], quality: PhotoQuality | null, p
     kind,
     quality,
     kept: false,
+    edited: false,
   }
 
   // Ett bilde: det nye erstatter det som er tatt.
@@ -203,7 +214,7 @@ const applyEdit = (result: PhotoEditorResult) => {
 
     release(shot)
 
-    return { ...shot, file, previewUrl: URL.createObjectURL(file), kept: true }
+    return { ...shot, file, previewUrl: URL.createObjectURL(file), kept: true, edited: true }
   })
 }
 
@@ -211,7 +222,8 @@ const finish = () => {
   if (finished) return
 
   finished = true
-  emit('done', shots.value.map((shot) => shot.file))
+  const items = shots.value.map((shot): PhotoCaptureItem => ({ file: shot.file, edited: shot.edited }))
+  emit('done', items.map((item) => item.file), items)
 }
 
 onBeforeUnmount(() => {

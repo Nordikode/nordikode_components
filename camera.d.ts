@@ -131,6 +131,16 @@ export interface CameraAvailability {
     reason: CameraUnavailableReason | null;
     simulated: boolean;
 }
+/**
+ * One of the files `NkPhotoCapture` gives the app when the person is done,
+ * and what the person did with it. `done` sends the same files in the same
+ * order as its first argument.
+ */
+export interface PhotoCaptureItem {
+    file: File;
+    /** `true` when the person drew, wrote, blurred or cropped the photo in the editor: `file` is then the edited photo. */
+    edited: boolean;
+}
 
 /* ---------- The texts (src/camera/cameraTexts.ts) ---------- */
 
@@ -408,9 +418,9 @@ export type NkPhotoCaptureProps = {
     mode?: 'auto' | 'simulated' | 'fallback';
 };
 export declare const NkPhotoCapture: import("vue").DefineComponent<NkPhotoCaptureProps, {}, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {
-    done: (files: File[]) => any;
+    done: (files: File[], items: PhotoCaptureItem[]) => any;
 }, string, import("vue").PublicProps, Readonly<NkPhotoCaptureProps> & Readonly<{
-    onDone?: ((files: File[]) => any) | undefined;
+    onDone?: ((files: File[], items: PhotoCaptureItem[]) => any) | undefined;
 }>, {
     message: string;
     title: string;

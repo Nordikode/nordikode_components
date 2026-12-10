@@ -1011,7 +1011,7 @@ intake: the full-screen camera (SIGN-1892, video SIGN-1893) and the editor
 photo; Sign moves its intake to them once its own camera work is merged.
 
 ```ts
-import { NkPhotoCapture, NkCamera, NkPhotoEditor, type CameraShot, type PhotoEditorResult } from '@nordikode/components/camera'
+import { NkPhotoCapture, NkCamera, NkPhotoEditor, type CameraShot, type PhotoCaptureItem, type PhotoEditorResult } from '@nordikode/components/camera'
 ```
 
 - **`NkPhotoCapture`** — the finished camera with the editor. The camera
@@ -1027,12 +1027,17 @@ import { NkPhotoCapture, NkCamera, NkPhotoEditor, type CameraShot, type PhotoEdi
   too), `videoMaxSeconds`, `accept` (default `image/*,.heic,.heif`),
   `multiple` (default `true`; `false` keeps only the last photo), `labels`
   (the editor's labels) and `mode` (`simulated` shows a drawn room — Storybook
-  and demos). Emits `done(files)` when the person is done — «Done», «Not now»,
-  close or Escape — with the files in the order they were taken, empty when
-  nothing was taken. A photo the phone was unsure of goes with them too: the
-  person never loses a photo. **It uploads nothing**: the app closes it on
-  `done` and uploads the files the way it always has (one after the other
-  when its answers replace each other).
+  and demos). Emits `done(files, items)` when the person is done — «Done»,
+  «Not now», close or Escape — with the files in the order they were taken,
+  empty when nothing was taken. A photo the phone was unsure of goes with them
+  too: the person never loses a photo. `items` has the same files in the same
+  order, each with what the person did with it (`PhotoCaptureItem`: `file`,
+  and `edited` when the person drew, wrote, blurred or cropped it in the
+  editor — `file` is then the edited photo; Proof's photo page, SIGN-2205,
+  shows the photos that were marked or edited). An app that only needs the
+  files listens with `(files) => …` as before. **It uploads nothing**: the app
+  closes it on `done` and uploads the files the way it always has (one after
+  the other when its answers replace each other).
 - **`NkCamera`** — the camera alone, for an app that runs it itself (Sign's
   intake, where a conversation speaks in the bubble and every photo is
   uploaded and assessed while the camera stays open). It shows the `shots`

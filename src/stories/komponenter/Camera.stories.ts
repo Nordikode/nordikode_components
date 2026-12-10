@@ -3,14 +3,15 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import NkCamera from '../../camera/NkCamera.vue'
 import NkPhotoCapture from '../../camera/NkPhotoCapture.vue'
 import NkPhotoEditor from '../../camera/NkPhotoEditor.vue'
-import type { CameraShot, PhotoEditorResult } from '../../camera/types'
+import type { CameraShot, PhotoCaptureItem, PhotoEditorResult } from '../../camera/types'
 
 // Kameraet og bilderedigereren (SIGN-2195) fra `@nordikode/components/camera`,
 // flyttet hit fra kundeinntaket i Sign (SIGN-1892, SIGN-1893, SIGN-1959) så
 // det er likt overalt der man tar bilde — «likt som Snapchat».
 //
 // - NkPhotoCapture er det ferdige kameraet med redigereren: appen åpner det og
-//   får filene når brukeren er ferdig. Det laster ikke opp noe selv.
+//   får filene når brukeren er ferdig, og for hver fil om brukeren har tegnet
+//   på den (`edited`). Det laster ikke opp noe selv.
 // - NkCamera og NkPhotoEditor er delene, for en app som styrer kameraet selv
 //   (Signs kundeinntak).
 //
@@ -56,8 +57,9 @@ export const FerdigKamera: Story = {
     setup() {
       const open = ref(true)
       const files = ref<string[]>([])
-      const done = (taken: File[]) => {
-        files.value = taken.map((file) => `${file.name} (${Math.round(file.size / 1024)} kB)`)
+      // Tegn på et bilde før «Ferdig», så står det «redigert» ved det.
+      const done = (_files: File[], items: PhotoCaptureItem[]) => {
+        files.value = items.map(({ file, edited }) => `${file.name} (${Math.round(file.size / 1024)} kB${edited ? ', redigert' : ''})`)
         open.value = false
       }
 

@@ -70,3 +70,16 @@ export interface CameraAvailability {
   reason: CameraUnavailableReason | null
   simulated: boolean
 }
+
+/* ---------- The finished camera (SIGN-2195) ---------- */
+
+/**
+ * One of the files `NkPhotoCapture` gives the app when the person is done,
+ * and what the person did with it. `done` sends the same files in the same
+ * order as its first argument.
+ */
+export interface PhotoCaptureItem {
+  file: File
+  /** `true` when the person drew, wrote, blurred or cropped the photo in the editor: `file` is then the edited photo. */
+  edited: boolean
+}

@@ -27,6 +27,7 @@ export type {
   CameraShot,
   CameraShotStatus,
   CameraVideo,
+  PhotoCaptureItem,
   PhotoEditorInitialTool,
   PhotoEditorLabel,
   PhotoEditorResult,
