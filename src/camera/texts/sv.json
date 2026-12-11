@@ -1,0 +1,141 @@
+{
+  "camera": {
+    "title": "Kamera",
+    "close": "Stäng kameran",
+    "done": "Klar",
+    "notNow": "Inte nu",
+    "viewfinder": "Kamerabilden",
+    "shutter": "Ta bild",
+    "gallery": "Galleri",
+    "flip": "Vänd",
+    "chooseFiles": "Välj bilder eller filer",
+    "takePhotos": "Ta bilder nu",
+    "keep": "Behåll bilden",
+    "empty": "Inga bilder än",
+    "count": {
+      "one": "{count} bild",
+      "other": "{count} bilder"
+    },
+    "shotsLabel": "Dina bilder",
+    "shot": "Bild {n}. {status}",
+    "removeShot": "Ta bort bild {n}",
+    "status": {
+      "checking": "Kontrolleras",
+      "ok": "Mottagen",
+      "retake": "Bör tas om",
+      "uploading": "Laddas upp",
+      "uploaded": "Uppladdad",
+      "good": "Ser bra ut"
+    },
+    "edit": {
+      "label": "Markera på den senaste bilden",
+      "pen": "Rita",
+      "arrow": "Pil",
+      "text": "Text",
+      "blur": "Sudda"
+    },
+    "voice": {
+      "mute": "Stäng av uppläsningen",
+      "unmute": "Slå på uppläsningen"
+    },
+    "device": {
+      "blurry": "Den här bilden blev lite suddig. Kan du ta en ny?",
+      "dark": "Den här bilden blev lite mörk. Kan du ta en ny med mer ljus?",
+      "bright": "Den här bilden blev väldigt ljus. Kan du ta en ny utan motljus?"
+    },
+    "video": {
+      "modeLabel": "Bild eller video",
+      "modePhoto": "Bild",
+      "modeVideo": "Video",
+      "record": "Starta inspelningen",
+      "stop": "Stoppa inspelningen",
+      "timer": "Inspelning: {elapsed} av {max}",
+      "notRecordingYet": "Spelar inte in ännu",
+      "tapToStart": "Tryck för att starta",
+      "othersLabel": "Andra sätt att visa jobbet",
+      "takePhotos": "Ta bilder",
+      "upload": "Ladda upp",
+      "later": "Senare",
+      "shot": "Video. {status}",
+      "remove": "Ta bort videon",
+      "count": "Video",
+      "countWithPhotos": {
+        "one": "Video och {count} bild",
+        "other": "Video och {count} bilder"
+      },
+      "tooShort": "Inspelningen blev väldigt kort. Vill du försöka en gång till?",
+      "limitReached": "Inspelningen stoppade vid {limit}. Du kan spela in en till, eller trycka på Klar."
+    }
+  },
+  "photoEditor": {
+    "title": "Redigera bilden",
+    "loading": "Öppnar bilden…",
+    "canvas": "Bilden du redigerar. Rita med fingret.",
+    "skip": "Hoppa över",
+    "use": "Använd bilden",
+    "undo": "Ångra",
+    "remove": "Ta bort",
+    "trash": "Släpp för att ta bort",
+    "toolsLabel": "Verktyg",
+    "tools": {
+      "pen": "Rita",
+      "text": "Text",
+      "emoji": "Emoji och etiketter",
+      "blur": "Maskera",
+      "crop": "Beskär"
+    },
+    "drawKinds": {
+      "free": "Frihand",
+      "arrow": "Pil",
+      "ring": "Ring",
+      "rect": "Rektangel"
+    },
+    "colors": {
+      "white": "Vit",
+      "black": "Svart",
+      "red": "Röd",
+      "yellow": "Gul",
+      "green": "Grön",
+      "blue": "Blå"
+    },
+    "sizes": {
+      "thin": "Tunn linje",
+      "medium": "Mellantjock linje",
+      "thick": "Tjock linje"
+    },
+    "blurSizes": {
+      "narrow": "Smal maskering",
+      "wide": "Bred maskering"
+    },
+    "crop": {
+      "rotate": "Rotera",
+      "reset": "Återställ",
+      "done": "Klar"
+    },
+    "text": {
+      "done": "Klar",
+      "placeholder": "Skriv här",
+      "input": "Text på bilden",
+      "styleLabel": "Textstil",
+      "styles": {
+        "bar": "Klassisk",
+        "big": "Stor text",
+        "pill": "Etikett"
+      }
+    },
+    "sheet": {
+      "labels": "Etiketter",
+      "emoji": "Emoji",
+      "close": "Stäng"
+    },
+    "labels": {
+      "here": "Här!",
+      "leak": "Läcka",
+      "replace": "Ska bytas",
+      "paint": "Ska målas",
+      "damp": "Fukt?",
+      "dontTouch": "Rör ej",
+      "old": "Gammal"
+    }
+  }
+}

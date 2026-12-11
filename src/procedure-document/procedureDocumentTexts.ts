@@ -50,6 +50,11 @@ export interface ProcedureDocumentTexts {
     block: Record<DiffStatus | 'movedChanged', string>
     nested: Record<DiffStatus, string>
     row: Record<DiffStatus, string>
+    /** The visible tag of an item or a row that was added or removed («Nytt punkt», «Ny rad»). */
+    tag: {
+      item: Record<'added' | 'removed', string>
+      row: Record<'added' | 'removed', string>
+    }
   }
   callout: {
     tones: Record<'info' | 'warning' | 'danger', string>
@@ -113,6 +118,10 @@ export interface ProcedureDocumentTexts {
     placeholder: string
     /** The placeholder of an editor without pictures and attachments (no `upload`). */
     placeholderWithoutFiles: string
+    /** Always under the text: how to insert, paste and upload. */
+    hint: string
+    /** The hint of an editor without pictures and attachments (no `upload`). */
+    hintWithoutFiles: string
     contentLabel: string
     toolbar: string
     /** For the app's own undo and redo buttons (the editor exposes `undo` and `redo`). */
@@ -154,15 +163,14 @@ export interface ProcedureDocumentTexts {
     insert: Record<ProcedureDocumentInsertKind, { label: string; hint: string }>
   }
   processEditor: {
-    title: string
-    lead: string
     /** `{number}`. */
     kind: string
     stepTitle: string
     responsible: string
+    /** The placeholder of the responsible field in a step's row. */
+    responsibleShort: string
     description: string
     noTarget: string
-    noTargetHint: string
     noTargetNone: string
     /** `{number}`, `{title}`. */
     stepOption: string
@@ -174,6 +182,10 @@ export interface ProcedureDocumentTexts {
     /** `{number}`. */
     remove: string
     add: string
+    /** The step a new process map starts with. */
+    firstStep: string
+    /** The step «Legg til steg» adds. */
+    newStep: string
     done: string
   }
 }

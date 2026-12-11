@@ -1,0 +1,145 @@
+{
+  "camera": {
+    "title": "Aparat",
+    "close": "Zamknij aparat",
+    "done": "Gotowe",
+    "notNow": "Nie teraz",
+    "viewfinder": "Obraz z aparatu",
+    "shutter": "Zrób zdjęcie",
+    "gallery": "Galeria",
+    "flip": "Odwróć",
+    "chooseFiles": "Wybierz zdjęcia lub pliki",
+    "takePhotos": "Zrób zdjęcia teraz",
+    "keep": "Zachowaj zdjęcie",
+    "empty": "Nie ma jeszcze zdjęć",
+    "count": {
+      "one": "{count} zdjęcie",
+      "few": "{count} zdjęcia",
+      "many": "{count} zdjęć",
+      "other": "{count} zdjęcia"
+    },
+    "shotsLabel": "Twoje zdjęcia",
+    "shot": "Zdjęcie {n}. {status}",
+    "removeShot": "Usuń zdjęcie {n}",
+    "status": {
+      "checking": "Sprawdzane",
+      "ok": "Odebrano",
+      "retake": "Warto zrobić ponownie",
+      "uploading": "Przesyłanie",
+      "uploaded": "Przesłano",
+      "good": "Wygląda dobrze"
+    },
+    "edit": {
+      "label": "Zaznacz na ostatnim zdjęciu",
+      "pen": "Rysuj",
+      "arrow": "Strzałka",
+      "text": "Tekst",
+      "blur": "Zamaż"
+    },
+    "voice": {
+      "mute": "Wyłącz odczytywanie na głos",
+      "unmute": "Włącz odczytywanie na głos"
+    },
+    "device": {
+      "blurry": "To zdjęcie wyszło trochę nieostre. Czy możesz zrobić nowe?",
+      "dark": "To zdjęcie wyszło trochę ciemne. Czy możesz zrobić nowe przy lepszym świetle?",
+      "bright": "To zdjęcie wyszło bardzo jasne. Czy możesz zrobić nowe bez światła z tyłu?"
+    },
+    "video": {
+      "modeLabel": "Zdjęcie lub wideo",
+      "modePhoto": "Zdjęcie",
+      "modeVideo": "Wideo",
+      "record": "Rozpocznij nagrywanie",
+      "stop": "Zatrzymaj nagrywanie",
+      "timer": "Nagranie: {elapsed} z {max}",
+      "notRecordingYet": "Nagrywanie jeszcze nie trwa",
+      "tapToStart": "Naciśnij, aby zacząć",
+      "othersLabel": "Inne sposoby pokazania pracy",
+      "takePhotos": "Zrób zdjęcia",
+      "upload": "Prześlij",
+      "later": "Później",
+      "shot": "Wideo. {status}",
+      "remove": "Usuń wideo",
+      "count": "Wideo",
+      "countWithPhotos": {
+        "one": "Wideo i {count} zdjęcie",
+        "few": "Wideo i {count} zdjęcia",
+        "many": "Wideo i {count} zdjęć",
+        "other": "Wideo i {count} zdjęcia"
+      },
+      "tooShort": "Nagranie było bardzo krótkie. Czy chcesz spróbować jeszcze raz?",
+      "limitReached": "Nagranie zatrzymało się po {limit}. Możesz nagrać kolejne albo nacisnąć Gotowe."
+    }
+  },
+  "photoEditor": {
+    "title": "Edytuj zdjęcie",
+    "loading": "Otwieranie zdjęcia…",
+    "canvas": "Zdjęcie, które edytujesz. Rysuj palcem.",
+    "skip": "Pomiń",
+    "use": "Użyj zdjęcia",
+    "undo": "Cofnij",
+    "remove": "Usuń",
+    "trash": "Puść, aby usunąć",
+    "toolsLabel": "Narzędzia",
+    "tools": {
+      "pen": "Rysuj",
+      "text": "Tekst",
+      "emoji": "Emoji i etykiety",
+      "blur": "Rozmyj",
+      "crop": "Przytnij"
+    },
+    "drawKinds": {
+      "free": "Odręcznie",
+      "arrow": "Strzałka",
+      "ring": "Okrąg",
+      "rect": "Prostokąt"
+    },
+    "colors": {
+      "white": "Biały",
+      "black": "Czarny",
+      "red": "Czerwony",
+      "yellow": "Żółty",
+      "green": "Zielony",
+      "blue": "Niebieski"
+    },
+    "sizes": {
+      "thin": "Cienka linia",
+      "medium": "Średnia linia",
+      "thick": "Gruba linia"
+    },
+    "blurSizes": {
+      "narrow": "Wąskie rozmycie",
+      "wide": "Szerokie rozmycie"
+    },
+    "crop": {
+      "rotate": "Obróć",
+      "reset": "Przywróć",
+      "done": "Gotowe"
+    },
+    "text": {
+      "done": "Gotowe",
+      "placeholder": "Pisz tutaj",
+      "input": "Tekst na zdjęciu",
+      "styleLabel": "Styl tekstu",
+      "styles": {
+        "bar": "Klasyczny",
+        "big": "Duży tekst",
+        "pill": "Etykieta"
+      }
+    },
+    "sheet": {
+      "labels": "Etykiety",
+      "emoji": "Emoji",
+      "close": "Zamknij"
+    },
+    "labels": {
+      "here": "Tutaj!",
+      "leak": "Przeciek",
+      "replace": "Do wymiany",
+      "paint": "Do malowania",
+      "damp": "Wilgoć?",
+      "dontTouch": "Nie dotykać",
+      "old": "Stare"
+    }
+  }
+}

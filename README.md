@@ -975,10 +975,14 @@ import { ProcedureDocumentView, ProcedureComparison, ProcedureEditor, asDocument
   }
   ```
 - **`ProcedureEditor`** — TipTap on exactly the document format: a toolbar, «/»
-  on an empty line, tables, highlighted boxes, process maps and references in
-  dialogs, text pasted from Word kept with its lists. Props `initial` (read
-  once), `assets`, `references`, `procedures` (what a reference can point at —
-  leave out the one being written), `locale` and `upload`
+  on an empty line, tables, highlighted boxes, references in a dialog, process
+  maps edited in place (the steps as rows under the map, «Ferdig» keeps them;
+  a new map opens with one step), a hint under the text, and text pasted from
+  Word kept with its lists. Props `initial` (read once), `assets`,
+  `references`, `procedures` (what a reference can point at — leave out the
+  one being written), `locale`, `toolbarTarget` (a selector for a band the page
+  has under its top bar: the toolbar goes there, full width; left out, it
+  stands over the sheet) and `upload`
   (`ProcedureDocumentUpload`: `(file: Blob, filename, kind: 'IMAGE' | 'DOCUMENT') => Promise<ProcedureDocumentAsset>`;
   a picture is made smaller first). Emits `ready(document)` (the baseline, after
   the editor's own small normalisations), `change(document)`, `asset(asset)`
@@ -990,7 +994,7 @@ import { ProcedureDocumentView, ProcedureComparison, ProcedureEditor, asDocument
   **Without `upload` the editor offers no picture and no attachment at all**: no
   picture button, no «/» item, a picture pasted or dropped is ignored, a pasted
   picture block is left out and a pasted file reference becomes its words, and
-  a reference has no «Attachment» kind (Backoffice's templates have no files).
+  a reference has no «Attachment» kind, and the hint leaves out pictures.
   The page owns the draft: the editor never saves.
 - **The sheet is the app's.** The editor puts its text in
   `<article class="procedure-sheet procedure-editor__sheet">`; the paper look
@@ -1022,6 +1026,86 @@ import { ProcedureDocumentView, ProcedureComparison, ProcedureEditor, asDocument
 - `procedure-document.d.ts` is written by hand like the other declaration
   files, and `npm run type-check` compares it with what
   `src/procedure-document` exports (`src/procedure-document/declarations.check.ts`).
+
+### `@nordikode/components/camera` (the camera and the photo editor, SIGN-2195)
+
+ONE camera and ONE photo editor for every place a photo is taken — «like
+Snapchat», and the same everywhere. They moved here from Sign's customer
+intake: the full-screen camera (SIGN-1892, video SIGN-1893) and the editor
+(SIGN-1959, design variant A). Proof uses them on every place it takes a
+photo; Sign moves its intake to them once its own camera work is merged.
+
+```ts
+import { NkPhotoCapture, NkCamera, NkPhotoEditor, type CameraShot, type PhotoCaptureItem, type PhotoEditorResult } from '@nordikode/components/camera'
+```
+
+- **`NkPhotoCapture`** — the finished camera with the editor. The camera
+  fills the screen and stays open for the next photo; the phone checks every
+  photo's sharpness and light and marks it in the row (a tick when it looks
+  good, an arrow when it should be retaken — with a word in the bubble and
+  «Keep the photo»; the next photo replaces it). The tools by the last photo
+  (draw, arrow, text, blur) open the editor right in the tool, and a photo
+  drawn on replaces the one in the row. The gallery inside the camera (and
+  the file choice when the page has no camera) takes what `accept` says.
+  Props `locale`, `title` and `message` (the bubble: what the photo belongs
+  to and what it is of — empty means no bubble), `video` (a short recording
+  too), `videoMaxSeconds`, `accept` (default `image/*,.heic,.heif`),
+  `multiple` (default `true`; `false` keeps only the last photo), `labels`
+  (the editor's labels) and `mode` (`simulated` shows a drawn room — Storybook
+  and demos). Emits `done(files, items)` when the person is done — «Done»,
+  «Not now», close or Escape — with the files in the order they were taken,
+  empty when nothing was taken. A photo the phone was unsure of goes with them
+  too: the person never loses a photo. `items` has the same files in the same
+  order, each with what the person did with it (`PhotoCaptureItem`: `file`,
+  and `edited` when the person drew, wrote, blurred or cropped it in the
+  editor — `file` is then the edited photo; Proof's photo page, SIGN-2205,
+  shows the photos that were marked or edited). An app that only needs the
+  files listens with `(files) => …` as before. **It uploads nothing**: the app
+  closes it on `done` and uploads the files the way it always has (one after
+  the other when its answers replace each other).
+- **`NkCamera`** — the camera alone, for an app that runs it itself (Sign's
+  intake, where a conversation speaks in the bubble and every photo is
+  uploaded and assessed while the camera stays open). It shows the `shots`
+  it is handed (`CameraShot`: `id`, `previewUrl`, `kind`
+  `photo`/`document`/`video`, `status`, `editable`) with their marks
+  (`CameraShotStatus`: `checking`, `ok`, `good`, `retake`, `neutral`,
+  `uploading`, `uploaded`) and the bubble (`speaker`, `message`, `canKeep`),
+  and says what the person did: `capture` (a `CameraCapture` with the
+  phone's check), `gallery`, `keep`, `remove` (after two taps), `edit(shotId,
+  tool)`, `done`, and for video `captureMode`, `recording`, `videoStarted`,
+  `videoChunk`, `video` (the file and the stills picked from it),
+  `videoDiscarded`, `videoLimitReached`. Further props: `mode`, `demo`,
+  `videoEnabled`, `videoMaxSeconds`, `initialCapture`, `recordingAudio`,
+  `voice`/`voiceMuted` (a mute button for a voice that reads the bubble),
+  `errorMessage`, `accept`, `multiple`.
+- **`NkPhotoEditor`** — the editor alone: draw (freehand, arrow, circle,
+  rectangle), text in three styles, emoji and labels, blur, crop and rotate,
+  undo. Props `image`, `locale`, `labels`, `initialTool`, `hint` (what the
+  person was asked to show) and the `#photos` slot (photos to switch
+  between). Emits `use({ file, original, edited })` — a new JPEG next to the
+  untouched original — or `skip(original)`, also when the browser cannot open
+  the photo (HEIC). It closes itself and gives the focus back.
+- **The surfaces are always dark** (`--nk-surface-inverse` with
+  `--nk-on-surface-inverse`): the photo is in focus and the controls lie on
+  it. The drawing colours are ink on the photo, not theme, and are fixed.
+- **Texts live in this package**, one file per language in
+  `src/camera/texts/`, read with `cameraTexts(locale)`; `fillCameraText` fills
+  `{placeholders}` and `pluralCameraText` picks a counted text's form by
+  `Intl.PluralRules`. `tests/camera/texts.test.ts` fails when a file lacks a
+  key, a placeholder or a plural form.
+- For the apps that run the camera themselves, the services under it are
+  exported too: the camera in the page (`openCameraStream`,
+  `stopCameraStream`, `captureVideoFrame`, `hasSeveralCameras`,
+  `createSimulatedCamera`), the phone's check (`analyzePhotoFile`,
+  `needsDeviceRetake`, `PHOTO_QUALITY_THRESHOLDS`) and the recording helpers
+  (`openRecordingMicrophone`, `formatRecordingTime`, `VIDEO_MAX_SECONDS`,
+  `isVideoStillName`).
+- An app that generates its icon registry from this package's `dist`
+  (`nk-mdi-registry`) runs it again after taking this version: the camera and
+  the editor bring icons of their own.
+- `camera.d.ts` is written by hand like the other declaration files, and
+  `npm run type-check` compares it with what `src/camera` exports
+  (`src/camera/declarations.check.ts`).
 
 ## Address field (SIGN-2048)
 
@@ -1106,14 +1190,14 @@ with the components it renders (see `tests/phoneNumberInput.test.ts`,
 `tests/dialog.test.ts`). Behaviour that must be the same in every app belongs
 here, not in the apps.
 
-`index.d.ts`, `web.d.ts`, `tokens.d.ts`, `floor-plan.d.ts`, `project-list.d.ts`, `contacts.d.ts` and `procedure-document.d.ts` are written by hand,
+`index.d.ts`, `web.d.ts`, `tokens.d.ts`, `floor-plan.d.ts`, `project-list.d.ts`, `contacts.d.ts`, `procedure-document.d.ts` and `camera.d.ts` are written by hand,
 and they are where consuming apps get their types from. The type check does not
 read the first three: a type changed in `src/` must be changed in the matching
 `.d.ts` in the same pull request. `floor-plan.d.ts` is compared with
 `src/floor-plan` by the type check (SIGN-2041), which names the export that
 differs; `project-list.d.ts` and `contacts.d.ts` are compared with their
-sources in the same way (SIGN-2048), and so is `procedure-document.d.ts`
-(SIGN-2105).
+sources in the same way (SIGN-2048), and so are `procedure-document.d.ts`
+(SIGN-2105) and `camera.d.ts` (SIGN-2195).
 
 ## Design tokens
 
