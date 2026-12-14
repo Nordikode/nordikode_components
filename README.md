@@ -224,6 +224,18 @@ flatene bruker `AppHeader` med de delte menyene.
 and `libphonenumber-js` are externalized — the consuming app owns the Vuetify setup,
 including `vuetify-settings.scss`.
 
+**Menus and dropdowns (SIGN-2237).** `style.css` also carries the menu style every
+Vuetify app shares (`src/components/menus.css`, from Sign in SIGN-1597/1817): every
+`v-menu` whose content is a `v-list`, and the list in `v-select`, `v-autocomplete` and
+`v-combobox` (including a list in the menu's `#menu-footer`), get a panel with a
+hairline, token radius and a light shadow, 0.875rem rows with the icon close to the
+label, section headers as small caps labels, a calm selected row
+(`--nk-surface-soft-accent` with ink text, never the field's action colour), a muted
+subtitle shown in full, and 44 px rows below 1280 px. It keys on Vuetify's own markup,
+so there is no class to set per menu and no app keeps its own copy. Menus with other
+content (a card, an emoji picker) are untouched. Colours, radius and spacing are the
+app's own `--nk-*` tokens. Storybook: «Komponenter/Menyer».
+
 ### `@nordikode/components/web` (Vuetify-free)
 
 Separate entry for the web surfaces (nordikode.com, admin, account, company)

@@ -1,3 +1,8 @@
+// Menyer og nedtrekkslister (SIGN-2237): menystilen fra Sign gjelder hver
+// `v-menu` med en liste og listen i `v-select`/`v-autocomplete`/`v-combobox`
+// i alle Vuetify-appene. Den ligger i `style.css`, som appene alt laster.
+import './components/menus.css'
+
 export { default as IdentityAvatar } from './components/IdentityAvatar.vue'
 export { default as NkConfirmDialog } from './components/NkConfirmDialog.vue'
 export { default as NkContactPickerDialog } from './components/NkContactPickerDialog.vue'

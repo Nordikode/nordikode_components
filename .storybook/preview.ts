@@ -21,6 +21,9 @@ import { useTheme } from '../src/web/useTheme'
 // Web-lagets temakontrakt (color-scheme følger `dark`) — appene får den via
 // style.css; historiene importerer komponentene direkte og trenger den her.
 import '../src/web/theme.css'
+// Menystilen (SIGN-2237) gjelder hver meny og nedtrekksliste i appene via
+// style.css; her lastes den for alle historiene, så menyene ser ut som i appene.
+import '../src/components/menus.css'
 
 // Alle produkttemaer (light + dark) i én Vuetify-instans; toolbaren bytter.
 const themes = Object.values(nkProductThemes).reduce<Record<string, ThemeDefinition>>(
