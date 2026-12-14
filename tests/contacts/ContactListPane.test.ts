@@ -72,6 +72,35 @@ describe('ContactListPane', () => {
     expect(Array.from(list.host.querySelectorAll('[data-testid="owner-column"]')).map((cell) => cell.textContent)).toEqual(['b', 'a'])
   })
 
+  it('puts the owner\'s column heads on the line of the contacts\' head, also when there is no section head (SIGN-2231)', async () => {
+    const columnsHead = () => h('span', { 'data-testid': 'owner-columns-head' }, 'Last contact')
+    const list = mountList({ combined: true }, { 'list-head': () => h('p', { 'data-testid': 'owner-note' }, 'Ranked'), 'columns-head': columnsHead } as never)
+
+    const head = list.host.querySelector('.contact-items-head')
+    expect(head?.parentElement?.classList.contains('contact-items')).toBe(true)
+    expect([...(head?.children ?? [])].map((node) => node.className || node.getAttribute('data-testid'))).toEqual(['section-head', 'owner-columns-head'])
+    expect(head?.querySelector('.section-head')?.textContent).toBe(texts.list.sectionContacts)
+    // What stands above the rows stays above the list.
+    expect(list.host.querySelector('.contact-items [data-testid="owner-note"]')).toBeNull()
+    expect(list.host.querySelector('[data-testid="owner-note"]')).not.toBeNull()
+
+    list.props.combined = false
+    await nextTick()
+    expect(list.host.querySelector('.section-head')).toBeNull()
+    expect(list.host.querySelector('.contact-items-head [data-testid="owner-columns-head"]')).not.toBeNull()
+
+    // No contacts, no head.
+    list.props.contacts = []
+    await nextTick()
+    expect(list.host.querySelector('.contact-items-head')).toBeNull()
+  })
+
+  it('has no head row without a section head or column heads', () => {
+    const list = mountList()
+
+    expect(list.host.querySelector('.contact-items-head')).toBeNull()
+  })
+
   it('turns the order inside the page, and tells the owner what the person did', async () => {
     const list = mountList({ sortAscending: false })
 

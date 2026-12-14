@@ -444,6 +444,8 @@ type ContactListPaneSlots = {} & {
 } & {
   'list-head'?: (props: typeof ContactListPaneSlot11) => any
 } & {
+  'columns-head'?: (props: typeof ContactListPaneSlot11) => any
+} & {
   'row-columns'?: (props: typeof ContactListPaneSlot66) => any
 }
 declare const ContactListPaneBase: import("vue").DefineComponent<ContactListPaneProps, {}, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {

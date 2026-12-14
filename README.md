@@ -878,9 +878,10 @@ import { ContactForm, ContactListPane, contactTexts, type Contact } from '@nordi
   `create`, `page`, `toggleSort`. Slots `#actions`, `#row-meta="{ contact }"`
   and `#extra-list` (with `combined` + `extraCount`) for what only one app has.
   With `ranked` the server's order stands (no letter heads, no A–Z button);
-  `#sort` holds the owner's other orders, `#list-head` what stands above the
-  rows and `#row-columns="{ contact }"` columns on a row (Sign: last contact,
-  open offers, won).
+  `#sort` holds the owner's other orders and `#list-head` what stands above
+  the rows. `#columns-head` holds column heads on the line of the contacts'
+  head, at the right, and `#row-columns="{ contact }"` the columns on a row
+  (Sign: last contact, open offers, won).
   The chip of the filter that is on (`panel-filter--active`) is styled by the
   list itself, from tokens: an app has no rule for it in its own stylesheet.
 - **`ContactForm`** — new and changed contact. Starts from `contact` or
