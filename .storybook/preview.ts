@@ -24,6 +24,8 @@ import '../src/web/theme.css'
 // Menystilen (SIGN-2237) gjelder hver meny og nedtrekksliste i appene via
 // style.css; her lastes den for alle historiene, så menyene ser ut som i appene.
 import '../src/components/menus.css'
+// Det samme gjelder luften ved avkrysningsbokser og radioknapper (SIGN-2238).
+import '../src/components/selectionControls.css'
 
 // Alle produkttemaer (light + dark) i én Vuetify-instans; toolbaren bytter.
 const themes = Object.values(nkProductThemes).reduce<Record<string, ThemeDefinition>>(

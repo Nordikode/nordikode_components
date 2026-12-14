@@ -2,6 +2,10 @@
 // `v-menu` med en liste og listen i `v-select`/`v-autocomplete`/`v-combobox`
 // i alle Vuetify-appene. Den ligger i `style.css`, som appene alt laster.
 import './components/menus.css'
+// Avkrysningsbokser og radioknapper (SIGN-2238): luft ved boksen, boksen ved
+// tittelen og jevn avstand mellom radiovalg i alle Vuetify-appene. Også i
+// `style.css`.
+import './components/selectionControls.css'
 
 export { default as IdentityAvatar } from './components/IdentityAvatar.vue'
 export { default as NkConfirmDialog } from './components/NkConfirmDialog.vue'
