@@ -251,6 +251,11 @@ export interface ProcedureDocumentTexts {
     block: Record<DiffStatus | 'movedChanged', string>
     nested: Record<DiffStatus, string>
     row: Record<DiffStatus, string>
+    /** The visible tag of an item or a row that was added or removed («Nytt punkt», «Ny rad»). */
+    tag: {
+      item: Record<'added' | 'removed', string>
+      row: Record<'added' | 'removed', string>
+    }
   }
   callout: {
     tones: Record<'info' | 'warning' | 'danger', string>
@@ -314,6 +319,10 @@ export interface ProcedureDocumentTexts {
     placeholder: string
     /** The placeholder of an editor without pictures and attachments (no `upload`). */
     placeholderWithoutFiles: string
+    /** Always under the text: how to insert, paste and upload. */
+    hint: string
+    /** The hint of an editor without pictures and attachments (no `upload`). */
+    hintWithoutFiles: string
     contentLabel: string
     toolbar: string
     /** For the app's own undo and redo buttons (the editor exposes `undo` and `redo`). */
@@ -355,15 +364,14 @@ export interface ProcedureDocumentTexts {
     insert: Record<ProcedureDocumentInsertKind, { label: string; hint: string }>
   }
   processEditor: {
-    title: string
-    lead: string
     /** `{number}`. */
     kind: string
     stepTitle: string
     responsible: string
+    /** The placeholder of the responsible field in a step's row. */
+    responsibleShort: string
     description: string
     noTarget: string
-    noTargetHint: string
     noTargetNone: string
     /** `{number}`, `{title}`. */
     stepOption: string
@@ -375,6 +383,10 @@ export interface ProcedureDocumentTexts {
     /** `{number}`. */
     remove: string
     add: string
+    /** The step a new process map starts with. */
+    firstStep: string
+    /** The step «Legg til steg» adds. */
+    newStep: string
     done: string
   }
 }
@@ -513,6 +525,11 @@ type ProcedureEditorProps = {
    * attachment at all: no button, no «/» item, nothing from a paste or a drop.
    */
   upload?: ProcedureDocumentUpload | null
+  /**
+   * Where the toolbar goes, as a selector: a band the page has under its top
+   * bar, above the panel and the sheet. Left out, it stands over the sheet.
+   */
+  toolbarTarget?: string | null
 }
 declare const ProcedureEditorSlot: {}
 type ProcedureEditorSlots = {} & {
@@ -541,13 +558,16 @@ declare const ProcedureEditorBase: import('vue').DefineComponent<ProcedureEditor
   upload: ProcedureDocumentUpload | null
   assets: readonly ProcedureDocumentAsset[]
   references: readonly ProcedureDocumentReferenceTarget[]
+  toolbarTarget: string | null
 }, {}, {}, {}, string, import('vue').ComponentProvideOptions, false, {}, any>
 /**
  * The procedure editor: TipTap on exactly the procedure document format, a
- * toolbar, «/» on an empty line, pictures pasted or dropped in (with
- * `upload`), text pasted from Word. The page owns the draft: `ready` gives the
- * baseline, `change` every change, `asset` a file `upload` stored, `error` a
- * failure to show. Exposes `focus`, `undo`, `redo`, `canUndo`, `canRedo`.
+ * toolbar (over the sheet, or in the page's band with `toolbarTarget`), «/»
+ * on an empty line, pictures pasted or dropped in (with `upload`), text
+ * pasted from Word, and process maps edited in place. The page owns the
+ * draft: `ready` gives the baseline, `change` every change, `asset` a file
+ * `upload` stored, `error` a failure to show. Exposes `focus`, `undo`,
+ * `redo`, `canUndo`, `canRedo`.
  */
 export declare const ProcedureEditor: ProcedureDocumentWithSlots<typeof ProcedureEditorBase, ProcedureEditorSlots>
 

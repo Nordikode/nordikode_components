@@ -81,7 +81,29 @@
     "saveError": "Kunde inte spara kontakten.",
     "deleteError": "Kunde inte ta bort kontakten.",
     "deleteConfirm": "Ta bort {name} från kontaktregistret?",
-    "deleteAction": "Ta bort kontakten"
+    "deleteAction": "Ta bort kontakten",
+    "sections": {
+      "who": {
+        "title": "Vem är kontakten?",
+        "lead": "Typ och roller avgör vilka fält som visas och var kontakten kan användas."
+      },
+      "reach": {
+        "title": "Namn och kontaktuppgifter",
+        "lead": "Så hittar och når ni kontakten."
+      },
+      "address": {
+        "title": "Adress",
+        "lead": "Kontaktens besöks- eller postadress."
+      },
+      "more": {
+        "title": "Etiketter och anteckningar",
+        "lead": "För internt bruk — kontakten ser dem aldrig."
+      },
+      "persons": {
+        "title": "Kontaktpersoner",
+        "lead": "Personerna ni har att göra med hos företaget."
+      }
+    }
   },
   "details": {
     "title": "Detaljer",
@@ -91,7 +113,23 @@
   "persons": {
     "primary": "Primär",
     "call": "Ring",
-    "email": "E-post"
+    "email": "E-post",
+    "lead": "Personerna ni har att göra med hos {name}. Den primära står överst och används först.",
+    "addTitle": "Ny kontaktperson",
+    "editTitle": "Redigera kontaktperson",
+    "emptyTitle": "Inga kontaktpersoner ännu",
+    "emptyLead": "Lägg till dem ni pratar med hos företaget, så är de lätta att ringa och skriva till.",
+    "makePrimary": "Gör till primär",
+    "edit": "Redigera",
+    "remove": "Ta bort",
+    "removeConfirm": "Ta bort {name} som kontaktperson?",
+    "removeMessage": "Personen tas bort från {company}. Inget annat ändras.",
+    "removeAction": "Ta bort kontaktpersonen",
+    "saveError": "Det gick inte att spara kontaktpersonerna.",
+    "saved": "Kontaktpersonerna uppdaterades.",
+    "showAll": "Visa alla",
+    "noChannels": "Ingen telefon eller e-post",
+    "nameHint": "Namnet måste fyllas i."
   },
   "quickCreate": {
     "name": "Namn",

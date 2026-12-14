@@ -12,6 +12,7 @@ export { default as ContactDetailsCard } from './ContactDetailsCard.vue'
 export { default as ContactForm } from './ContactForm.vue'
 export { default as ContactListPane } from './ContactListPane.vue'
 export { default as ContactPersonsCard } from './ContactPersonsCard.vue'
+export { default as ContactPersonsPanel } from './ContactPersonsPanel.vue'
 export { default as ContactPickerField } from './ContactPickerField.vue'
 export { default as ContactQuickCreateForm } from './ContactQuickCreateForm.vue'
 export { default as ContactRoleChip } from './ContactRoleChip.vue'
@@ -52,4 +53,4 @@ export type {
 } from './contacts'
 
 export { contactTextLocales, contactTexts, fillContactText } from './contactTexts'
-export type { ContactListScopeTexts, ContactTexts } from './contactTexts'
+export type { ContactFormSectionTexts, ContactListScopeTexts, ContactTexts } from './contactTexts'

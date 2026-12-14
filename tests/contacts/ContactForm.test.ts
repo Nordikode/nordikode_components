@@ -46,7 +46,6 @@ describe('ContactForm', () => {
       org_number: null,
       website: null,
       company_name: null,
-      contact_name: null,
       address: null,
       postal_code: null,
       city: null,
@@ -54,6 +53,57 @@ describe('ContactForm', () => {
       tags: [],
       contact_persons: [],
     })
+  })
+
+  it('is laid out in sections with a heading each, and every section is a surface of its own on a page', () => {
+    const flat = mountForm()
+
+    for (const section of Object.values(texts.form.sections)) {
+      expect(flat.host.textContent).toContain(section.title)
+    }
+
+    expect(flat.host.querySelector('.contact-form--flat')).not.toBeNull()
+    expect(flat.host.querySelectorAll('h3.contact-form-title').length).toBe(5)
+
+    const cards = mountForm({ surface: 'cards', headingTag: 'h2' })
+
+    expect(cards.host.querySelector('.contact-form--cards')).not.toBeNull()
+    expect(cards.host.querySelectorAll('h2.contact-form-title').length).toBe(5)
+  })
+
+  it('neither shows nor sends the contact persons when the owner keeps them somewhere else', async () => {
+    const form = mountForm({
+      hideContactPersons: true,
+      contact: contact('c1', {
+        kind: 'company',
+        name: 'Hansen Bygg AS',
+        contact_persons: [{ name: 'Ola Nordmann', role: null, phone_number: null, email: null }],
+      }),
+    })
+
+    expect(form.host.textContent).not.toContain(texts.form.sections.persons.title)
+    expect(form.host.textContent).not.toContain(texts.fields.addContactPerson)
+
+    buttonByText(form.host, texts.common.save)?.click()
+    await settle()
+
+    // Not sent at all: a save of the form never touches the persons the contact has.
+    expect('contact_persons' in submitted(form)).toBe(false)
+  })
+
+  it('has no field for the contact person of a company: a prefilled contact name is the first contact person (SIGN-2073)', async () => {
+    const form = mountForm({ initialRoles: ['VENDOR'], initialValues: { name: 'Byggkompaniet AS', contact_name: 'Ola Nordmann' } })
+
+    expect(fieldByLabel(form.host, texts.fields.contactName)).toBeNull()
+
+    buttonByText(form.host, texts.common.save)?.click()
+    await settle()
+
+    const input = submitted(form)
+
+    // The register keeps the name in step with the list: the form sends the list.
+    expect('contact_name' in input).toBe(false)
+    expect(input.contact_persons).toEqual([{ name: 'Ola Nordmann', role: null, phone_number: null, email: null }])
   })
 
   it('starts from the roles and the prefill it is handed: a supplier is a company', () => {
@@ -93,7 +143,6 @@ describe('ContactForm', () => {
       name: 'Fjordbygg Entreprenør AS',
       kind: 'company',
       roles: ['CUSTOMER'],
-      contact_name: 'Ola Nordmann',
       address: 'Storgata 12',
       postal_code: '0155',
       city: 'Oslo',

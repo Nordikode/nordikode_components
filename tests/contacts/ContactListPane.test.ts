@@ -54,6 +54,24 @@ describe('ContactListPane', () => {
     expect(list.host.querySelector('.panel-count')?.textContent).toBe(texts.list.countOf.replace('{count}', '3').replace('{total}', '40'))
   })
 
+  it('keeps the server\'s order without letter heads when the page is ranked, and gives the owner its columns and sort', () => {
+    const list = mountList(
+      { ranked: true, contacts: [contact('b', { name: 'Berg' }), contact('a', { name: 'Aas' })] },
+      {
+        sort: () => h('button', { 'data-testid': 'owner-sort' }, 'Won'),
+        'list-head': () => h('div', { 'data-testid': 'owner-head' }, 'Columns'),
+        'row-columns': ({ contact: row }: { contact: Contact }) => h('span', { 'data-testid': 'owner-column' }, row.id),
+      } as never,
+    )
+
+    expect(Array.from(list.host.querySelectorAll('.contact-item-title')).map((title) => title.textContent)).toEqual(['Berg', 'Aas'])
+    expect(list.host.querySelector('.letter-head')).toBeNull()
+    // The A–Z button turns an alphabetical page; a ranked one has none.
+    expect(Array.from(list.host.querySelectorAll('.panel-sort-group > button')).map((button) => button.getAttribute('data-testid'))).toEqual(['owner-sort'])
+    expect(list.host.querySelector('[data-testid="owner-head"]')).not.toBeNull()
+    expect(Array.from(list.host.querySelectorAll('[data-testid="owner-column"]')).map((cell) => cell.textContent)).toEqual(['b', 'a'])
+  })
+
   it('turns the order inside the page, and tells the owner what the person did', async () => {
     const list = mountList({ sortAscending: false })
 

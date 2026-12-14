@@ -1,18 +1,22 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import NkStatusChip from '../components/NkStatusChip.vue'
+import type { NkStatusChipTone } from '../types/NkStatusChipTone'
 import ProcedureInline from './ProcedureInline'
 import ProcedureProcessMap from './ProcedureProcessMap.vue'
 import { useProcedureDocumentContext } from './documentContext'
-import { diffStatusOf } from './diffView'
+import { diffStatusOf, inlineText } from './diffView'
 import type { BlockNode, InlineNode, ProcessStep } from './types'
 
 /**
  * One block of a procedure document, and the blocks inside it (a list's
  * items, a callout's paragraphs, a table's rows). The same view shows a
  * document to read and a comparison: there a block inside another carries
- * its own status (an item added to a list, a row removed from a table),
- * shown with a word for screen readers and never by colour alone. The
- * status of a top-level block is shown by the comparison around it.
+ * its own status (an item added to a list, a row removed from a table): an
+ * added or removed item or row has a visible tag («Nytt punkt», «Ny rad»),
+ * never colour alone, and a changed one is said for screen readers beside
+ * its marked words (SIGN-2095, the design review 08.12.2026). The status of
+ * a top-level block is shown by the comparison around it.
  */
 defineOptions({ name: 'ProcedureBlock' })
 
@@ -32,8 +36,15 @@ const inline = computed<InlineNode[]>(() => (props.block.content ?? []).filter(i
 const status = computed(() => (props.topLevel ? null : diffStatusOf(props.block)))
 const statusClass = computed(() => (status.value ? `is-${status.value}` : null))
 
-/** The word a screen reader says before an item, a row or a cell that changed. */
-const statusWord = computed(() => (status.value ? texts.value.diff.nested[status.value] : ''))
+/** Added and removed items and rows carry a visible tag; the tones are the comparison's. */
+const TAG_TONES: Partial<Record<string, NkStatusChipTone>> = { added: 'success', removed: 'error' }
+const tagged = (value: string | null | undefined): value is 'added' | 'removed' => value === 'added' || value === 'removed'
+
+/** The visible tag of an item that was added or removed («Nytt punkt»). */
+const itemTag = computed(() => (props.block.type === 'listItem' && tagged(status.value) ? texts.value.diff.tag.item[status.value] : ''))
+
+/** The word a screen reader says before an item, a row or a cell that changed (a tagged one says its tag). */
+const statusWord = computed(() => (status.value && itemTag.value === '' ? texts.value.diff.nested[status.value] : ''))
 
 /* ---------- headings ---------- */
 
@@ -65,8 +76,19 @@ const bodyRows = computed(() => (headRow.value ? rows.value.slice(1) : rows.valu
 const rowStatusWord = (row: BlockNode): string => {
   const rowStatus = diffStatusOf(row)
 
-  return rowStatus ? texts.value.diff.row[rowStatus] : ''
+  return rowStatus && !tagged(rowStatus) ? texts.value.diff.row[rowStatus] : ''
 }
+/** The visible tag of a row that was added or removed («Ny rad»). */
+const rowTag = (row: BlockNode): string => {
+  const rowStatus = diffStatusOf(row)
+
+  return tagged(rowStatus) ? texts.value.diff.tag.row[rowStatus] : ''
+}
+const rowTone = (row: BlockNode): NkStatusChipTone => TAG_TONES[diffStatusOf(row) ?? ''] ?? 'neutral'
+/** As many columns as the widest row: an added or removed row spans them all. */
+const columnCount = computed(() => Math.max(1, ...rows.value.map((row) => cellsOf(row).reduce((sum, cell) => sum + (cell.attrs?.colspan ?? 1), 0))))
+/** An added or removed row as one line: its cells joined (the lab's «Ny rad · …»). */
+const rowText = (row: BlockNode): string => cellsOf(row).map((cell) => inlineText(cell.content).trim()).filter((text) => text !== '').join(' · ')
 
 /* ---------- process maps ---------- */
 
@@ -94,6 +116,7 @@ const steps = computed<ProcessStep[]>(() => props.block.attrs?.steps ?? [])
   </ol>
 
   <li v-else-if="block.type === 'listItem'" :class="statusClass">
+    <NkStatusChip v-if="itemTag" class="procedure-doc__nested-tag" :label="itemTag" size="sm" :tone="TAG_TONES[status ?? ''] ?? 'neutral'" />
     <span v-if="statusWord" class="d-sr-only">{{ statusWord }}</span>
     <ProcedureBlock v-for="(child, index) in children" :key="child.attrs?.id ?? index" :block="child" />
   </li>
@@ -144,7 +167,14 @@ const steps = computed<ProcessStep[]>(() => props.block.attrs?.steps ?? [])
       </thead>
       <tbody>
         <tr v-for="(row, rowIndex) in bodyRows" :key="row.attrs?.id ?? rowIndex" :class="diffStatusOf(row) ? `is-${diffStatusOf(row)}` : null">
+          <!-- An added or removed row: one cell across the table with its tag and its cells as one line. -->
+          <td v-if="rowTag(row)" class="procedure-table__whole-row" :colspan="columnCount">
+            <NkStatusChip class="procedure-doc__nested-tag" :label="rowTag(row)" size="sm" :tone="rowTone(row)" />
+            <ins v-if="diffStatusOf(row) === 'added'" class="procedure-doc__ins">{{ rowText(row) }}</ins>
+            <del v-else class="procedure-doc__del">{{ rowText(row) }}</del>
+          </td>
           <component
+            v-else
             :is="cell.type === 'tableHeader' ? 'th' : 'td'"
             v-for="(cell, index) in cellsOf(row)"
             :key="index"

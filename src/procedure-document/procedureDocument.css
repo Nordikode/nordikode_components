@@ -354,11 +354,27 @@ a.procedure-process__branch {
 }
 
 .procedure-process__tag {
-  color: var(--nk-text-secondary);
-  display: block;
-  font-size: var(--nk-text-label);
-  font-weight: 700;
-  margin-bottom: calc(var(--nk-space-unit) * 0.25);
+  margin-bottom: calc(var(--nk-space-unit) * 0.5);
+}
+
+/*
+ * An added or removed item or row says so with a tag above its text («Nytt punkt», «Ny rad»). Inline-flex keeps
+ * a removed item's strike-through off the tag (decorations do not reach an atomic inline box).
+ */
+.procedure-doc__nested-tag {
+  display: inline-flex;
+  margin: 0 calc(var(--nk-space-unit) * 0.75) 0 0;
+  vertical-align: middle;
+}
+
+/* In a list item the tag and the item's first line share a line (the lab: «Nytt punkt» + the text). */
+.procedure-doc li > .procedure-doc__nested-tag + p {
+  display: inline;
+}
+
+/* An added or removed row is one cell across the table. */
+.procedure-table__whole-row {
+  white-space: normal;
 }
 
 /* ---------- comparisons ---------- */

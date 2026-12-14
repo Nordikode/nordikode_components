@@ -1,0 +1,141 @@
+{
+  "camera": {
+    "title": "Camera",
+    "close": "Close the camera",
+    "done": "Done",
+    "notNow": "Not now",
+    "viewfinder": "Camera view",
+    "shutter": "Take photo",
+    "gallery": "Gallery",
+    "flip": "Flip",
+    "chooseFiles": "Choose photos or files",
+    "takePhotos": "Take photos now",
+    "keep": "Keep the photo",
+    "empty": "No photos yet",
+    "count": {
+      "one": "{count} photo",
+      "other": "{count} photos"
+    },
+    "shotsLabel": "Your photos",
+    "shot": "Photo {n}. {status}",
+    "removeShot": "Remove photo {n}",
+    "status": {
+      "checking": "Being checked",
+      "ok": "Received",
+      "retake": "Should be retaken",
+      "uploading": "Uploading",
+      "uploaded": "Uploaded",
+      "good": "Looks good"
+    },
+    "edit": {
+      "label": "Mark up the last photo",
+      "pen": "Draw",
+      "arrow": "Arrow",
+      "text": "Text",
+      "blur": "Blur"
+    },
+    "voice": {
+      "mute": "Turn off the voice",
+      "unmute": "Turn on the voice"
+    },
+    "device": {
+      "blurry": "This photo came out a little blurry. Could you take a new one?",
+      "dark": "This photo came out a little dark. Could you take a new one with more light?",
+      "bright": "This photo came out very bright. Could you take a new one without the light behind it?"
+    },
+    "video": {
+      "modeLabel": "Photo or video",
+      "modePhoto": "Photo",
+      "modeVideo": "Video",
+      "record": "Start recording",
+      "stop": "Stop recording",
+      "timer": "Recording: {elapsed} of {max}",
+      "notRecordingYet": "Not recording yet",
+      "tapToStart": "Tap to start",
+      "othersLabel": "Other ways to show the job",
+      "takePhotos": "Take photos",
+      "upload": "Upload",
+      "later": "Later",
+      "shot": "Video. {status}",
+      "remove": "Remove the video",
+      "count": "Video",
+      "countWithPhotos": {
+        "one": "Video and {count} photo",
+        "other": "Video and {count} photos"
+      },
+      "tooShort": "The recording was very short. Would you like to try once more?",
+      "limitReached": "The recording stopped at {limit}. You can record another, or tap Done."
+    }
+  },
+  "photoEditor": {
+    "title": "Edit photo",
+    "loading": "Opening photo…",
+    "canvas": "The photo you are editing. Draw with your finger.",
+    "skip": "Skip",
+    "use": "Use photo",
+    "undo": "Undo",
+    "remove": "Remove",
+    "trash": "Release to remove",
+    "toolsLabel": "Tools",
+    "tools": {
+      "pen": "Draw",
+      "text": "Text",
+      "emoji": "Emoji and labels",
+      "blur": "Blur",
+      "crop": "Crop"
+    },
+    "drawKinds": {
+      "free": "Freehand",
+      "arrow": "Arrow",
+      "ring": "Circle",
+      "rect": "Rectangle"
+    },
+    "colors": {
+      "white": "White",
+      "black": "Black",
+      "red": "Red",
+      "yellow": "Yellow",
+      "green": "Green",
+      "blue": "Blue"
+    },
+    "sizes": {
+      "thin": "Thin line",
+      "medium": "Medium line",
+      "thick": "Thick line"
+    },
+    "blurSizes": {
+      "narrow": "Narrow blur",
+      "wide": "Wide blur"
+    },
+    "crop": {
+      "rotate": "Rotate",
+      "reset": "Reset",
+      "done": "Done"
+    },
+    "text": {
+      "done": "Done",
+      "placeholder": "Type here",
+      "input": "Text on the photo",
+      "styleLabel": "Text style",
+      "styles": {
+        "bar": "Classic",
+        "big": "Big text",
+        "pill": "Label"
+      }
+    },
+    "sheet": {
+      "labels": "Labels",
+      "emoji": "Emoji",
+      "close": "Close"
+    },
+    "labels": {
+      "here": "Here!",
+      "leak": "Leak",
+      "replace": "Replace",
+      "paint": "Paint",
+      "damp": "Damp?",
+      "dontTouch": "Don't touch",
+      "old": "Old"
+    }
+  }
+}

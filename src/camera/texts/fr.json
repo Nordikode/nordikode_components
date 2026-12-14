@@ -1,0 +1,143 @@
+{
+  "camera": {
+    "title": "Appareil photo",
+    "close": "Fermer l'appareil photo",
+    "done": "Terminé",
+    "notNow": "Pas maintenant",
+    "viewfinder": "Image de l'appareil photo",
+    "shutter": "Prendre une photo",
+    "gallery": "Galerie",
+    "flip": "Retourner",
+    "chooseFiles": "Choisir des photos ou des fichiers",
+    "takePhotos": "Prendre des photos maintenant",
+    "keep": "Garder la photo",
+    "empty": "Pas encore de photo",
+    "count": {
+      "one": "{count} photo",
+      "many": "{count} photos",
+      "other": "{count} photos"
+    },
+    "shotsLabel": "Vos photos",
+    "shot": "Photo {n}. {status}",
+    "removeShot": "Supprimer la photo {n}",
+    "status": {
+      "checking": "Vérification en cours",
+      "ok": "Reçue",
+      "retake": "À reprendre",
+      "uploading": "Téléversement en cours",
+      "uploaded": "Téléversée",
+      "good": "Bonne qualité"
+    },
+    "edit": {
+      "label": "Annoter la dernière photo",
+      "pen": "Dessiner",
+      "arrow": "Flèche",
+      "text": "Texte",
+      "blur": "Flouter"
+    },
+    "voice": {
+      "mute": "Désactiver la lecture vocale",
+      "unmute": "Activer la lecture vocale"
+    },
+    "device": {
+      "blurry": "Cette photo est un peu floue. Pourriez-vous en prendre une nouvelle ?",
+      "dark": "Cette photo est un peu sombre. Pourriez-vous en prendre une nouvelle avec plus de lumière ?",
+      "bright": "Cette photo est très claire. Pourriez-vous en prendre une nouvelle sans contre-jour ?"
+    },
+    "video": {
+      "modeLabel": "Photo ou vidéo",
+      "modePhoto": "Photo",
+      "modeVideo": "Vidéo",
+      "record": "Démarrer l'enregistrement",
+      "stop": "Arrêter l'enregistrement",
+      "timer": "Enregistrement : {elapsed} sur {max}",
+      "notRecordingYet": "Pas encore d'enregistrement",
+      "tapToStart": "Appuyez pour démarrer",
+      "othersLabel": "Autres façons de montrer le travail",
+      "takePhotos": "Prendre des photos",
+      "upload": "Importer",
+      "later": "Plus tard",
+      "shot": "Vidéo. {status}",
+      "remove": "Supprimer la vidéo",
+      "count": "Vidéo",
+      "countWithPhotos": {
+        "one": "Vidéo et {count} photo",
+        "many": "Vidéo et {count} photos",
+        "other": "Vidéo et {count} photos"
+      },
+      "tooShort": "L'enregistrement était très court. Voulez-vous réessayer ?",
+      "limitReached": "L'enregistrement s'est arrêté à {limit}. Vous pouvez en faire un autre ou appuyer sur Terminé."
+    }
+  },
+  "photoEditor": {
+    "title": "Modifier la photo",
+    "loading": "Ouverture de la photo…",
+    "canvas": "La photo que vous modifiez. Dessinez avec le doigt.",
+    "skip": "Passer",
+    "use": "Utiliser la photo",
+    "undo": "Annuler",
+    "remove": "Supprimer",
+    "trash": "Relâchez pour supprimer",
+    "toolsLabel": "Outils",
+    "tools": {
+      "pen": "Dessiner",
+      "text": "Texte",
+      "emoji": "Émojis et étiquettes",
+      "blur": "Flouter",
+      "crop": "Recadrer"
+    },
+    "drawKinds": {
+      "free": "Main levée",
+      "arrow": "Flèche",
+      "ring": "Cercle",
+      "rect": "Rectangle"
+    },
+    "colors": {
+      "white": "Blanc",
+      "black": "Noir",
+      "red": "Rouge",
+      "yellow": "Jaune",
+      "green": "Vert",
+      "blue": "Bleu"
+    },
+    "sizes": {
+      "thin": "Trait fin",
+      "medium": "Trait moyen",
+      "thick": "Trait épais"
+    },
+    "blurSizes": {
+      "narrow": "Flou étroit",
+      "wide": "Flou large"
+    },
+    "crop": {
+      "rotate": "Pivoter",
+      "reset": "Réinitialiser",
+      "done": "Terminé"
+    },
+    "text": {
+      "done": "Terminé",
+      "placeholder": "Écrivez ici",
+      "input": "Texte sur la photo",
+      "styleLabel": "Style du texte",
+      "styles": {
+        "bar": "Classique",
+        "big": "Grand texte",
+        "pill": "Étiquette"
+      }
+    },
+    "sheet": {
+      "labels": "Étiquettes",
+      "emoji": "Émojis",
+      "close": "Fermer"
+    },
+    "labels": {
+      "here": "Ici !",
+      "leak": "Fuite",
+      "replace": "À remplacer",
+      "paint": "À peindre",
+      "damp": "Humidité ?",
+      "dontTouch": "Ne pas toucher",
+      "old": "Ancien"
+    }
+  }
+}

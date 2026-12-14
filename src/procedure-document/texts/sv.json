@@ -31,6 +31,16 @@
       "removed": "Borttagen rad: ",
       "changed": "Ändrad rad: ",
       "moved": "Flyttad rad: "
+    },
+    "tag": {
+      "item": {
+        "added": "Ny punkt",
+        "removed": "Borttagen punkt"
+      },
+      "row": {
+        "added": "Ny rad",
+        "removed": "Borttagen rad"
+      }
     }
   },
   "callout": {
@@ -196,17 +206,17 @@
       }
     },
     "placeholderWithoutFiles": "Skriv rutinen här. Skriv / på en tom rad för rubrik, lista, tabell och mer.",
+    "hint": "Skriv / på en tom rad för att infoga ett block. Inklistring från Word behåller rubriker, listor och tabeller. Stora bilder görs mindre innan de laddas upp.",
+    "hintWithoutFiles": "Skriv / på en tom rad för att infoga ett block. Inklistring från Word behåller rubriker, listor och tabeller.",
     "referenceHintWithoutFiles": "Lag, rutin eller webbsida"
   },
   "processEditor": {
-    "title": "Processkarta",
-    "lead": "Steg för steg: vad som händer, och vem som gör det.",
     "kind": "Typ för steg {number}",
     "stepTitle": "Vad händer",
     "responsible": "Ansvarig (valfritt)",
+    "responsibleShort": "Ansvarig",
     "description": "Beskrivning (valfritt)",
     "noTarget": "Om nej, gå till",
-    "noTargetHint": "Om ja går processen vidare till nästa steg.",
     "noTargetNone": "Ingenstans, processen stannar",
     "stepOption": "Steg {number}: {title}",
     "untitled": "utan titel",
@@ -214,6 +224,8 @@
     "moveDown": "Flytta steg {number} nedåt",
     "remove": "Ta bort steg {number}",
     "add": "Lägg till ett steg",
+    "firstStep": "Första steget",
+    "newStep": "Nytt steg",
     "done": "Klar"
   }
 }

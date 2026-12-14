@@ -119,6 +119,40 @@ describe('ProcedureComparison', () => {
       pl.diff.fold.many?.replace('{count}', '5'),
     ])
   })
+
+  it('tags an added item and a removed row with a word, and a removed row is one cell across the table', async () => {
+    const cell = (type: 'tableCell' | 'tableHeader', text: string): BlockNode => ({ type, content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] })
+    const comparison: ProcedureDocument = {
+      type: 'doc',
+      content: [
+        {
+          type: 'bulletList',
+          attrs: { id: 'l', diff: 'changed' },
+          content: [
+            { type: 'listItem', attrs: { id: 'l1' }, content: [{ type: 'paragraph', attrs: { id: 'l1p' }, content: [{ type: 'text', text: 'Hjelm' }] }] },
+            { type: 'listItem', attrs: { id: 'l2', diff: 'added' }, content: [{ type: 'paragraph', attrs: { id: 'l2p' }, content: [{ type: 'text', text: 'Sele' }] }] },
+          ],
+        },
+        {
+          type: 'table',
+          attrs: { id: 't', diff: 'changed' },
+          content: [
+            { type: 'tableRow', attrs: { id: 'r0' }, content: [cell('tableHeader', 'Utstyr'), cell('tableHeader', 'Ansvarlig'), cell('tableHeader', 'Når')] },
+            { type: 'tableRow', attrs: { id: 'r1', diff: 'removed' }, content: [cell('tableCell', 'Stige'), cell('tableCell', 'Formann'), cell('tableCell', 'Daglig')] },
+          ],
+        },
+      ],
+    }
+    const view = mountComponent(ProcedureComparison, { document: comparison, locale: 'no' })
+    await settle()
+    const no = procedureDocumentTexts('no')
+
+    expect(view.host.querySelector('li.is-added .procedure-doc__nested-tag')?.textContent?.trim()).toBe(no.diff.tag.item.added)
+    const row = view.host.querySelector<HTMLTableCellElement>('tr.is-removed td.procedure-table__whole-row')
+    expect(row?.colSpan).toBe(3)
+    expect(row?.querySelector('.procedure-doc__nested-tag')?.textContent?.trim()).toBe(no.diff.tag.row.removed)
+    expect(row?.querySelector('del')?.textContent).toBe('Stige · Formann · Daglig')
+  })
 })
 
 describe('ProcedureEditor', () => {
@@ -198,5 +232,60 @@ describe('ProcedureEditor', () => {
     await settle()
 
     expect(await kindsInReferenceDialog(editor.host)).toContain(procedureDocumentTexts('en').reference.kindNames.file)
+  })
+
+  it('edits a process map in place: a new map opens with a first step, and «Ferdig» keeps the steps in the document', async () => {
+    const editor = mountComponent(ProcedureEditor, { initial: document, locale: 'no' }, ['change'])
+    await started()
+    const no = procedureDocumentTexts('no')
+
+    editor.host.querySelector<HTMLButtonElement>('[data-testid="editor-insert-process"]')!.click()
+    await started()
+
+    const steps = editor.host.querySelector('[data-testid="process-steps-editor"]')
+    expect(steps).not.toBeNull()
+    expect(steps?.querySelector<HTMLInputElement>('[data-testid="process-step-0"] .process-steps__title input')?.value).toBe(no.processEditor.firstStep)
+
+    steps!.querySelector<HTMLButtonElement>('[data-testid="process-steps-add"]')!.click()
+    await settle()
+    expect(steps?.querySelector<HTMLInputElement>('[data-testid="process-step-1"] .process-steps__title input')?.value).toBe(no.processEditor.newStep)
+
+    editor.host.querySelector<HTMLButtonElement>('[data-testid="process-map-done"]')!.click()
+    await settle()
+
+    expect(editor.host.querySelector('[data-testid="process-steps-editor"]')).toBeNull()
+    const saved = editor.emitted('change').at(-1)?.[0] as ProcedureDocument
+    const map = saved.content?.find((block) => block.type === 'processMap')
+    expect((map?.attrs?.steps as Array<{ title: string }>).map((step) => step.title)).toEqual([no.processEditor.firstStep, no.processEditor.newStep])
+  })
+
+  it('puts the toolbar in the band the page names, where the arrow keys still move between its buttons', async () => {
+    const band = globalThis.document.createElement('div')
+    band.id = 'procedure-band'
+    globalThis.document.body.appendChild(band)
+
+    const editor = mountComponent(ProcedureEditor, { initial: document, locale: 'en', toolbarTarget: '#procedure-band' })
+    await started()
+
+    const toolbar = band.querySelector<HTMLElement>('[data-testid="editor-toolbar"]')
+    expect(toolbar?.classList.contains('procedure-editor__toolbar--band')).toBe(true)
+    expect(editor.host.querySelector('[data-testid="editor-toolbar"]')).toBeNull()
+
+    const buttons = [...toolbar!.querySelectorAll<HTMLButtonElement>('button:not([disabled])')]
+    buttons[0]!.focus()
+    buttons[0]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }))
+    expect(globalThis.document.activeElement).toBe(buttons[1])
+
+    band.remove()
+  })
+
+  it('says under the text how to insert, paste and upload, and leaves out pictures when it cannot store them', async () => {
+    const en = procedureDocumentTexts('en')
+    const withFiles = mountComponent(ProcedureEditor, { initial: document, locale: 'en', upload: vi.fn(async () => asset) })
+    const withoutFiles = mountComponent(ProcedureEditor, { initial: document, locale: 'en' })
+    await settle()
+
+    expect(withFiles.host.querySelector('[data-testid="editor-hint"]')?.textContent).toBe(en.editor.hint)
+    expect(withoutFiles.host.querySelector('[data-testid="editor-hint"]')?.textContent).toBe(en.editor.hintWithoutFiles)
   })
 })

@@ -6,7 +6,8 @@
  * person: the plain list. Without contact persons the card is not there.
  *
  * `#person-actions="{ person }"` puts the owner's own actions before «Call»
- * (Sign: a message to the person).
+ * (Sign: a message to the person). `#head-action` stands at the right of a
+ * company's heading (Sign: the way to the contact persons' own tab).
  */
 import { computed } from 'vue'
 import IdentityAvatar from '../components/IdentityAvatar.vue'
@@ -44,8 +45,11 @@ const emailAddress = (value?: string | null): void => {
   <!-- A company: the contact persons — who do we call? -->
   <section v-if="isCompany && persons.length > 0" class="hub-card">
     <header class="hub-card-head">
-      <h3 class="hub-card-title">{{ texts.fields.contactPersons }}</h3>
-      <span class="hub-card-count">{{ persons.length }}</span>
+      <h3 class="hub-card-title">
+        {{ texts.fields.contactPersons }}
+        <span class="hub-card-count">{{ persons.length }}</span>
+      </h3>
+      <slot name="head-action" />
     </header>
     <div
       v-for="(person, index) in persons"
@@ -60,9 +64,8 @@ const emailAddress = (value?: string | null): void => {
           <NkStatusChip v-if="index === 0" class="contact-person-primary" :label="texts.persons.primary" size="sm" tone="success" />
         </span>
         <span v-if="person.role" class="contact-person-role">{{ person.role }}</span>
-        <span class="contact-person-meta">
-          {{ [person.phone_number, person.email].filter(Boolean).join(' · ') }}
-        </span>
+        <span v-if="person.phone_number" class="contact-person-meta">{{ person.phone_number }}</span>
+        <span v-if="person.email" class="contact-person-meta">{{ person.email }}</span>
       </span>
       <span class="contact-person-actions">
         <slot name="person-actions" :person="person" />
@@ -103,18 +106,33 @@ const emailAddress = (value?: string | null): void => {
 </template>
 
 <style scoped>
-/* The rules stand in the order they had in Sign: `.contact-person` comes
-   after `.contact-person--card` and decides direction and padding for both. */
-.contact-person--card {
-  display: flex;
-  gap: 10px;
+/* A company's person is a row: the avatar, who it is and how to reach them
+   under each other, and the actions at the right (SIGN-1991: the row had
+   fallen apart into one column, with role and phone run together). */
+.contact-person.contact-person--card {
   align-items: flex-start;
-  padding: 8px 0;
   border-bottom: 1px solid var(--nk-surface-border);
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  padding: 10px 0;
 }
 
-.contact-person--card:last-child {
+.contact-person-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.contact-person--card .contact-person-meta {
+  overflow-wrap: anywhere;
+}
+
+.contact-person.contact-person--card:last-child {
   border-bottom: 0;
+  padding-bottom: 0;
 }
 
 .contact-person-name-row {
@@ -138,8 +156,7 @@ const emailAddress = (value?: string | null): void => {
 
 .contact-person-role {
   color: var(--nk-text-secondary);
-  font-size: 0.76rem;
-  font-style: italic;
+  font-size: 0.8rem;
 }
 
 .hub-card {
@@ -159,7 +176,10 @@ const emailAddress = (value?: string | null): void => {
 }
 
 .hub-card-title {
+  align-items: baseline;
   color: var(--nk-text-title);
+  display: flex;
+  gap: 8px;
   margin: 0;
   font-size: 1rem;
   font-weight: 700;

@@ -32,6 +32,16 @@
       "removed": "Ligne supprimée : ",
       "changed": "Ligne modifiée : ",
       "moved": "Ligne déplacée : "
+    },
+    "tag": {
+      "item": {
+        "added": "Nouveau point",
+        "removed": "Point supprimé"
+      },
+      "row": {
+        "added": "Nouvelle ligne",
+        "removed": "Ligne supprimée"
+      }
     }
   },
   "callout": {
@@ -197,17 +207,17 @@
       }
     },
     "placeholderWithoutFiles": "Rédigez la procédure ici. Tapez / sur une ligne vide pour un titre, une liste, un tableau et plus encore.",
+    "hint": "Tapez / sur une ligne vide pour insérer un bloc. Le collage depuis Word conserve les titres, les listes et les tableaux. Les grandes images sont réduites avant d’être envoyées.",
+    "hintWithoutFiles": "Tapez / sur une ligne vide pour insérer un bloc. Le collage depuis Word conserve les titres, les listes et les tableaux.",
     "referenceHintWithoutFiles": "Loi, procédure ou page web"
   },
   "processEditor": {
-    "title": "Logigramme",
-    "lead": "Étape par étape : ce qui se passe, et qui le fait.",
     "kind": "Type de l’étape {number}",
     "stepTitle": "Ce qui se passe",
     "responsible": "Responsable (facultatif)",
+    "responsibleShort": "Responsable",
     "description": "Description (facultatif)",
     "noTarget": "Si non, aller à",
-    "noTargetHint": "Si oui, le processus passe à l’étape suivante.",
     "noTargetNone": "Nulle part, le processus s’arrête",
     "stepOption": "Étape {number} : {title}",
     "untitled": "sans titre",
@@ -215,6 +225,8 @@
     "moveDown": "Déplacer l’étape {number} vers le bas",
     "remove": "Retirer l’étape {number}",
     "add": "Ajouter une étape",
+    "firstStep": "Première étape",
+    "newStep": "Nouvelle étape",
     "done": "Terminé"
   }
 }

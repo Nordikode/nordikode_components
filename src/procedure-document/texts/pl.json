@@ -33,6 +33,16 @@
       "removed": "Usunięty wiersz: ",
       "changed": "Zmieniony wiersz: ",
       "moved": "Przeniesiony wiersz: "
+    },
+    "tag": {
+      "item": {
+        "added": "Nowy punkt",
+        "removed": "Usunięty punkt"
+      },
+      "row": {
+        "added": "Nowy wiersz",
+        "removed": "Usunięty wiersz"
+      }
     }
   },
   "callout": {
@@ -198,17 +208,17 @@
       }
     },
     "placeholderWithoutFiles": "Napisz tutaj procedurę. Wpisz / w pustym wierszu, aby wstawić nagłówek, listę, tabelę i nie tylko.",
+    "hint": "Wpisz / w pustym wierszu, aby wstawić blok. Wklejanie z Worda zachowuje nagłówki, listy i tabele. Duże obrazy są zmniejszane przed przesłaniem.",
+    "hintWithoutFiles": "Wpisz / w pustym wierszu, aby wstawić blok. Wklejanie z Worda zachowuje nagłówki, listy i tabele.",
     "referenceHintWithoutFiles": "Przepis, procedura lub strona internetowa"
   },
   "processEditor": {
-    "title": "Mapa procesu",
-    "lead": "Krok po kroku: co się dzieje i kto to robi.",
     "kind": "Rodzaj kroku {number}",
     "stepTitle": "Co się dzieje",
     "responsible": "Odpowiedzialny (opcjonalnie)",
+    "responsibleShort": "Odpowiedzialny",
     "description": "Opis (opcjonalnie)",
     "noTarget": "Jeśli nie, przejdź do",
-    "noTargetHint": "Jeśli tak, proces przechodzi do następnego kroku.",
     "noTargetNone": "Donikąd, proces się zatrzymuje",
     "stepOption": "Krok {number}: {title}",
     "untitled": "bez tytułu",
@@ -216,6 +226,8 @@
     "moveDown": "Przenieś krok {number} w dół",
     "remove": "Usuń krok {number}",
     "add": "Dodaj krok",
+    "firstStep": "Pierwszy krok",
+    "newStep": "Nowy krok",
     "done": "Gotowe"
   }
 }

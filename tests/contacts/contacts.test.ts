@@ -82,6 +82,37 @@ describe('contact rules', () => {
     expect(defaultRecipient(company, company.contact_persons[0])?.name).toBe('Per')
   })
 
+  it('reaches a primary contact person without channels on the company\'s own, and lists one with channels by themselves (SIGN-2073)', () => {
+    // The contact name is the primary person. Only a name: the company's channel is theirs, once.
+    const onlyName = contact('c1', {
+      kind: 'company',
+      email: 'post@firma.test',
+      contact_name: 'Kari',
+      contact_persons: [
+        { name: 'Kari', role: 'Daglig leder', phone_number: null, email: null },
+        { name: 'Per', role: null, phone_number: '+4790000000', email: null },
+      ],
+    })
+
+    expect(contactRecipients(onlyName).map((recipient) => [recipient.name, recipient.role, recipient.email, recipient.phone])).toEqual([
+      ['Kari', 'Daglig leder', 'post@firma.test', null],
+      ['Per', null, null, '+4790000000'],
+    ])
+
+    // With channels of their own: a recipient of their own, and the company's channel is the company's.
+    const ownChannels = contact('c2', {
+      kind: 'company',
+      email: 'post@firma.test',
+      contact_name: 'Kari',
+      contact_persons: [{ name: 'Kari', role: null, phone_number: null, email: 'kari@firma.test' }],
+    })
+
+    expect(contactRecipients(ownChannels).map((recipient) => [recipient.name, recipient.email])).toEqual([
+      [null, 'post@firma.test'],
+      ['Kari', 'kari@firma.test'],
+    ])
+  })
+
   it('reads a company domain from an e-mail address, and none from a free mail provider', () => {
     expect(companyEmailDomain('kari@fjordbygg.test')).toBe('fjordbygg.test')
     expect(companyEmailDomain('kari@gmail.com')).toBeNull()

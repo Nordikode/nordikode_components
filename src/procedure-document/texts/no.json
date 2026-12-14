@@ -31,6 +31,16 @@
       "removed": "Fjernet rad: ",
       "changed": "Endret rad: ",
       "moved": "Flyttet rad: "
+    },
+    "tag": {
+      "item": {
+        "added": "Nytt punkt",
+        "removed": "Fjernet punkt"
+      },
+      "row": {
+        "added": "Ny rad",
+        "removed": "Fjernet rad"
+      }
     }
   },
   "callout": {
@@ -196,17 +206,17 @@
       }
     },
     "placeholderWithoutFiles": "Skriv prosedyren her. Skriv / på en tom linje for overskrift, liste, tabell og mer.",
+    "hint": "Skriv / på en tom linje for å sette inn en blokk. Innliming fra Word beholder overskrifter, lister og tabeller. Store bilder gjøres mindre før de lastes opp.",
+    "hintWithoutFiles": "Skriv / på en tom linje for å sette inn en blokk. Innliming fra Word beholder overskrifter, lister og tabeller.",
     "referenceHintWithoutFiles": "Lov, prosedyre eller nettside"
   },
   "processEditor": {
-    "title": "Prosesskart",
-    "lead": "Steg for steg: hva som skjer, og hvem som gjør det.",
     "kind": "Type for steg {number}",
     "stepTitle": "Hva skjer",
     "responsible": "Ansvarlig (valgfritt)",
+    "responsibleShort": "Ansvarlig",
     "description": "Beskrivelse (valgfritt)",
     "noTarget": "Ved nei, gå til",
-    "noTargetHint": "Ved ja går prosessen videre til neste steg.",
     "noTargetNone": "Ingen, prosessen stopper",
     "stepOption": "Steg {number}: {title}",
     "untitled": "uten tittel",
@@ -214,6 +224,8 @@
     "moveDown": "Flytt steg {number} ned",
     "remove": "Fjern steg {number}",
     "add": "Legg til steg",
+    "firstStep": "Første steg",
+    "newStep": "Nytt steg",
     "done": "Ferdig"
   }
 }

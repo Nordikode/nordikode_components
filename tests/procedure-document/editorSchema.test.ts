@@ -152,3 +152,46 @@ describe('pasting into an editor without files', () => {
     expect(sliceWithoutFiles(slice)).toBe(slice)
   })
 })
+
+describe('what a list item and a table cell may hold', () => {
+  const list: ProcedureDocument = {
+    type: 'doc',
+    content: [
+      { type: 'bulletList', attrs: { id: 'ul' }, content: [
+        { type: 'listItem', attrs: { id: 'li' }, content: [{ type: 'paragraph', attrs: { id: 'lip' }, content: [{ type: 'text', text: 'Fire extinguisher on site.' }] }] },
+      ] },
+    ],
+  }
+
+  it('puts a picture inserted at the end of a list item after the list, where the format allows it', () => {
+    editor = new Editor({ extensions: procedureExtensions(), content: list })
+    // The end of the item's text: where the cursor stands when the writer picks «Picture».
+    editor.commands.setTextSelection(2 + 1 + 1 + 'Fire extinguisher on site.'.length)
+    editor.commands.insertContent({ type: 'procedureImage', attrs: { assetId: '11111111-1111-4111-8111-111111111111', alt: '', caption: '' } })
+
+    const json = editor.getJSON() as ProcedureDocument
+    expect(json.content?.[0]?.type).toBe('bulletList')
+    expect(JSON.stringify(json.content?.[0])).not.toContain('procedureImage')
+    expect(json.content?.some((block) => block.type === 'procedureImage')).toBe(true)
+  })
+
+  it('keeps list items, boxes and table cells to text and lists, as the service checks them', () => {
+    editor = new Editor({ extensions: procedureExtensions(), content: list })
+    const { nodes } = editor.schema
+
+    expect(nodes.listItem?.spec.content).toBe('paragraph (paragraph | bulletList | orderedList)*')
+    expect(nodes.callout?.spec.content).toBe('(paragraph | bulletList | orderedList)+')
+    expect(nodes.tableCell?.spec.content).toBe('(paragraph | bulletList | orderedList)+')
+    expect(nodes.tableHeader?.spec.content).toBe('(paragraph | bulletList | orderedList)+')
+  })
+
+  it('still splits, sinks and lifts list items with Enter, Tab and Shift-Tab', () => {
+    editor = new Editor({ extensions: procedureExtensions(), content: list })
+    editor.commands.setTextSelection(2 + 1 + 1 + 'Fire extinguisher on site.'.length)
+
+    expect(editor.commands.splitListItem('listItem')).toBe(true)
+    expect((editor.getJSON() as ProcedureDocument).content?.[0]?.content).toHaveLength(2)
+    expect(editor.commands.sinkListItem('listItem')).toBe(true)
+    expect(editor.commands.liftListItem('listItem')).toBe(true)
+  })
+})

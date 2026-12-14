@@ -1,0 +1,431 @@
+/* Bilderedigereren (SIGN-1959, felles siden SIGN-2195). Brukes med <style scoped src> i NkPhotoEditor.vue. */
+/* Redigereren er alltid mørk: bildet er i fokus, og knappene ligger som
+   glass over det (tar-flaten fra paletten). Tegnefargene er data på bildet,
+   ikke tema — se INK_COLORS. */
+.photo-editor {
+  --pe-glass: color-mix(in srgb, var(--nk-surface-inverse) 58%, transparent);
+  --pe-ink-on: var(--nk-on-surface-inverse);
+  position: fixed;
+  inset: 0;
+  background: var(--nk-surface-inverse);
+  color: var(--pe-ink-on);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  overflow: hidden;
+}
+
+.photo-editor__loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+}
+
+.photo-editor__stage {
+  position: absolute;
+  inset: 0;
+}
+
+.photo-editor__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+.photo-editor__glass {
+  background: var(--pe-glass) !important;
+  color: var(--pe-ink-on) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.photo-editor__top {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 14px);
+  left: calc(env(safe-area-inset-left, 0px) + 12px);
+}
+
+.photo-editor__tools {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 14px);
+  right: calc(env(safe-area-inset-right, 0px) + 12px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.photo-editor__options {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 72px);
+  left: calc(env(safe-area-inset-left, 0px) + 12px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.photo-editor__kinds {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 16px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+}
+
+/* Det kunden er bedt om å vise (SIGN-1860): under verktøyraden, mellom
+   fargene til venstre og verktøyene til høyre. Tegningen går rett gjennom. */
+.photo-editor__hint {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 72px);
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 148px);
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 16px;
+  background: var(--pe-glass);
+  color: var(--pe-ink-on);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+}
+
+/* Bildene kunden kan bytte mellom: én rad over «Hopp over» / «Bruk bildet». */
+.photo-editor__photos {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 86px);
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.photo-editor__photos > * {
+  pointer-events: auto;
+}
+
+/* Beskjæring: valgene som én rad over «Hopp over» / «Bruk bildet». */
+.photo-editor__options--crop {
+  top: auto;
+  left: 0;
+  right: 0;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 88px);
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.photo-editor__divider {
+  width: 24px;
+  height: 1px;
+  margin-left: 4px;
+  background: color-mix(in srgb, var(--pe-ink-on) 30%, transparent);
+}
+
+.photo-editor__ink {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--pe-ink-on) 60%, transparent);
+  background: var(--pe-ink);
+  padding: 0;
+  cursor: pointer;
+}
+
+.photo-editor__ink--on {
+  border-color: var(--pe-ink-on);
+  box-shadow: 0 0 0 3px rgb(var(--v-theme-primary));
+}
+
+.photo-editor__size {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 0;
+  display: grid;
+  place-items: center;
+  background: var(--pe-glass);
+  cursor: pointer;
+}
+
+.photo-editor__size i {
+  display: block;
+  border-radius: 50%;
+  background: var(--pe-ink-on);
+}
+
+.photo-editor__size--on,
+.photo-editor__chip--on {
+  background: var(--pe-ink-on) !important;
+  color: var(--nk-surface-inverse) !important;
+}
+
+.photo-editor__size--on i {
+  background: var(--nk-surface-inverse);
+}
+
+.photo-editor__ink:focus-visible,
+.photo-editor__size:focus-visible,
+.photo-editor__style:focus-visible,
+.photo-editor__label:focus-visible,
+.photo-editor__emoji button:focus-visible {
+  outline: 2px solid rgb(var(--v-theme-primary));
+  outline-offset: 2px;
+}
+
+.photo-editor__footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 32px calc(env(safe-area-inset-right, 0px) + 14px) calc(env(safe-area-inset-bottom, 0px) + 18px)
+    calc(env(safe-area-inset-left, 0px) + 14px);
+  background: linear-gradient(transparent, color-mix(in srgb, var(--nk-surface-inverse) 60%, transparent));
+  /* Toningen skal ikke stjele trykk fra knapper eller bildet bak den. */
+  pointer-events: none;
+}
+
+.photo-editor__footer > * {
+  pointer-events: auto;
+}
+
+.photo-editor__trash {
+  position: absolute;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 96px);
+  width: 56px;
+  height: 56px;
+  margin-left: -28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--pe-glass);
+  border: 2px solid color-mix(in srgb, var(--pe-ink-on) 60%, transparent);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+  pointer-events: none;
+}
+
+.photo-editor__trash--hot {
+  transform: scale(1.2);
+  background: rgb(var(--v-theme-error));
+  color: rgb(var(--v-theme-on-error));
+}
+
+/* Tekst: valgene ligger nederst, «Ferdig» øverst (Christers ønske). */
+.photo-editor__text {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  background: color-mix(in srgb, var(--nk-surface-inverse) 62%, transparent);
+}
+
+.photo-editor__text-top {
+  display: flex;
+  justify-content: flex-end;
+  padding: calc(env(safe-area-inset-top, 0px) + 14px) calc(env(safe-area-inset-right, 0px) + 12px) 8px;
+}
+
+.photo-editor__text-middle {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 0 16px;
+}
+
+.photo-editor__text-input {
+  width: 100%;
+  max-height: 100%;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  resize: none;
+  border: 0;
+  outline: 0;
+  text-align: center;
+  font: inherit;
+  font-size: 1.75rem;
+  line-height: 1.22;
+  padding: 10px 14px;
+  border-radius: var(--nk-radius-md, 12px);
+  background: transparent;
+  color: var(--pe-text-color);
+}
+
+.photo-editor__text-input::placeholder {
+  color: color-mix(in srgb, var(--pe-ink-on) 55%, transparent);
+}
+
+.photo-editor__text-input--big {
+  font-weight: 800;
+  text-shadow: 0 0 2px var(--pe-text-outline), 0 0 2px var(--pe-text-outline), 0 0 3px var(--pe-text-outline);
+}
+
+.photo-editor__text-input--bar {
+  font-weight: 600;
+  background: rgba(0, 0, 0, 0.62);
+}
+
+.photo-editor__text-input--pill {
+  font-weight: 700;
+  background: var(--pe-text-color);
+  color: var(--pe-text-on);
+  border-radius: var(--nk-radius-pill, 999px);
+}
+
+.photo-editor__text-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px calc(env(safe-area-inset-right, 0px) + 12px) calc(env(safe-area-inset-bottom, 0px) + 18px)
+    calc(env(safe-area-inset-left, 0px) + 12px);
+}
+
+.photo-editor__text-colors,
+.photo-editor__text-styles {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  overflow-x: auto;
+  /* En rad som ruller sidelengs, klipper også oppe og nede: uten luft
+     rundt ble ringen på den valgte fargen kuttet (SIGN-1860, punkt 35). */
+  padding: 5px;
+}
+
+.photo-editor__style {
+  flex: 0 0 auto;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: var(--nk-radius-pill, 999px);
+  border: 2px solid transparent;
+  background: color-mix(in srgb, var(--pe-ink-on) 14%, transparent);
+  color: var(--pe-ink-on);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.photo-editor__style--on {
+  border-color: var(--pe-ink-on);
+}
+
+.photo-editor__style--big {
+  font-weight: 800;
+  text-shadow: 0 0 2px var(--nk-surface-inverse), 0 0 2px var(--nk-surface-inverse);
+}
+
+.photo-editor__style--bar {
+  background: rgba(0, 0, 0, 0.7);
+}
+
+.photo-editor__style--pill {
+  background: var(--pe-ink-on);
+  color: var(--nk-surface-inverse);
+  font-weight: 700;
+}
+
+/* Emoji og merkelapper */
+.photo-editor__sheet-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.photo-editor__sheet-scrim {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  cursor: default;
+  background: color-mix(in srgb, var(--nk-surface-inverse) 35%, transparent);
+}
+
+.photo-editor__sheet {
+  position: relative;
+  max-height: 64%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px calc(env(safe-area-inset-right, 0px) + 16px) calc(env(safe-area-inset-bottom, 0px) + 22px)
+    calc(env(safe-area-inset-left, 0px) + 16px);
+  border-radius: var(--nk-radius-lg, 20px) var(--nk-radius-lg, 20px) 0 0;
+  background: var(--nk-surface-inverse);
+}
+
+.photo-editor__sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.photo-editor__sheet-close {
+  color: var(--pe-ink-on);
+}
+
+.photo-editor__sheet-title {
+  margin: 4px 0 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--pe-ink-on) 65%, transparent);
+}
+
+.photo-editor__labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.photo-editor__label {
+  border: 0;
+  border-radius: var(--nk-radius-pill, 999px);
+  padding: 6px 14px;
+  font: inherit;
+  font-weight: 700;
+  background: var(--pe-ink);
+  color: var(--pe-on-ink);
+  cursor: pointer;
+}
+
+.photo-editor__emoji {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+}
+
+.photo-editor__emoji button {
+  border: 0;
+  background: transparent;
+  font-size: 1.9rem;
+  line-height: 1;
+  padding: 8px 0;
+  border-radius: var(--nk-radius-md, 12px);
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-editor__trash {
+    transition: none;
+  }
+}

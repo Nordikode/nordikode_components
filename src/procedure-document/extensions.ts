@@ -1,6 +1,6 @@
 import { Node, mergeAttributes, type Extensions } from '@tiptap/core'
 import StarterKit from '@tiptap/starter-kit'
-import { TableKit } from '@tiptap/extension-table'
+import { TableCell, TableHeader, TableKit } from '@tiptap/extension-table'
 import UniqueID from '@tiptap/extension-unique-id'
 import { Placeholder } from '@tiptap/extensions'
 import { Fragment, Slice, type Node as ProseMirrorNode } from '@tiptap/pm/model'
@@ -18,11 +18,44 @@ export const BLOCK_TYPES_WITH_ID = ['paragraph', 'heading', 'bulletList', 'order
 
 const ALLOWED_LINK = /^(https?:\/\/|mailto:)/i
 
+/**
+ * What a list item, a box and a table cell may hold: text and lists, as the
+ * document format allows (pictures, tables, boxes and process maps stand on
+ * their own between them). With StarterKit's `paragraph block*` a picture
+ * inserted at the end of a list item landed inside it, and the service
+ * refused the document; with the format's rule the editor puts it after.
+ */
+const TEXT_AND_LISTS = '(paragraph | bulletList | orderedList)'
+
+/** A list item: StarterKit's, with the format's content (first a paragraph, then text and lists). */
+export const ProcedureListItem = Node.create({
+  name: 'listItem',
+  content: `paragraph ${TEXT_AND_LISTS}*`,
+  defining: true,
+  parseHTML() {
+    return [{ tag: 'li' }]
+  },
+  renderHTML({ HTMLAttributes }) {
+    return ['li', mergeAttributes(HTMLAttributes), 0]
+  },
+  addKeyboardShortcuts() {
+    return {
+      Enter: () => this.editor.commands.splitListItem(this.name),
+      Tab: () => this.editor.commands.sinkListItem(this.name),
+      'Shift-Tab': () => this.editor.commands.liftListItem(this.name),
+    }
+  },
+})
+
+/** Table cells with the format's content. */
+const ProcedureTableCell = TableCell.extend({ content: `${TEXT_AND_LISTS}+` })
+const ProcedureTableHeader = TableHeader.extend({ content: `${TEXT_AND_LISTS}+` })
+
 /** A highlighted box: important information, a warning or a danger. */
 export const Callout = Node.create({
   name: 'callout',
   group: 'block',
-  content: '(paragraph | bulletList | orderedList)+',
+  content: `${TEXT_AND_LISTS}+`,
   defining: true,
   addAttributes() {
     return {
@@ -144,6 +177,7 @@ export const Reference = Node.create({
 export const procedureExtensions = (options: { placeholder?: string | (() => string); nodeViews?: Partial<Record<'callout' | 'procedureImage' | 'processMap' | 'reference', Node>> } = {}): Extensions => [
   StarterKit.configure({
     heading: { levels: [2, 3] },
+    listItem: false,
     code: false,
     codeBlock: false,
     blockquote: false,
@@ -159,7 +193,10 @@ export const procedureExtensions = (options: { placeholder?: string | (() => str
       HTMLAttributes: { rel: 'noopener noreferrer nofollow', target: '_blank' },
     },
   }),
-  TableKit.configure({ table: { resizable: false } }),
+  ProcedureListItem,
+  TableKit.configure({ table: { resizable: false }, tableCell: false, tableHeader: false }),
+  ProcedureTableCell,
+  ProcedureTableHeader,
   options.nodeViews?.procedureImage ?? ProcedureImage,
   options.nodeViews?.processMap ?? ProcessMap,
   options.nodeViews?.reference ?? Reference,
