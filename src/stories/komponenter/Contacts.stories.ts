@@ -122,6 +122,35 @@ export const Liste: Story = {
   }),
 }
 
+/**
+ * Kolonner fra appen (SIGN-2231): overskriftene i `#columns-head` står på samme
+ * linje som «Kontakter», til høyre, over cellene appen legger i `#row-columns`.
+ */
+export const MedKolonner: Story = {
+  render: () => ({
+    components: { ContactListPane },
+    setup: () => ({
+      contacts: [kari, fjordbygg, vestror],
+      meta: { total: 3, page: 1, perPage: 25, lastPage: 1, hasNextPage: false, hasPreviousPage: false },
+      columns: 'display: grid; grid-template-columns: repeat(2, calc(var(--nk-space-unit) * 12)); gap: calc(var(--nk-space-unit) * 2)',
+    }),
+    template: `
+      <div style="display: flex; height: 520px; max-width: 760px">
+        <ContactListPane combined :contacts="contacts" :loading="false" locale="no" :meta="meta" search="">
+          <template #columns-head>
+            <span :style="columns + '; color: var(--nk-text-secondary); font-size: 0.68rem; font-weight: 700; text-transform: uppercase'">
+              <span>Siste kontakt</span><span>Åpne tilbud</span>
+            </span>
+          </template>
+          <template #row-columns>
+            <span :style="columns"><span>8. des.</span><span>1</span></span>
+          </template>
+        </ContactListPane>
+      </div>
+    `,
+  }),
+}
+
 /** Skjemaet for ny og endret kontakt. Her kan bare kunderollen slås av og på, slik en app uten underleverandører gjør det. */
 export const Skjema: Story = {
   render: () => ({

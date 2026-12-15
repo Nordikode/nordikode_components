@@ -1,0 +1,163 @@
+/* Menyer og nedtrekkslister i alle Vuetify-appene (SIGN-1597, hele Sign i
+   SIGN-1817, alle apper i SIGN-2237): samme uttrykk som de delte menyene i
+   chromen (AccountIdentityMenu, TenantSwitcherMenu) — panel med hårstrek,
+   token-radius og lett skygge, 0.875rem-tekst, 1rem-ikon tett på etiketten,
+   og seksjonsnavn som liten versal-etikett.
+
+   Stilen henger på Vuetifys egen oppbygning, ikke på en klasse som må huskes
+   per bruk: hver `v-menu` med en liste som innhold, og listen i `v-select`,
+   `v-autocomplete` og `v-combobox` (der ligger listen i et ark, og en liste i
+   menyens bunn hører med). Menyer med annet innhold (kort, emojivelger) er
+   urørt. Farger, radius og luft er appens egne tokens (`--nk-*`), så panelet
+   og markeringen følger paletten til appen menyen åpnes i. Appene har ingen
+   egen kopi av disse reglene. */
+.v-menu > .v-overlay__content > .v-list,
+.v-menu > .v-overlay__content:is(.v-select__content, .v-autocomplete__content, .v-combobox__content) > .v-sheet {
+  background: var(--nk-surface);
+  border: 1px solid var(--nk-surface-border);
+  border-radius: var(--nk-radius-lg);
+  box-shadow:
+    0 10px 15px -3px rgb(0 0 0 / 0.1),
+    0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+
+/* Feltmenyene: panelet er arket, så Vuetifys egen skygge og 4 px-radius på
+   innpakningen slås av, og listen inni er gjennomsiktig. */
+.v-menu > .v-overlay__content:is(.v-select__content, .v-autocomplete__content, .v-combobox__content) {
+  border-radius: var(--nk-radius-lg);
+  box-shadow: none;
+}
+
+.v-menu > .v-overlay__content > .v-sheet > .v-list,
+.v-menu > .v-overlay__content > .v-sheet > footer > .v-list {
+  background: transparent;
+}
+
+.v-menu > .v-overlay__content > .v-list {
+  min-width: 13rem;
+}
+
+:is(.v-menu > .v-overlay__content > .v-list, .v-menu > .v-overlay__content > .v-sheet > .v-list, .v-menu > .v-overlay__content > .v-sheet > :where(footer) > .v-list) {
+  padding: calc(var(--nk-space-unit) * 0.75);
+}
+
+:is(.v-menu > .v-overlay__content > .v-list, .v-menu > .v-overlay__content > .v-sheet > .v-list, .v-menu > .v-overlay__content > .v-sheet > :where(footer) > .v-list) .v-list-item {
+  border-radius: var(--nk-radius-sm);
+  color: var(--nk-text-secondary);
+  font-size: 0.875rem;
+  gap: 0;
+  min-height: 2rem;
+  padding: calc(var(--nk-space-unit) * 0.5) calc(var(--nk-space-unit) * 0.75);
+}
+
+:is(.v-menu > .v-overlay__content > .v-list, .v-menu > .v-overlay__content > .v-sheet > .v-list, .v-menu > .v-overlay__content > .v-sheet > :where(footer) > .v-list) .v-list-item:hover,
+:is(.v-menu > .v-overlay__content > .v-list, .v-menu > .v-overlay__content > .v-sheet > .v-list, .v-menu > .v-overlay__content > .v-sheet > :where(footer) > .v-list) .v-list-item:focus-visible {
+  color: var(--nk-text-primary);
+}
+
+/* Valgt rad: appens rolige markering (`--nk-surface-soft-accent`, samme flate
+   som en valgt rad ellers i appen) med blekk-tekst — ikke feltets
+   handlingsfarge. Vuetify setter feltfargen med `!important`
+   (`text-primary`), derfor `!important` her. */
+:is(.v-menu > .v-overlay__content > .v-list, .v-menu > .v-overlay__content > .v-sheet > .v-list, .v-menu > .v-overlay__content > .v-sheet > :where(footer) > .v-list) .v-list-item--active {
+  background: var(--nk-surface-soft-accent);
+  color: var(--nk-text-primary) !important;
+}
+
+:is(.v-menu > .v-overlay__content > .v-list, .v-menu > .v-overlay__content > .v-sheet > .v-list, .v-menu > .v-overlay__content > .v-sheet > :where(footer) > .v-list) .v-list-item--active > .v-list-item__overlay {
+  opacity: 0;
+}
+
+/* Fokusringen følger radens hjørner. */
+:is(.v-menu > .v-overlay__content > .v-list, .v-menu > .v-overlay__content > .v-sheet > .v-list, .v-menu > .v-overlay__content > .v-sheet > :where(footer) > .v-list) .v-list-item::after {
+  border-radius: inherit;
+}
+
+:is(.v-menu > .v-overlay__content > .v-list, .v-menu > .v-overlay__content > .v-sheet > .v-list, .v-menu > .v-overlay__content > .v-sheet > :where(footer) > .v-list) .v-list-item__prepend > .v-icon {
+  font-size: 1rem;
+  margin-inline-end: 0;
+  opacity: 1;
+}
+
+/* Ikonet tett på etiketten (Vuetify setter 16–32 px mellomrom). */
+:is(.v-menu > .v-overlay__content > .v-list, .v-menu > .v-overlay__content > .v-sheet > .v-list, .v-menu > .v-overlay__content > .v-sheet > :where(footer) > .v-list) .v-list-item__prepend > .v-list-item__spacer {
+  width: 0.625rem;
+}
+
+:is(.v-menu > .v-overlay__content > .v-list, .v-menu > .v-overlay__content > .v-sheet > .v-list, .v-menu > .v-overlay__content > .v-sheet > :where(footer) > .v-list) .v-list-item-title {
+  font-size: inherit;
+  letter-spacing: normal;
+  line-height: 1.3;
+}
+
+/* Forklaringen under et valg er alltid dempet tekst, også på valgt rad. */
+:is(.v-menu > .v-overlay__content > .v-list, .v-menu > .v-overlay__content > .v-sheet > .v-list, .v-menu > .v-overlay__content > .v-sheet > :where(footer) > .v-list) .v-list-item-subtitle {
+  -webkit-line-clamp: unset;
+  color: var(--nk-text-secondary);
+  font-size: 0.8125rem;
+  letter-spacing: normal;
+  line-height: 1.4;
+  opacity: 1;
+}
+
+/* Rader med forklaring: navnet er det man velger, så det står i blekk og
+   halvfet over den dempede forklaringen, med litt mer luft mellom radene. */
+:is(.v-menu > .v-overlay__content > .v-list, .v-menu > .v-overlay__content > .v-sheet > .v-list, .v-menu > .v-overlay__content > .v-sheet > :where(footer) > .v-list) .v-list-item:has(.v-list-item-subtitle) {
+  padding-block: calc(var(--nk-space-unit) * 0.75);
+}
+
+:is(.v-menu > .v-overlay__content > .v-list, .v-menu > .v-overlay__content > .v-sheet > .v-list, .v-menu > .v-overlay__content > .v-sheet > :where(footer) > .v-list) .v-list-item:has(.v-list-item-subtitle) .v-list-item-title {
+  color: var(--nk-text-primary);
+  font-weight: 600;
+}
+
+/* Berøringsskjerm — mobil og nettbrett, Vuetifys mdAndDown (SIGN-1804):
+   menyradene er trykkflater, så de får 44 px og mer luft til kanten.
+   Seksjonsnavnet følger samme polstring. */
+@media (max-width: 1279.98px) {
+  .v-menu > .v-overlay__content > .v-list {
+    min-width: 15rem;
+  }
+
+  :is(.v-menu > .v-overlay__content > .v-list, .v-menu > .v-overlay__content > .v-sheet > .v-list, .v-menu > .v-overlay__content > .v-sheet > :where(footer) > .v-list) {
+    padding: var(--nk-space-unit);
+  }
+
+  :is(.v-menu > .v-overlay__content > .v-list, .v-menu > .v-overlay__content > .v-sheet > .v-list, .v-menu > .v-overlay__content > .v-sheet > :where(footer) > .v-list) .v-list-item {
+    min-height: 2.75rem;
+    padding: calc(var(--nk-space-unit) * 0.75) var(--nk-space-unit);
+  }
+
+  :is(.v-menu > .v-overlay__content > .v-list, .v-menu > .v-overlay__content > .v-sheet > .v-list, .v-menu > .v-overlay__content > .v-sheet > :where(footer) > .v-list) .v-list-subheader {
+    min-height: 2.25rem;
+    padding-inline: var(--nk-space-unit);
+  }
+}
+
+/* En rad i bunnen av en feltmeny (`#menu-footer`, som «Administrer
+   dokumentmaler» i Sign) er en menyrad som de andre. Den ligger i bunnen og
+   ikke blant valgene, så piltastene går mellom valgene og Tab når raden. De to
+   listene møtes uten luft imellom, så raden står som om den var den siste i
+   listen (`:where(footer)` i reglene over holder vekten deres uendret for alle
+   andre menyer, så disse to vinner). */
+.v-menu > .v-overlay__content > .v-sheet > footer > .v-list {
+  padding-block-start: 0;
+}
+
+.v-menu > .v-overlay__content > .v-sheet > .v-list:has(+ footer > .v-list) {
+  padding-block-end: 0;
+}
+
+:is(.v-menu > .v-overlay__content > .v-list, .v-menu > .v-overlay__content > .v-sheet > .v-list, .v-menu > .v-overlay__content > .v-sheet > :where(footer) > .v-list) .v-list-subheader {
+  color: var(--nk-text-secondary);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.025em;
+  min-height: 0;
+  padding: calc(var(--nk-space-unit) * 0.5) calc(var(--nk-space-unit) * 0.75) calc(var(--nk-space-unit) * 0.125);
+  text-transform: uppercase;
+}
+
+:is(.v-menu > .v-overlay__content > .v-list, .v-menu > .v-overlay__content > .v-sheet > .v-list, .v-menu > .v-overlay__content > .v-sheet > :where(footer) > .v-list) .v-divider {
+  margin: calc(var(--nk-space-unit) * 0.25) 0;
+}
