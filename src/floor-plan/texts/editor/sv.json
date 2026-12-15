@@ -83,6 +83,10 @@
   "merge": {
     "action": "Slå ihop med"
   },
+  "divide": {
+    "action": "Dela upp i rum",
+    "hint": "Väggarna i det här rummet omsluter flera rum. Dela upp det, så får varje rum egna mått."
+  },
   "tones": {
     "white": "Vit",
     "eggshell": "Äggskal",

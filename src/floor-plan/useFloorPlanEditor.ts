@@ -20,6 +20,7 @@ import {
   type FloorPlanSelection,
 } from './floorPlanEditing'
 import { roomMeasurements } from './floorPlanGeometry'
+import { divideRoom } from './floorPlanRooms'
 import {
   addLayerPoint,
   addLayerRun,
@@ -106,6 +107,12 @@ export interface FloorPlanEditor<P extends FloorPlanDocument = FloorPlanDocument
   splitRoom: (roomId: string, from: FloorPlanPoint, to: FloorPlanPoint, name: string, via?: readonly FloorPlanPoint[]) => boolean
   /** Slår rommet sammen med et rom det møter langs en kant; rommet som består blir valgt. Usann når de ikke møtes. */
   mergeRooms: (roomId: string, otherRoomId: string) => boolean
+  /**
+   * Divides the room into the rooms its walls enclose (SIGN-2263) — one step in the history. `name` gives each new
+   * room its name (`index` counts the new rooms from 1). The room that keeps the id is selected. False when the walls
+   * do not enclose several rooms.
+   */
+  divideRoom: (roomId: string, name: (index: number) => string) => boolean
   /** The trades' layers (SIGN-2034): the layer the person draws in. Null until one is picked. */
   activeLayer: Ref<string | null>
   /** The layers that are not shown. The app keeps them between visits. */
@@ -496,6 +503,20 @@ export const useFloorPlanEditor = <P extends FloorPlanDocument = FloorPlanDocume
       const before = plan.value
 
       apply((current) => mergeRooms(current, roomId, otherRoomId))
+
+      if (plan.value === before) {
+        return false
+      }
+
+      split.value = null
+      selection.value = { kind: 'room', roomId }
+
+      return true
+    },
+    divideRoom: (roomId, name) => {
+      const before = plan.value
+
+      apply((current) => divideRoom(current, roomId, { name }))
 
       if (plan.value === before) {
         return false

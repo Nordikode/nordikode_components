@@ -505,14 +505,27 @@ import { FloorPlanDrawing, FloorPlanEditorWorkspace, useFloorPlanEditor, type Fl
   neighbouring room that shares that wall follows, and the length is turned down
   (`outcome`: `overlap` or `shape`, the plan untouched) when a room would end up
   on top of another. `setWallLength` is the same rule for one room alone. The
-  same rules are written in Swift for the Sign app. `floorPlanFurniture.json` is shared byte for byte with the
+  same rules are written in Swift for the Sign app. `floorPlanRooms.ts`
+  (SIGN-2263) divides a room into the rooms its walls enclose: `tidyWalls`
+  takes away the doubled walls a scan leaves behind, `divideRoom(plan, roomId,
+  { name, newId })` makes each enclosed floor of at least 1 m² a room of its
+  own — the largest keeps the id, a wall or a door between two rooms is in
+  both — and `canDivideRoom`/`enclosedRoomCount` say whether there is anything
+  to divide. The rule is specified step by step at the top of the file, and
+  `tests/floor-plan/support/wholeFloorScan.json` with
+  `wholeFloorScanAnswers.json` (a real scan and what it becomes) lie byte for
+  byte in the app too: `tests/floor-plan/floorPlanRooms.test.ts` locks both
+  SHA-256, and says how the answers are made again. `floorPlanFurniture.json` is shared byte for byte with the
   app: `tests/floor-plan/floorPlanFurniture.test.ts` locks its SHA-256, and a
   change must be copied to the app with the new number.
 - **The editor** — `useFloorPlanEditor<P>({ signature })` holds the plan as it
   stands, the selection, undo/redo and `dirty`. A room is divided with a line
   that starts and ends on its outline and may bend inside the room
   (`splitRoom` with `via`, `splitTarget` for what a press means, SIGN-2056):
-  a press inside the room is a bend, a press at a wall ends the line. `signature` says what the app
+  a press inside the room is a bend, a press at a wall ends the line. A room
+  whose walls enclose several rooms — a whole floor scanned as one room — is
+  divided into them with one press (`editor.divideRoom`, SIGN-2263): the
+  inspector offers it only for such a room (`canDivideRoom`). `signature` says what the app
   saves (the default is the rooms; Sign adds the plan's name).
   `FloorPlanEditorWorkspace` (`editor`, `drawingLabel`, `locale`) is the work
   surface: toolbar, drawing and `FloorPlanInspector` (the fields for what is
