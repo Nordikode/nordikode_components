@@ -83,6 +83,10 @@
   "merge": {
     "action": "Slå sammen med"
   },
+  "divide": {
+    "action": "Del opp i rom",
+    "hint": "Veggene i dette rommet lukker flere rom. Del det opp, så får hvert rom egne mål."
+  },
   "tones": {
     "white": "Hvit",
     "eggshell": "Eggehvit",

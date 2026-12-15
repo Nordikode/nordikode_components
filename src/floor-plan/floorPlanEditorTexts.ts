@@ -109,6 +109,11 @@ export interface FloorPlanEditorTexts {
   merge: {
     action: string
   }
+  /** A room whose walls enclose several rooms is divided into them (SIGN-2263). */
+  divide: {
+    action: string
+    hint: string
+  }
   /** The names of the ready-made tones (`FLOOR_PLAN_TONES`), by key. */
   tones: Record<string, string>
 }
@@ -121,7 +126,9 @@ export const floorPlanEditorTexts = (locale?: string | null): FloorPlanEditorTex
 /**
  * The name a new room gets when a room is split (SIGN-1982): «Room» and the
  * number the room becomes in the plan, in the user's language. The name is a
- * suggestion — it is changed in the field afterwards.
+ * suggestion — it is changed in the field afterwards. When several rooms are
+ * made at once (a room divided into the rooms its walls enclose, SIGN-2263),
+ * `index` is which of them the name is for, counted from 1.
  */
-export const newFloorPlanRoomName = (plan: FloorPlanDocument | null, locale?: string | null): string =>
-  fillFloorPlanText(floorPlanEditorTexts(locale).split.newRoomName, { number: (plan?.rooms.length ?? 0) + 1 })
+export const newFloorPlanRoomName = (plan: FloorPlanDocument | null, locale?: string | null, index = 1): string =>
+  fillFloorPlanText(floorPlanEditorTexts(locale).split.newRoomName, { number: (plan?.rooms.length ?? 0) + index })

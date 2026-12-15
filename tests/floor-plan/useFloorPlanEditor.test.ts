@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { useFloorPlanEditor } from '../../src/floor-plan/useFloorPlanEditor'
 import { removeAllObjectsInPlan, renamePlan, renameRoom, setCeilingHeight, setRoomFloorColor } from '../../src/floor-plan/floorPlanEditing'
 import { toFloorPlanRoomInput } from '../../src/floor-plan/model'
-import { floorPlan, type FixturePlan } from './support/floorPlanFixture'
+import { bathroom, floorPlan, type FixturePlan } from './support/floorPlanFixture'
+import { wholeFloorRoom } from './support/wholeFloorScan'
 
 // Redigeringen av én plantegning (SIGN-1980): planen, det valgte og
 // angre/gjør om holdt sammen. Reglene selv har sine egne tester
@@ -352,5 +353,39 @@ describe('useFloorPlanEditor: dele og slå sammen rom (SIGN-1982)', () => {
 
     editor.undo()
     expect(editor.plan.value!.rooms).toHaveLength(3)
+  })
+
+  it('a room whose walls enclose several rooms is divided into them in one step; any other room is left as it is (SIGN-2263)', () => {
+    const scan = wholeFloorRoom()
+    const editor = appEditor()
+    editor.load(floorPlan({ rooms: [bathroom(), scan] }))
+    editor.startSplit(scan.id)
+
+    const name = (index: number): string => `Rom ${2 + index}`
+
+    expect(editor.divideRoom('room-bad', name)).toBe(false)
+    expect(editor.divideRoom('finnes-ikke', name)).toBe(false)
+    expect(editor.dirty.value).toBe(false)
+    expect(editor.canUndo.value).toBe(false)
+
+    expect(editor.divideRoom(scan.id, name)).toBe(true)
+    // The rooms stand where the room stood; the one that kept the id is selected, and no split is going on.
+    expect(editor.plan.value!.rooms.map((candidate) => candidate.name)).toEqual(['Bad', 'Room 1', 'Rom 3', 'Rom 4', 'Rom 5'])
+    expect(editor.plan.value!.rooms[1].id).toBe(scan.id)
+    expect(editor.selection.value).toEqual({ kind: 'room', roomId: scan.id })
+    expect(editor.split.value).toBeNull()
+    // Each room has its own measurements at once.
+    expect(editor.plan.value!.rooms.slice(1).map((candidate) => candidate.measurements.floorArea)).toEqual([30.42, 21.09, 15.05, 10.37])
+    expect(editor.dirty.value).toBe(true)
+
+    // One step: undone, the scan is one room again.
+    editor.undo()
+    expect(editor.plan.value!.rooms).toHaveLength(2)
+    expect(editor.plan.value!.rooms[1]).toBe(scan)
+    expect(editor.canUndo.value).toBe(false)
+    expect(editor.dirty.value).toBe(false)
+
+    editor.redo()
+    expect(editor.plan.value!.rooms).toHaveLength(5)
   })
 })

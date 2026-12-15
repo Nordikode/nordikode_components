@@ -13,6 +13,7 @@ import FloorPlanLayerLegend from '../../floor-plan/FloorPlanLayerLegend.vue'
 import type { FloorPlanDocument, FloorPlanRoom } from '../../floor-plan/model'
 import { sketchMarks } from '../../floor-plan/sketchMarks'
 import { useFloorPlanEditor } from '../../floor-plan/useFloorPlanEditor'
+import { wholeFloorPlan } from '../../../tests/floor-plan/support/wholeFloorScan'
 
 // Plantegningen (SIGN-794, delt siden SIGN-2041): tegningen, redigeringen og
 // 3D-visningen fra `@nordikode/components/floor-plan`. Sign viser og redigerer
@@ -205,6 +206,30 @@ const Redigerer = defineComponent({
 export const Redigering: Story = {
   parameters: { layout: 'fullscreen' },
   render: () => h(Redigerer),
+}
+
+// Et skann av en hel etasje som ble lagret som ett rom (SIGN-2263). Velg
+// rommet: «Del opp i rom» gir ett rom for hvert rom veggene lukker.
+const RedigererAvHelEtasje = defineComponent({
+  setup() {
+    const editor = useFloorPlanEditor()
+
+    editor.load(wholeFloorPlan())
+
+    return () =>
+      h('div', { style: { containerType: 'inline-size' } }, [
+        h(FloorPlanEditorWorkspace, {
+          editor,
+          drawingLabel: 'Skann av en hel etasje, lagret som ett rom. Velg rommet for å dele det opp.',
+          locale: 'no',
+        }),
+      ])
+  },
+})
+
+export const SkannAvHelEtasje: Story = {
+  parameters: { layout: 'fullscreen' },
+  render: () => h(RedigererAvHelEtasje),
 }
 
 // Fagenes lag (SIGN-2034): det elektrikeren, rørleggeren og flisleggeren
