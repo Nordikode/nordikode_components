@@ -992,6 +992,7 @@ export interface NkSubscriptionCardTexts {
 }
 export interface NkPaymentMethod {
   id: string
+  type?: string | null
   brand: string | null
   last4: string | null
   expMonth: number | null
