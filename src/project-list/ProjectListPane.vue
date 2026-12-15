@@ -3,6 +3,7 @@ import { computed, useSlots } from 'vue'
 import { useDisplay } from 'vuetify'
 import NkEmptyState from '../components/NkEmptyState.vue'
 import NkListPane from '../components/NkListPane.vue'
+import NkSortMenu from '../components/NkSortMenu.vue'
 import {
   PROJECT_LIST_VIEW_DEFAULT,
   PROJECT_LIST_VIEWS,
@@ -125,7 +126,6 @@ const VIEW_ICONS: Record<ProjectListView, string> = {
 }
 
 const hasSortMenu = computed(() => props.sorts.length >= 2)
-const activeSort = computed(() => props.sorts.find((sort) => sort.value === props.sort) ?? props.sorts[0])
 
 const hasToolbar = computed(() => Boolean(slots.toolbar) || props.filters.length > 0)
 </script>
@@ -148,39 +148,15 @@ const hasToolbar = computed(() => Boolean(slots.toolbar) || props.filters.length
 
     <template #search-append>
       <!-- The order is the person's choice (SIGN-1832); the owner stores it. -->
-      <v-menu v-if="hasSortMenu" location="bottom end">
-        <template #activator="{ props: menuProps }">
-          <v-btn
-            v-bind="menuProps"
-            :aria-label="props.sortLabel"
-            class="nk-project-sort-btn"
-            data-testid="project-list-sort"
-            icon="mdi-sort-variant"
-            size="small"
-            variant="text"
-          >
-            <v-icon icon="mdi-sort-variant" />
-            <v-tooltip activator="parent" location="bottom">{{ activeSort?.title }}</v-tooltip>
-          </v-btn>
-        </template>
-        <v-list :aria-label="t.sortMenu" density="comfortable">
-          <v-list-item
-            v-for="option in props.sorts"
-            :key="option.value"
-            :active="option.value === activeSort?.value"
-            :aria-selected="option.value === activeSort?.value"
-            :data-testid="`project-list-sort-${option.value}`"
-            role="option"
-            :subtitle="option.subtitle"
-            :title="option.title"
-            @click="emit('update:sort', option.value)"
-          >
-            <template #append>
-              <v-icon v-if="option.value === activeSort?.value" icon="mdi-check" size="18" />
-            </template>
-          </v-list-item>
-        </v-list>
-      </v-menu>
+      <NkSortMenu
+        v-if="hasSortMenu"
+        :label="props.sortLabel"
+        :menu-label="t.sortMenu"
+        :model-value="props.sort"
+        :options="props.sorts"
+        test-id="project-list-sort"
+        @update:model-value="emit('update:sort', $event)"
+      />
 
       <!-- Two icons switch between cards with a picture and a list (SIGN-1889). -->
       <div :aria-label="t.views.label" class="nk-project-view-toggle" role="group">
@@ -290,11 +266,6 @@ const hasToolbar = computed(() => Boolean(slots.toolbar) || props.filters.length
 </template>
 
 <style scoped>
-.nk-project-sort-btn {
-  color: var(--nk-text-secondary);
-  flex-shrink: 0;
-}
-
 /* The view switch (SIGN-1889): two icons in one soft surface; the chosen one
    stands on the card surface in the action colour. */
 .nk-project-view-toggle {

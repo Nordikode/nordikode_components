@@ -115,6 +115,11 @@ flatene bruker `AppHeader` med de delte menyene.
   `title`, `description` og `actions`-slot; `size` `default` (primær-tonet ikonsirkel,
   hele flater/paneler) eller `compact` (dempet sirkel, «ingen treff» etter søk/filter).
   All tekst og alle handlinger kommer fra appen
+- `NkSortMenu` — sorteringsknappen i listene (SIGN-2233): et lite ikon i dempet farge
+  med valgt rekkefølge i verktøytipset, og en meny med hake ved det som er valgt.
+  `v-model` (verdien), `options` (`{ value, title, subtitle? }`), `label` (knappens navn
+  med valgt rekkefølge i) og `menuLabel` kommer fra appen. `ProjectListPane` bruker den
+  selv; en app som trenger en sorteringsknapp i en egen liste bruker denne, aldri en kopi
 - `NkSkeleton` — formen på innholdet mens det hentes (SIGN-2085). Regelen: ukjent er
   aldri det samme som tom — ingen tom-tekst, «opprett»-knapp, lås eller standardverdi
   før svaret er kommet. `type` gir Vuetifys bein (`list-item-two-line@5`,

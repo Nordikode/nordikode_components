@@ -75,11 +75,7 @@ export declare const PROJECT_LIST_VIEW_DEFAULT: ProjectListView
 export declare const isProjectListView: (value: unknown) => value is ProjectListView
 
 /** One choice in the sort menu. The app owns the choices and their texts. */
-export interface ProjectListSortOption {
-  value: string
-  title: string
-  subtitle?: string
-}
+export type ProjectListSortOption = import('./index').NkSortMenuOption
 
 /** One filter chip under the search field. The app owns the filters and their texts. */
 export interface ProjectListFilterOption {

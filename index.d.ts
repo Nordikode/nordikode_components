@@ -245,6 +245,19 @@ export const NkEmptyState: DefineComponent<Record<string, unknown>, Record<strin
  * uten `label` er skeletonet pynt (`aria-hidden`).
  */
 export const NkSkeleton: DefineComponent<Record<string, unknown>, Record<string, unknown>, unknown>
+/** Ett valg i sorteringsmenyen (`NkSortMenu`). Appen eier valgene og tekstene. */
+export interface NkSortMenuOption {
+  value: string
+  title: string
+  subtitle?: string
+}
+/**
+ * NkSortMenu (SIGN-2233): sorteringsknappen i listene — et lite ikon i dempet
+ * farge med valgt rekkefølge i verktøytipset, og en meny med hake ved det som er
+ * valgt. Props: `v-model` (verdien), `options`, `label` (knappens navn med valgt
+ * rekkefølge i), `menuLabel` og `testId`. Samme knapp som i `ProjectListPane`.
+ */
+export const NkSortMenu: DefineComponent<Record<string, unknown>, Record<string, unknown>, unknown>
 /**
  * NkListPane (SIGN-1845): det delte listepanelet i liste/detalj-flater. Hodet er
  * tittelraden (`title`, `#badge`, `#actions`), søkeraden (`v-model:search`,
