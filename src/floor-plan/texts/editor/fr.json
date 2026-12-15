@@ -83,6 +83,10 @@
   "merge": {
     "action": "Fusionner avec"
   },
+  "divide": {
+    "action": "Diviser en pièces",
+    "hint": "Les murs de cette pièce délimitent plusieurs pièces. Divisez-la, et chaque pièce aura ses propres mesures."
+  },
   "tones": {
     "white": "Blanc",
     "eggshell": "Coquille d’œuf",

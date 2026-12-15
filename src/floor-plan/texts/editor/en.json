@@ -83,6 +83,10 @@
   "merge": {
     "action": "Merge with"
   },
+  "divide": {
+    "action": "Divide into rooms",
+    "hint": "The walls in this room enclose several rooms. Divide it, and each room gets its own measurements."
+  },
   "tones": {
     "white": "White",
     "eggshell": "Eggshell",

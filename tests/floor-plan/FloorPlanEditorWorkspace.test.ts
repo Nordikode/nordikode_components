@@ -4,7 +4,8 @@ import FloorPlanEditorWorkspace from '../../src/floor-plan/FloorPlanEditorWorksp
 import { floorPlanEditorTexts } from '../../src/floor-plan/floorPlanEditorTexts'
 import { floorPlanNames } from '../../src/floor-plan/floorPlanNames'
 import { useFloorPlanEditor } from '../../src/floor-plan/useFloorPlanEditor'
-import { floorPlan, type FixturePlan } from './support/floorPlanFixture'
+import { bathroom, floorPlan, type FixturePlan } from './support/floorPlanFixture'
+import { wholeFloorRoom } from './support/wholeFloorScan'
 import { flush, mountWithApp } from './support/mount'
 
 // The work surface of the room editor (SIGN-1980, shared since SIGN-2041):
@@ -15,9 +16,9 @@ import { flush, mountWithApp } from './support/mount'
 // change goes through the editor the page owns, and the component shows no
 // message of its own — it says what happened, and the page shows it.
 
-const mount = async (props: Record<string, unknown> = {}) => {
+const mount = async (props: Record<string, unknown> = {}, plan: FixturePlan = floorPlan()) => {
   const editor = useFloorPlanEditor<FixturePlan>()
-  editor.load(floorPlan())
+  editor.load(plan)
 
   const onSave = vi.fn()
   const onSplitRefused = vi.fn()
@@ -296,6 +297,56 @@ describe('FloorPlanEditorWorkspace (SIGN-2041)', () => {
     expect(editor.plan.value?.rooms).toHaveLength(4)
     expect(editor.plan.value?.rooms.slice(0, 2).map((room) => room.measurements.floorArea)).toEqual([4.68, 1.56])
     unmount()
+  })
+
+  it('a room whose walls enclose several rooms can be divided into them with one press — and only such a room (SIGN-2263)', async () => {
+    const scan = wholeFloorRoom()
+    const { el, editor, unmount } = await mount({}, floorPlan({ rooms: [bathroom(), scan] }))
+    const text = floorPlanEditorTexts('no')
+
+    // The bathroom is one room: nothing to divide, and the other actions are as before.
+    editor.select({ kind: 'room', roomId: 'room-bad' })
+    await flush()
+
+    expect(el.querySelector('[data-testid="room-divide-panel"]')).toBeNull()
+    expect(button(el, 'room-split')).not.toBeNull()
+
+    editor.select({ kind: 'room', roomId: scan.id })
+    await flush()
+
+    expect(plain(el.querySelector('[data-testid="room-divide-panel"] .inspector-hint')?.textContent)).toBe(text.divide.hint)
+    expect(plain(button(el, 'room-divide').textContent)).toBe(text.divide.action)
+    expect(button(el, 'room-split')).not.toBeNull()
+
+    await click(el, 'room-divide')
+
+    // Four rooms where the one stood, the new ones named in the language of the locale; the largest is still selected.
+    expect(editor.plan.value?.rooms.map((room) => room.name)).toEqual(['Bad', 'Room 1', 'Rom 3', 'Rom 4', 'Rom 5'])
+    expect(editor.selection.value).toEqual({ kind: 'room', roomId: scan.id })
+    expect(field(el, 'room-name').value).toBe('Room 1')
+    // It is one room now: the action is gone.
+    expect(el.querySelector('[data-testid="room-divide-panel"]')).toBeNull()
+
+    // One step back, and it is offered again.
+    await click(el, 'floor-plan-edit-undo')
+
+    expect(editor.plan.value?.rooms).toHaveLength(2)
+    expect(button(el, 'room-divide')).not.toBeNull()
+
+    // While the room is being split by hand, only that is shown.
+    await click(el, 'room-split')
+
+    expect(el.querySelector('[data-testid="room-divide-panel"]')).toBeNull()
+    unmount()
+
+    const english = await mount({ locale: 'en' }, floorPlan({ rooms: [scan] }))
+
+    english.editor.select({ kind: 'room', roomId: scan.id })
+    await flush()
+    await click(english.el, 'room-divide')
+
+    expect(english.editor.plan.value?.rooms.map((room) => room.name)).toEqual(['Room 1', 'Room 2', 'Room 3', 'Room 4'])
+    english.unmount()
   })
 
   it('Cmd/Ctrl+S asks the page to save, and never opens the browser\'s own save dialog', async () => {

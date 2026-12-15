@@ -763,6 +763,8 @@ export declare const removeWallProfilePoint: (room: FloorPlanRoom, wallId: strin
  * en vegg deles eller kortes.
  */
 export declare const sliceProfile: (wall: Pick<FloorPlanWall, "height" | "profile">, from: number, to: number) => FloorPlanWallProfilePoint[] | null
+/** Stykket av veggen mellom to andeler av lengden, med sin del av overkanten. */
+export declare const wallSlice: (wall: FloorPlanWall, from: number, to: number, id: string) => FloorPlanWall
 /** Veggens egen farge, som vinner over rommets veggfarge — eller ingen (null). */
 export declare const setWallColor: (room: FloorPlanRoom, wallId: string, color: string | null) => FloorPlanRoom
 /** Størrelsen nytt inventar får, bredde × dybde i meter. */
@@ -904,6 +906,61 @@ export declare const mergeableRoomIds: (plan: FloorPlanDocument, roomId: string)
  * kontrakten, er planen den samme.
  */
 export declare const mergeRooms: <P extends FloorPlanDocument>(plan: P, roomId: string, otherRoomId: string, newId?: () => string) => P
+/** Tar bort like punkter etter hverandre og punkter som ligger på den rette linja mellom naboene. */
+export declare const tidyOutline: (points: readonly FloorPlanPoint[]) => FloorPlanPoint[]
+/**
+ * A room divided into the rooms its walls enclose (SIGN-2263). A scan of a
+ * whole floor can be stored as ONE room, with the partitions as walls inside
+ * the floor; `divideRoom` makes each enclosed floor a room of its own. The
+ * rule is specified, step by step, at the top of
+ * `src/floor-plan/floorPlanRooms.ts`, and is the same in the Sign app.
+ */
+/** Wall ends this near each other are one corner, and an end this near a wall stands on it. Metres. */
+export declare const ROOMS_JOIN_TOLERANCE = 0.1
+/** Two walls go the same way when the |sine| of the angle between them is at most this (about 3°). */
+export declare const ROOMS_PARALLEL_TOLERANCE = 0.05
+/** The smallest floor that is a room of its own, in m². */
+export declare const ENCLOSED_ROOM_MIN_AREA = 1
+/** … and the narrowest: floor area ÷ perimeter, in metres. */
+export declare const ENCLOSED_ROOM_MIN_WIDTH = 0.05
+/**
+ * The room without the doubled walls a scan leaves behind: two walls along
+ * the same line that cover each other are one wall — the longer one, made to
+ * cover both. A room with nothing to tidy is the same object.
+ */
+export declare const tidyWalls: (room: FloorPlanRoom) => FloorPlanRoom
+/** How many rooms the walls of the room enclose: 0 or 1 for a room that is one room already. Cheaper than dividing it. */
+export declare const enclosedRoomCount: (room: FloorPlanRoom) => number
+export interface DivideRoomOptions {
+  /**
+   * The name each new room gets: 1–120 characters. `index` counts the new
+   * rooms from 1, in the order they come out (the room that keeps the id is
+   * not counted). The text comes from the caller (the language files).
+   */
+  name: (index: number) => string
+  /** Makes the ids of the new rooms, walls and openings. */
+  newId?: () => string
+}
+/**
+ * The rooms the walls of the room enclose, the largest first. The largest
+ * keeps the id. A room that cannot be divided is given back alone, as it is:
+ * `[room]`.
+ */
+export declare const roomsWithin: (source: FloorPlanRoom, options: DivideRoomOptions) => FloorPlanRoom[]
+/**
+ * Can the room be divided into the rooms its walls enclose? True when
+ * `divideRoom` would divide it — `plan`, when given, is the plan the room is
+ * in, and its limit on rooms counts too.
+ */
+export declare const canDivideRoom: (room: FloorPlanRoom, plan?: FloorPlanDocument | null) => boolean
+/**
+ * Divides a room into the rooms its walls enclose: the largest keeps the id,
+ * name, category and colours, the others are new, and they stand where the
+ * room stood, the largest first. A room whose walls enclose fewer than two
+ * rooms, or a plan that would get more rooms than a plan can have, is not
+ * divided: the plan is the same object.
+ */
+export declare const divideRoom: <P extends FloorPlanDocument>(plan: P, roomId: string, options: DivideRoomOptions) => P
 /**
  * Hva et trykk i tegningen treffer. Rekkefølgen er fast: hjørne foran
  * åpning foran inventar foran vegg foran rom. `tolerance` er hvor langt fra
@@ -1879,6 +1936,11 @@ export interface FloorPlanEditorTexts {
   merge: {
     action: string
   }
+  /** A room whose walls enclose several rooms is divided into them (SIGN-2263). */
+  divide: {
+    action: string
+    hint: string
+  }
   /** The names of the ready-made tones (`FLOOR_PLAN_TONES`), by key. */
   tones: Record<string, string>
 }
@@ -1887,9 +1949,11 @@ export declare const floorPlanEditorTexts: (locale?: string | null) => FloorPlan
 /**
  * The name a new room gets when a room is split (SIGN-1982): «Room» and the
  * number the room becomes in the plan, in the user's language. The name is a
- * suggestion — it is changed in the field afterwards.
+ * suggestion — it is changed in the field afterwards. When several rooms are
+ * made at once (a room divided into the rooms its walls enclose, SIGN-2263),
+ * `index` is which of them the name is for, counted from 1.
  */
-export declare const newFloorPlanRoomName: (plan: FloorPlanDocument | null, locale?: string | null) => string
+export declare const newFloorPlanRoomName: (plan: FloorPlanDocument | null, locale?: string | null, index?: number) => string
 
 /** Puts the values into the placeholders of a text (`{room}`). A placeholder without a value is left as it is. */
 export declare const fillFloorPlanText: (template: string, values: Record<string, string | number>) => string
@@ -1967,6 +2031,12 @@ export interface FloorPlanEditor<P extends FloorPlanDocument = FloorPlanDocument
   splitRoom: (roomId: string, from: FloorPlanPoint, to: FloorPlanPoint, name: string, via?: readonly FloorPlanPoint[]) => boolean
   /** Slår rommet sammen med et rom det møter langs en kant; rommet som består blir valgt. Usann når de ikke møtes. */
   mergeRooms: (roomId: string, otherRoomId: string) => boolean
+  /**
+   * Divides the room into the rooms its walls enclose (SIGN-2263) — one step in the history. `name` gives each new
+   * room its name (`index` counts the new rooms from 1). The room that keeps the id is selected. False when the walls
+   * do not enclose several rooms.
+   */
+  divideRoom: (roomId: string, name: (index: number) => string) => boolean
   /** The trades' layers (SIGN-2034): the layer the person draws in. Null until one is picked. */
   activeLayer: Ref<string | null>
   /** The layers that are not shown. The app keeps them between visits. */

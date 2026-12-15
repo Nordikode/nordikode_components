@@ -83,6 +83,10 @@
   "merge": {
     "action": "Połącz z"
   },
+  "divide": {
+    "action": "Podziel na pomieszczenia",
+    "hint": "Ściany tego pomieszczenia zamykają kilka pomieszczeń. Podziel je, a każde pomieszczenie otrzyma własne wymiary."
+  },
   "tones": {
     "white": "Biały",
     "eggshell": "Ecru",

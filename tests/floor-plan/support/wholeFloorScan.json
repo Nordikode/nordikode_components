@@ -1,0 +1,1234 @@
+{
+ "note": "One LiDAR scan of a whole floor, saved as one room (SIGN-2263). Mirrored, with new ids. Snake case, as cases stores it. 'sections' are the scanner's own zones (category or null, and where), in the plan's coordinates.",
+ "room": {
+  "id": "eb8a8d30-74e5-47a8-8ed8-a8fd0c44dc80",
+  "name": "Room 1",
+  "category": "living_room",
+  "floor_color": "#5e5246",
+  "wall_color": null,
+  "ceiling_color": "#7c6b5a",
+  "outline": [
+   {
+    "x": 12.765,
+    "y": 6.659
+   },
+   {
+    "x": 7.601,
+    "y": 6.659
+   },
+   {
+    "x": 7.601,
+    "y": 8.533
+   },
+   {
+    "x": 3.573,
+    "y": 8.533
+   },
+   {
+    "x": 3.573,
+    "y": 6.671
+   },
+   {
+    "x": 0.0,
+    "y": 6.67
+   },
+   {
+    "x": 0.0,
+    "y": 3.148
+   },
+   {
+    "x": 2.727,
+    "y": 3.122
+   },
+   {
+    "x": 4.043,
+    "y": 3.096
+   },
+   {
+    "x": 4.042,
+    "y": 0.001
+   },
+   {
+    "x": 7.601,
+    "y": 0.0
+   },
+   {
+    "x": 11.621,
+    "y": 0.001
+   },
+   {
+    "x": 11.62,
+    "y": 2.584
+   },
+   {
+    "x": 12.766,
+    "y": 2.584
+   }
+  ],
+  "walls": [
+   {
+    "id": "db73af42-098e-450f-8909-a4d3417bf262",
+    "start": {
+     "x": 7.601,
+     "y": 6.659
+    },
+    "end": {
+     "x": 12.765,
+     "y": 6.659
+    },
+    "height": 2.43,
+    "profile": null,
+    "color": "#655442"
+   },
+   {
+    "id": "43eb9107-5f08-44d0-ab1a-a9da040929a5",
+    "start": {
+     "x": 12.765,
+     "y": 6.659
+    },
+    "end": {
+     "x": 12.766,
+     "y": 2.584
+    },
+    "height": 2.43,
+    "profile": null,
+    "color": "#635242"
+   },
+   {
+    "id": "fdc432ec-b64a-4f23-9f81-a511745392f1",
+    "start": {
+     "x": 3.573,
+     "y": 8.533
+    },
+    "end": {
+     "x": 7.601,
+     "y": 8.533
+    },
+    "height": 3.3,
+    "profile": [
+     {
+      "at": 0.0,
+      "height": 2.43
+     },
+     {
+      "at": 0.5,
+      "height": 3.3
+     },
+     {
+      "at": 1.0,
+      "height": 2.43
+     }
+    ],
+    "color": "#372a1c"
+   },
+   {
+    "id": "29febe35-2ca6-4524-bdab-4a389af28d93",
+    "start": {
+     "x": 0.0,
+     "y": 3.148
+    },
+    "end": {
+     "x": 0.0,
+     "y": 6.67
+    },
+    "height": 2.43,
+    "profile": null,
+    "color": "#5e5040"
+   },
+   {
+    "id": "cd2db7f0-a307-40d4-9a63-70b65d0cce1e",
+    "start": {
+     "x": 0.0,
+     "y": 6.67
+    },
+    "end": {
+     "x": 3.573,
+     "y": 6.671
+    },
+    "height": 2.43,
+    "profile": null,
+    "color": "#553e2d"
+   },
+   {
+    "id": "39afa87f-90d7-49b3-b44c-10d3a10cb263",
+    "start": {
+     "x": 3.573,
+     "y": 6.671
+    },
+    "end": {
+     "x": 3.573,
+     "y": 8.533
+    },
+    "height": 2.43,
+    "profile": null,
+    "color": "#37281d"
+   },
+   {
+    "id": "39906048-baef-4929-8ac2-1956491c8e23",
+    "start": {
+     "x": 7.601,
+     "y": 8.533
+    },
+    "end": {
+     "x": 7.601,
+     "y": 6.659
+    },
+    "height": 2.43,
+    "profile": null,
+    "color": null
+   },
+   {
+    "id": "7ce3d103-be50-43b8-b98b-aa8b5222176e",
+    "start": {
+     "x": 7.081,
+     "y": 4.14
+    },
+    "end": {
+     "x": 7.081,
+     "y": 4.73
+    },
+    "height": 2.65,
+    "profile": null,
+    "color": null
+   },
+   {
+    "id": "90ae2744-ead1-4cde-9004-e9b2b82995fb",
+    "start": {
+     "x": 7.601,
+     "y": 4.73
+    },
+    "end": {
+     "x": 7.081,
+     "y": 4.73
+    },
+    "height": 2.65,
+    "profile": [
+     {
+      "at": 0.0,
+      "height": 2.43
+     },
+     {
+      "at": 1.0,
+      "height": 2.65
+     }
+    ],
+    "color": null
+   },
+   {
+    "id": "58ab5d1d-1deb-4a7e-9700-7aee32817bc4",
+    "start": {
+     "x": 11.62,
+     "y": 2.593
+    },
+    "end": {
+     "x": 11.621,
+     "y": 0.001
+    },
+    "height": 2.43,
+    "profile": null,
+    "color": "#a89b8d"
+   },
+   {
+    "id": "ebef6daa-9051-456c-88e0-490d94f50836",
+    "start": {
+     "x": 11.373,
+     "y": 2.594
+    },
+    "end": {
+     "x": 11.62,
+     "y": 2.593
+    },
+    "height": 2.43,
+    "profile": null,
+    "color": null
+   },
+   {
+    "id": "227108e4-b3f3-46c9-9a1f-009b6741dc6e",
+    "start": {
+     "x": 3.008,
+     "y": 3.148
+    },
+    "end": {
+     "x": 3.007,
+     "y": 3.701
+    },
+    "height": 2.43,
+    "profile": null,
+    "color": null
+   },
+   {
+    "id": "a459a222-a745-4bd0-9feb-625b1aa39a6c",
+    "start": {
+     "x": 4.042,
+     "y": 0.001
+    },
+    "end": {
+     "x": 4.043,
+     "y": 3.096
+    },
+    "height": 2.43,
+    "profile": null,
+    "color": "#6a5d4c"
+   },
+   {
+    "id": "d63e76ac-9527-44d0-a0f7-e422080eebe0",
+    "start": {
+     "x": 11.621,
+     "y": 0.001
+    },
+    "end": {
+     "x": 7.601,
+     "y": 0.0
+    },
+    "height": 2.43,
+    "profile": null,
+    "color": "#908071"
+   },
+   {
+    "id": "cb8f3ad6-417a-4315-8292-48f00b4b81c9",
+    "start": {
+     "x": 7.601,
+     "y": 0.0
+    },
+    "end": {
+     "x": 4.042,
+     "y": 0.001
+    },
+    "height": 2.43,
+    "profile": null,
+    "color": null
+   },
+   {
+    "id": "63303cf5-96bd-42f3-904c-105c282ee860",
+    "start": {
+     "x": 7.601,
+     "y": 0.0
+    },
+    "end": {
+     "x": 7.6,
+     "y": 2.584
+    },
+    "height": 2.43,
+    "profile": null,
+    "color": null
+   },
+   {
+    "id": "2330e376-b813-4b5a-915b-17b3d41a9f49",
+    "start": {
+     "x": 4.043,
+     "y": 3.096
+    },
+    "end": {
+     "x": 4.043,
+     "y": 4.14
+    },
+    "height": 2.43,
+    "profile": null,
+    "color": null
+   },
+   {
+    "id": "72045a95-622e-487f-bb1e-cce4c3db2c39",
+    "start": {
+     "x": 3.008,
+     "y": 3.148
+    },
+    "end": {
+     "x": 0.0,
+     "y": 3.148
+    },
+    "height": 2.43,
+    "profile": null,
+    "color": null
+   },
+   {
+    "id": "a75b7f60-d87b-48a6-864d-9249b1dcfc94",
+    "start": {
+     "x": 7.601,
+     "y": 6.659
+    },
+    "end": {
+     "x": 7.601,
+     "y": 4.73
+    },
+    "height": 2.43,
+    "profile": null,
+    "color": null
+   },
+   {
+    "id": "b61fff5a-3632-4236-9d66-c44b039e39ff",
+    "start": {
+     "x": 4.043,
+     "y": 3.096
+    },
+    "end": {
+     "x": 2.727,
+     "y": 3.096
+    },
+    "height": 2.43,
+    "profile": null,
+    "color": null
+   },
+   {
+    "id": "d18dc459-d5cc-4ee6-a0dd-c6215fd5275a",
+    "start": {
+     "x": 12.766,
+     "y": 2.584
+    },
+    "end": {
+     "x": 7.6,
+     "y": 2.584
+    },
+    "height": 2.43,
+    "profile": null,
+    "color": "#86715d"
+   },
+   {
+    "id": "8b0465ce-1a58-4e5d-bb31-fc1d45aa1005",
+    "start": {
+     "x": 7.6,
+     "y": 2.584
+    },
+    "end": {
+     "x": 7.601,
+     "y": 4.73
+    },
+    "height": 2.43,
+    "profile": null,
+    "color": null
+   },
+   {
+    "id": "0beb7d94-3416-4bbd-99ef-be930ac8bd85",
+    "start": {
+     "x": 3.423,
+     "y": 4.14
+    },
+    "end": {
+     "x": 7.081,
+     "y": 4.14
+    },
+    "height": 3.3,
+    "profile": [
+     {
+      "at": 0.0,
+      "height": 2.43
+     },
+     {
+      "at": 0.5579,
+      "height": 3.3
+     },
+     {
+      "at": 1.0,
+      "height": 2.65
+     }
+    ],
+    "color": "#514434"
+   }
+  ],
+  "openings": [
+   {
+    "id": "c5c6a4f1-2c65-4ed8-b77b-beb8e909ab08",
+    "kind": "door",
+    "start": {
+     "x": 4.042,
+     "y": 0.939
+    },
+    "end": {
+     "x": 4.042,
+     "y": 1.81
+    },
+    "height": 2.34,
+    "sill": 0.0,
+    "hinge": "start",
+    "swing": "left"
+   },
+   {
+    "id": "19670465-de3b-4fd0-acc9-91db6100113c",
+    "kind": "door",
+    "start": {
+     "x": 4.043,
+     "y": 2.157
+    },
+    "end": {
+     "x": 4.043,
+     "y": 3.036
+    },
+    "height": 2.4,
+    "sill": 0.0,
+    "hinge": "start",
+    "swing": "left"
+   },
+   {
+    "id": "39bf880c-6e59-455b-b0ca-3890c704c45d",
+    "kind": "door",
+    "start": {
+     "x": 5.099,
+     "y": 0.0
+    },
+    "end": {
+     "x": 4.312,
+     "y": 0.001
+    },
+    "height": 2.26,
+    "sill": 0.0,
+    "hinge": "start",
+    "swing": "left"
+   },
+   {
+    "id": "bb965ac1-2f4a-40e1-aabb-5b7a48516d58",
+    "kind": "door",
+    "start": {
+     "x": 3.573,
+     "y": 7.238
+    },
+    "end": {
+     "x": 3.573,
+     "y": 8.109
+    },
+    "height": 2.36,
+    "sill": 0.0,
+    "hinge": "start",
+    "swing": "left"
+   },
+   {
+    "id": "74ebf815-6815-49e9-8be5-f7b4f7a15cf3",
+    "kind": "door",
+    "start": {
+     "x": 11.62,
+     "y": 1.956
+    },
+    "end": {
+     "x": 11.62,
+     "y": 0.44
+    },
+    "height": 2.33,
+    "sill": 0.0,
+    "hinge": "start",
+    "swing": "left"
+   },
+   {
+    "id": "1fb04e21-e7e9-4347-81ac-bb9dc0911ddb",
+    "kind": "door",
+    "start": {
+     "x": 7.601,
+     "y": 3.056
+    },
+    "end": {
+     "x": 7.601,
+     "y": 3.878
+    },
+    "height": 2.33,
+    "sill": 0.0,
+    "hinge": "start",
+    "swing": "right"
+   },
+   {
+    "id": "0c339735-aa9d-44f0-bae3-0f0371ea132c",
+    "kind": "door",
+    "start": {
+     "x": 11.384,
+     "y": 2.584
+    },
+    "end": {
+     "x": 10.56,
+     "y": 2.584
+    },
+    "height": 2.3,
+    "sill": 0.0,
+    "hinge": "start",
+    "swing": "left"
+   },
+   {
+    "id": "aeb635fb-0bc6-4d79-9e13-0f96ca2d4749",
+    "kind": "door",
+    "start": {
+     "x": 7.601,
+     "y": 6.596
+    },
+    "end": {
+     "x": 7.601,
+     "y": 5.557
+    },
+    "height": 2.31,
+    "sill": 0.0,
+    "hinge": "start",
+    "swing": "left"
+   },
+   {
+    "id": "145d34ec-428b-48d3-b549-fc5cefef5146",
+    "kind": "door",
+    "start": {
+     "x": 4.868,
+     "y": 4.14
+    },
+    "end": {
+     "x": 6.159,
+     "y": 4.14
+    },
+    "height": 2.33,
+    "sill": 0.0,
+    "hinge": "start",
+    "swing": "left"
+   },
+   {
+    "id": "56fcb4e9-c391-41ec-aab9-0ae618b83a4e",
+    "kind": "door",
+    "start": {
+     "x": 2.773,
+     "y": 3.148
+    },
+    "end": {
+     "x": 1.991,
+     "y": 3.148
+    },
+    "height": 2.35,
+    "sill": 0.0,
+    "hinge": "start",
+    "swing": "left"
+   },
+   {
+    "id": "679c9b05-015b-428c-b908-41a6a93bc177",
+    "kind": "window",
+    "start": {
+     "x": 10.368,
+     "y": 6.658
+    },
+    "end": {
+     "x": 11.717,
+     "y": 6.659
+    },
+    "height": 1.18,
+    "sill": 1.11,
+    "hinge": null,
+    "swing": null
+   },
+   {
+    "id": "0236f23b-a3aa-46bb-84fd-b8d389441359",
+    "kind": "window",
+    "start": {
+     "x": 8.823,
+     "y": 6.658
+    },
+    "end": {
+     "x": 10.218,
+     "y": 6.659
+    },
+    "height": 1.19,
+    "sill": 1.13,
+    "hinge": null,
+    "swing": null
+   },
+   {
+    "id": "4b92c2f4-aee7-468a-8b28-fe0eb1e8accf",
+    "kind": "window",
+    "start": {
+     "x": 12.766,
+     "y": 5.276
+    },
+    "end": {
+     "x": 12.766,
+     "y": 3.976
+    },
+    "height": 1.22,
+    "sill": 1.1,
+    "hinge": null,
+    "swing": null
+   },
+   {
+    "id": "a74f2bdf-431f-4067-b807-c0131a7ebe96",
+    "kind": "window",
+    "start": {
+     "x": 4.112,
+     "y": 8.533
+    },
+    "end": {
+     "x": 5.479,
+     "y": 8.533
+    },
+    "height": 1.97,
+    "sill": 0.89,
+    "hinge": null,
+    "swing": null
+   },
+   {
+    "id": "02204bff-3c9b-43de-8597-9c866c5e16f9",
+    "kind": "window",
+    "start": {
+     "x": 5.65,
+     "y": 8.533
+    },
+    "end": {
+     "x": 7.053,
+     "y": 8.533
+    },
+    "height": 1.99,
+    "sill": 0.83,
+    "hinge": null,
+    "swing": null
+   },
+   {
+    "id": "ca357e1e-c767-4a5c-ab20-c1867411b2d9",
+    "kind": "window",
+    "start": {
+     "x": 0.862,
+     "y": 6.67
+    },
+    "end": {
+     "x": 2.257,
+     "y": 6.67
+    },
+    "height": 1.17,
+    "sill": 1.15,
+    "hinge": null,
+    "swing": null
+   },
+   {
+    "id": "3d1d18ce-c434-4cbe-928d-4bf10d80a877",
+    "kind": "window",
+    "start": {
+     "x": 7.601,
+     "y": 8.131
+    },
+    "end": {
+     "x": 7.601,
+     "y": 7.299
+    },
+    "height": 1.07,
+    "sill": 1.18,
+    "hinge": null,
+    "swing": null
+   },
+   {
+    "id": "a1e1c24f-9f14-4593-b840-6c57e501a90a",
+    "kind": "window",
+    "start": {
+     "x": 10.867,
+     "y": 0.001
+    },
+    "end": {
+     "x": 9.431,
+     "y": 0.0
+    },
+    "height": 1.16,
+    "sill": 1.12,
+    "hinge": null,
+    "swing": null
+   },
+   {
+    "id": "c6da649b-c24b-4a73-950e-ef1c85078f8e",
+    "kind": "window",
+    "start": {
+     "x": 7.14,
+     "y": 0.001
+    },
+    "end": {
+     "x": 6.656,
+     "y": 0.001
+    },
+    "height": 1.99,
+    "sill": 0.27,
+    "hinge": null,
+    "swing": null
+   }
+  ],
+  "objects": [
+   {
+    "id": "297bc6d9-934f-426c-a162-6d486bb0e90b",
+    "category": "chair",
+    "center": {
+     "x": 4.725,
+     "y": 6.755
+    },
+    "width": 0.58,
+    "depth": 0.48,
+    "rotation": 1.5704,
+    "height": 1.01,
+    "variant": "dining",
+    "elevation": null
+   },
+   {
+    "id": "222d6a8e-bc88-4db7-8d4d-0e091549660b",
+    "category": "sofa",
+    "center": {
+     "x": 12.231,
+     "y": 4.719
+    },
+    "width": 1.95,
+    "depth": 1.07,
+    "rotation": 4.7124,
+    "height": 0.92,
+    "variant": "chaise",
+    "elevation": null
+   },
+   {
+    "id": "7cc251cf-7bde-403e-8215-a85ab5b9c773",
+    "category": "storage",
+    "center": {
+     "x": 0.602,
+     "y": 3.794
+    },
+    "width": 0.7,
+    "depth": 0.64,
+    "rotation": 2.2547,
+    "height": 0.8,
+    "variant": "cabinet",
+    "elevation": null
+   },
+   {
+    "id": "97f33cf3-e8a6-4c3b-989f-b94360e01d13",
+    "category": "chair",
+    "center": {
+     "x": 5.59,
+     "y": 6.755
+    },
+    "width": 0.48,
+    "depth": 0.58,
+    "rotation": 3.1421,
+    "height": 1.01,
+    "variant": "dining",
+    "elevation": null
+   },
+   {
+    "id": "55f7886d-b0fe-4f48-948e-3a0d86421b4c",
+    "category": "table",
+    "center": {
+     "x": 11.136,
+     "y": 4.763
+    },
+    "width": 1.47,
+    "depth": 0.9,
+    "rotation": 4.7124,
+    "height": 0.52,
+    "variant": "rectangular",
+    "elevation": null
+   },
+   {
+    "id": "92d7260f-ac3e-4644-b8fd-609886451bf3",
+    "category": "storage",
+    "center": {
+     "x": 2.704,
+     "y": 6.493
+    },
+    "width": 0.71,
+    "depth": 0.36,
+    "rotation": 0.0,
+    "height": 1.01,
+    "variant": "cabinet",
+    "elevation": 1.4
+   },
+   {
+    "id": "a5e51617-38a4-41bb-b3f9-45ebe6fd2590",
+    "category": "chair",
+    "center": {
+     "x": 6.801,
+     "y": 7.209
+    },
+    "width": 0.48,
+    "depth": 0.58,
+    "rotation": 4.7124,
+    "height": 1.01,
+    "variant": "dining",
+    "elevation": null
+   },
+   {
+    "id": "d23fe534-5dbc-4107-8d6e-8964c1297405",
+    "category": "storage",
+    "center": {
+     "x": 2.193,
+     "y": 6.36
+    },
+    "width": 2.4,
+    "depth": 0.62,
+    "rotation": 0.0,
+    "height": 0.96,
+    "variant": "cabinet",
+    "elevation": null
+   },
+   {
+    "id": "32fb0db7-ec95-4f81-8a4e-3d09677a138e",
+    "category": "storage",
+    "center": {
+     "x": 0.654,
+     "y": 3.72
+    },
+    "width": 0.7,
+    "depth": 0.61,
+    "rotation": 2.435,
+    "height": 0.63,
+    "variant": "cabinet",
+    "elevation": 1.78
+   },
+   {
+    "id": "cea98e69-47ff-498f-88eb-cb8abaa22455",
+    "category": "storage",
+    "center": {
+     "x": 3.509,
+     "y": 3.699
+    },
+    "width": 0.66,
+    "depth": 0.6,
+    "rotation": 4.1,
+    "height": 2.11,
+    "variant": "cabinet",
+    "elevation": null
+   },
+   {
+    "id": "bddff3c1-056f-4e3b-98d5-55ef1bb6470c",
+    "category": "chair",
+    "center": {
+     "x": 6.455,
+     "y": 6.755
+    },
+    "width": 0.58,
+    "depth": 0.48,
+    "rotation": 4.7127,
+    "height": 1.01,
+    "variant": "dining",
+    "elevation": null
+   },
+   {
+    "id": "654cc81e-b03b-4f42-8df2-0593cac33a77",
+    "category": "oven",
+    "center": {
+     "x": 0.546,
+     "y": 3.732
+    },
+    "width": 0.64,
+    "depth": 0.75,
+    "rotation": 2.2804,
+    "height": 0.83,
+    "variant": null,
+    "elevation": 0.78
+   },
+   {
+    "id": "ee705598-ce3a-4bcf-9ac7-8dda9fe4d5e0",
+    "category": "stairs",
+    "center": {
+     "x": 5.977,
+     "y": 1.856
+    },
+    "width": 0.99,
+    "depth": 1.62,
+    "rotation": 0.0,
+    "height": 0.05,
+    "variant": null,
+    "elevation": null
+   },
+   {
+    "id": "30ad417c-df47-483a-8004-76292b5a7c7e",
+    "category": "sofa",
+    "center": {
+     "x": 11.155,
+     "y": 6.172
+    },
+    "width": 3.22,
+    "depth": 0.97,
+    "rotation": 0.0,
+    "height": 0.92,
+    "variant": "straight",
+    "elevation": null
+   },
+   {
+    "id": "4c0a0dbe-fc96-4bf4-bfb0-2c4927dc87b1",
+    "category": "television",
+    "center": {
+     "x": 9.746,
+     "y": 2.83
+    },
+    "width": 1.34,
+    "depth": 0.1,
+    "rotation": 3.1416,
+    "height": 0.89,
+    "variant": null,
+    "elevation": 0.84
+   },
+   {
+    "id": "1834fcf8-3614-4fd3-98d2-1705c5cc85a0",
+    "category": "chair",
+    "center": {
+     "x": 2.511,
+     "y": 5.613
+    },
+    "width": 0.44,
+    "depth": 0.47,
+    "rotation": 1.5708,
+    "height": 1.0,
+    "variant": null,
+    "elevation": null
+   },
+   {
+    "id": "68d79d0a-661d-41e8-ab96-52da65adfa6f",
+    "category": "table",
+    "center": {
+     "x": 5.59,
+     "y": 7.21
+    },
+    "width": 2.59,
+    "depth": 1.08,
+    "rotation": 0.0,
+    "height": 0.81,
+    "variant": "rectangular",
+    "elevation": null
+   },
+   {
+    "id": "89147191-4baf-4cca-92e7-7779a5f7fffa",
+    "category": "chair",
+    "center": {
+     "x": 6.724,
+     "y": 4.633
+    },
+    "width": 0.6,
+    "depth": 0.53,
+    "rotation": 3.3222,
+    "height": 1.11,
+    "variant": null,
+    "elevation": null
+   },
+   {
+    "id": "39c0a438-7211-4b2c-be5c-3a0f450efb66",
+    "category": "chair",
+    "center": {
+     "x": 3.299,
+     "y": 5.613
+    },
+    "width": 0.44,
+    "depth": 0.47,
+    "rotation": 4.7124,
+    "height": 1.0,
+    "variant": null,
+    "elevation": null
+   },
+   {
+    "id": "b6a4429a-3972-490f-8506-3f7512f49e7e",
+    "category": "storage",
+    "center": {
+     "x": 0.328,
+     "y": 4.999
+    },
+    "width": 1.56,
+    "depth": 0.66,
+    "rotation": 1.5708,
+    "height": 0.92,
+    "variant": "cabinet",
+    "elevation": null
+   },
+   {
+    "id": "31c11a27-736b-4e62-be18-c5254035483c",
+    "category": "storage",
+    "center": {
+     "x": 1.495,
+     "y": 3.442
+    },
+    "width": 0.88,
+    "depth": 0.59,
+    "rotation": 3.1416,
+    "height": 0.95,
+    "variant": "cabinet",
+    "elevation": null
+   },
+   {
+    "id": "61dfa4ae-e92b-48ac-9c67-15268836f64a",
+    "category": "storage",
+    "center": {
+     "x": 0.283,
+     "y": 5.978
+    },
+    "width": 1.39,
+    "depth": 0.37,
+    "rotation": 1.5708,
+    "height": 1.03,
+    "variant": "cabinet",
+    "elevation": 1.38
+   },
+   {
+    "id": "4de1e2e6-96f1-446e-8e9f-7099427364e3",
+    "category": "storage",
+    "center": {
+     "x": 7.841,
+     "y": 4.554
+    },
+    "width": 0.97,
+    "depth": 0.48,
+    "rotation": 1.5708,
+    "height": 1.36,
+    "variant": "cabinet",
+    "elevation": null
+   },
+   {
+    "id": "c6e529b4-55a7-4277-a92a-d184bc5ca7da",
+    "category": "storage",
+    "center": {
+     "x": 3.907,
+     "y": 4.506
+    },
+    "width": 0.62,
+    "depth": 0.41,
+    "rotation": 3.1416,
+    "height": 1.88,
+    "variant": "cabinet",
+    "elevation": null
+   },
+   {
+    "id": "1811b353-cc87-4b26-9637-5c941f70f130",
+    "category": "sofa",
+    "center": {
+     "x": 9.956,
+     "y": 5.334
+    },
+    "width": 0.78,
+    "depth": 0.99,
+    "rotation": 1.5708,
+    "height": 0.91,
+    "variant": "chaise",
+    "elevation": null
+   },
+   {
+    "id": "832e0d01-8081-4c6a-bc84-db9bd73e91dc",
+    "category": "storage",
+    "center": {
+     "x": 0.561,
+     "y": 6.179
+    },
+    "width": 0.54,
+    "depth": 0.85,
+    "rotation": 0.7856,
+    "height": 0.9,
+    "variant": "cabinet",
+    "elevation": null
+   },
+   {
+    "id": "0d12004e-2f43-491f-a37c-ee6986204616",
+    "category": "storage",
+    "center": {
+     "x": 1.495,
+     "y": 3.329
+    },
+    "width": 0.92,
+    "depth": 0.36,
+    "rotation": 3.1416,
+    "height": 1.07,
+    "variant": "cabinet",
+    "elevation": 1.34
+   },
+   {
+    "id": "a6cdb623-c663-43c3-afaa-02f56f1f0b35",
+    "category": "chair",
+    "center": {
+     "x": 2.905,
+     "y": 5.274
+    },
+    "width": 0.44,
+    "depth": 0.47,
+    "rotation": 3.1412,
+    "height": 1.0,
+    "variant": null,
+    "elevation": null
+   },
+   {
+    "id": "0f12428d-4e73-4dca-a8ca-034d7ecef889",
+    "category": "storage",
+    "center": {
+     "x": 8.22,
+     "y": 2.797
+    },
+    "width": 0.94,
+    "depth": 0.42,
+    "rotation": 3.1416,
+    "height": 1.94,
+    "variant": "cabinet",
+    "elevation": null
+   },
+   {
+    "id": "f6fec35d-5edf-466b-82f9-790bc61e2f0c",
+    "category": "storage",
+    "center": {
+     "x": 9.683,
+     "y": 2.842
+    },
+    "width": 1.63,
+    "depth": 0.52,
+    "rotation": 3.1416,
+    "height": 0.86,
+    "variant": "cabinet",
+    "elevation": null
+   },
+   {
+    "id": "3587719b-184a-4b4c-bc93-dd41b99bce04",
+    "category": "storage",
+    "center": {
+     "x": 2.905,
+     "y": 5.613
+    },
+    "width": 0.82,
+    "depth": 0.93,
+    "rotation": 4.7124,
+    "height": 0.96,
+    "variant": "cabinet",
+    "elevation": null
+   },
+   {
+    "id": "d1010e23-807f-4b2e-96a3-ae245cf3d5db",
+    "category": "chair",
+    "center": {
+     "x": 3.324,
+     "y": 6.359
+    },
+    "width": 0.42,
+    "depth": 0.47,
+    "rotation": 4.7127,
+    "height": 0.99,
+    "variant": null,
+    "elevation": null
+   }
+  ],
+  "points": [],
+  "runs": [],
+  "zones": [],
+  "measurements": {
+   "floor_area": 76.99,
+   "wall_area": 111.77,
+   "wall_area_gross": 149.81,
+   "ceiling_area": 78.17,
+   "perimeter": 60.13,
+   "ceiling_height": 3.3,
+   "ceiling_height_min": 2.43,
+   "volume": 194.5
+  }
+ },
+ "sections": [
+  {
+   "category": "living_room",
+   "center": {
+    "x": 10.18,
+    "y": 4.62
+   }
+  },
+  {
+   "category": "dining_room",
+   "center": {
+    "x": 5.61,
+    "y": 6.46
+   }
+  },
+  {
+   "category": null,
+   "center": {
+    "x": 9.49,
+    "y": 1.2
+   }
+  },
+  {
+   "category": null,
+   "center": {
+    "x": 5.87,
+    "y": 3.44
+   }
+  },
+  {
+   "category": "kitchen",
+   "center": {
+    "x": 1.92,
+    "y": 4.98
+   }
+  }
+ ]
+}
