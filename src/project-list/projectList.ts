@@ -1,4 +1,5 @@
 import { toBcp47 } from '../money'
+import type { NkSortMenuOption } from '../types/NkSortMenu'
 import type { NkStatusChipTone } from '../types/NkStatusChipTone'
 
 /**
@@ -78,11 +79,7 @@ export const isProjectListView = (value: unknown): value is ProjectListView =>
   typeof value === 'string' && (PROJECT_LIST_VIEWS as readonly string[]).includes(value)
 
 /** One choice in the sort menu. The app owns the choices and their texts. */
-export interface ProjectListSortOption {
-  value: string
-  title: string
-  subtitle?: string
-}
+export type ProjectListSortOption = NkSortMenuOption
 
 /** One filter chip under the search field. The app owns the filters and their texts. */
 export interface ProjectListFilterOption {
