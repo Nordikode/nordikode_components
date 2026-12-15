@@ -27,7 +27,7 @@ const setTone = (value: Tone): void => props.updateAttributes({ tone: value })
   <NodeViewWrapper as="aside" :class="['procedure-callout', `procedure-callout--${tone}`, 'procedure-editor-callout']" data-callout="" :data-tone="tone">
     <v-icon aria-hidden="true" class="procedure-callout__icon" contenteditable="false" :icon="ICONS[tone]" size="20" />
     <div class="procedure-callout__body">
-      <v-menu content-class="nk-menu" location="bottom start">
+      <v-menu location="bottom start">
         <template #activator="{ props: menuProps }">
           <button v-bind="menuProps" :aria-label="fillProcedureDocumentText(texts.editor.calloutKind, { kind: texts.callout.tones[tone] })" class="procedure-callout__label procedure-editor-callout__kind" contenteditable="false" type="button">
             {{ texts.callout.tones[tone] }}

@@ -1,6 +1,6 @@
 // Generert av nk-mdi-registry (@nordikode/components) — ikke rediger for hånd.
 // Kilder: src. Regenerer med `npm run icons:generate`.
-import { mdiAccountGroupOutline, mdiAccountMultipleOutline, mdiAccountMultiplePlusOutline, mdiAccountOutline, mdiAccountRemoveOutline, mdiAccountSearchOutline, mdiAlertBoxOutline, mdiAlertOctagonOutline, mdiAlertOutline, mdiArrowCollapse, mdiArrowCollapseVertical, mdiArrowDown, mdiArrowExpand, mdiArrowExpandVertical, mdiArrowRight, mdiArrowRightThin, mdiArrowTopRight, mdiArrowUp, mdiBlur, mdiCameraFlipOutline, mdiCameraOutline, mdiCheck, mdiChevronDown, mdiChevronLeft, mdiChevronRight, mdiCircleOutline, mdiClose, mdiCrop, mdiCropRotate, mdiDeleteOutline, mdiDomain, mdiDotsVertical, mdiDrag, mdiDraw, mdiEmailOutline, mdiEmoticonOutline, mdiEyeOffOutline, mdiEyeOutline, mdiEyedropper, mdiFileDocumentOutline, mdiFileOutline, mdiFilterVariant, mdiFlagCheckered, mdiFolderOpenOutline, mdiFolderPlusOutline, mdiFormatBold, mdiFormatHeader2, mdiFormatHeader3, mdiFormatItalic, mdiFormatListBulleted, mdiFormatListNumbered, mdiFormatText, mdiGesture, mdiHistory, mdiHomeOutline, mdiImageMultipleOutline, mdiImageOffOutline, mdiImageOutline, mdiInboxArrowDownOutline, mdiInformationOutline, mdiLink, mdiLinkVariant, mdiMagnify, mdiMapMarkerOutline, mdiMenuDown, mdiMessageOutline, mdiPackageVariantRemove, mdiPaperclip, mdiPencilOutline, mdiPhoneOutline, mdiPlus, mdiRadioboxBlank, mdiRadioboxMarked, mdiRectangleOutline, mdiRedo, mdiRefresh, mdiRestore, mdiRotateRight, mdiSend, mdiSitemapOutline, mdiSortVariant, mdiStar, mdiStarOutline, mdiSvg, mdiSwapHorizontal, mdiTable, mdiTableColumnPlusAfter, mdiTableColumnRemove, mdiTableHeadersEye, mdiTableRemove, mdiTableRowPlusAfter, mdiTableRowRemove, mdiText, mdiTrashCanOutline, mdiTuneVariant, mdiUndo, mdiVectorLine, mdiVectorUnion, mdiVideoOutline, mdiViewGridOutline, mdiVolumeHigh, mdiVolumeOff } from '@mdi/js'
+import { mdiAccountGroupOutline, mdiAccountMultipleOutline, mdiAccountMultiplePlusOutline, mdiAccountOutline, mdiAccountRemoveOutline, mdiAccountSearchOutline, mdiAlertBoxOutline, mdiAlertOctagonOutline, mdiAlertOutline, mdiArrowCollapse, mdiArrowCollapseVertical, mdiArrowDown, mdiArrowExpand, mdiArrowExpandVertical, mdiArrowRight, mdiArrowRightThin, mdiArrowTopRight, mdiArrowUp, mdiBlur, mdiCameraFlipOutline, mdiCameraOutline, mdiCheck, mdiChevronDown, mdiChevronLeft, mdiChevronRight, mdiCircleOutline, mdiClose, mdiCrop, mdiCropRotate, mdiDeleteOutline, mdiDomain, mdiDotsVertical, mdiDrag, mdiDraw, mdiEmailOutline, mdiEmoticonOutline, mdiEyeOffOutline, mdiEyeOutline, mdiEyedropper, mdiFileDocumentOutline, mdiFileOutline, mdiFilterVariant, mdiFlagCheckered, mdiFolderOpenOutline, mdiFolderPlusOutline, mdiFormatBold, mdiFormatHeader2, mdiFormatHeader3, mdiFormatItalic, mdiFormatListBulleted, mdiFormatListNumbered, mdiFormatText, mdiFormatTitle, mdiGesture, mdiHistory, mdiHomeOutline, mdiImageMultipleOutline, mdiImageOffOutline, mdiImageOutline, mdiInboxArrowDownOutline, mdiInformationOutline, mdiLink, mdiLinkVariant, mdiMagnify, mdiMapMarkerOutline, mdiMenuDown, mdiMessageOutline, mdiPackageVariant, mdiPackageVariantClosed, mdiPackageVariantRemove, mdiPaperclip, mdiPencilOutline, mdiPhoneOutline, mdiPlus, mdiRadioboxBlank, mdiRadioboxMarked, mdiRectangleOutline, mdiRedo, mdiRefresh, mdiRestore, mdiRotateRight, mdiSend, mdiSitemapOutline, mdiSortVariant, mdiStar, mdiStarOutline, mdiSvg, mdiSwapHorizontal, mdiTable, mdiTableColumnPlusAfter, mdiTableColumnRemove, mdiTableHeadersEye, mdiTableRemove, mdiTableRowPlusAfter, mdiTableRowRemove, mdiText, mdiTrashCanOutline, mdiTuneVariant, mdiUndo, mdiVectorLine, mdiVectorUnion, mdiVideoOutline, mdiViewGridOutline, mdiVolumeHigh, mdiVolumeOff } from '@mdi/js'
 
 export const mdiRegistry: Readonly<Record<string, string>> = {
   'mdi-account-group-outline': mdiAccountGroupOutline,
@@ -55,6 +55,7 @@ export const mdiRegistry: Readonly<Record<string, string>> = {
   'mdi-format-list-bulleted': mdiFormatListBulleted,
   'mdi-format-list-numbered': mdiFormatListNumbered,
   'mdi-format-text': mdiFormatText,
+  'mdi-format-title': mdiFormatTitle,
   'mdi-gesture': mdiGesture,
   'mdi-history': mdiHistory,
   'mdi-home-outline': mdiHomeOutline,
@@ -69,6 +70,8 @@ export const mdiRegistry: Readonly<Record<string, string>> = {
   'mdi-map-marker-outline': mdiMapMarkerOutline,
   'mdi-menu-down': mdiMenuDown,
   'mdi-message-outline': mdiMessageOutline,
+  'mdi-package-variant': mdiPackageVariant,
+  'mdi-package-variant-closed': mdiPackageVariantClosed,
   'mdi-package-variant-remove': mdiPackageVariantRemove,
   'mdi-paperclip': mdiPaperclip,
   'mdi-pencil-outline': mdiPencilOutline,

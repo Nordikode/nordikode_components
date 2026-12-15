@@ -1,3 +1,12 @@
+// Menyer og nedtrekkslister (SIGN-2237): menystilen fra Sign gjelder hver
+// `v-menu` med en liste og listen i `v-select`/`v-autocomplete`/`v-combobox`
+// i alle Vuetify-appene. Den ligger i `style.css`, som appene alt laster.
+import './components/menus.css'
+// Avkrysningsbokser og radioknapper (SIGN-2238): luft ved boksen, boksen ved
+// tittelen og jevn avstand mellom radiovalg i alle Vuetify-appene. Også i
+// `style.css`.
+import './components/selectionControls.css'
+
 export { default as IdentityAvatar } from './components/IdentityAvatar.vue'
 export { default as NkConfirmDialog } from './components/NkConfirmDialog.vue'
 export { default as NkContactPickerDialog } from './components/NkContactPickerDialog.vue'
@@ -6,6 +15,7 @@ export { default as NkConversationListItem } from './components/NkConversationLi
 export { default as NkDialog } from './components/NkDialog.vue'
 export { default as NkEmptyState } from './components/NkEmptyState.vue'
 export { default as NkSkeleton } from './components/NkSkeleton.vue'
+export { default as NkSortMenu } from './components/NkSortMenu.vue'
 export { default as NkListPane } from './components/NkListPane.vue'
 export { default as NkMessageComposer } from './components/NkMessageComposer.vue'
 export { default as NkSheet } from './components/NkSheet.vue'
@@ -15,6 +25,7 @@ export { default as NkTradeSelect } from './components/NkTradeSelect.vue'
 export { default as PhoneNumberInput } from './components/PhoneNumberInput.vue'
 
 export type { SharedLocale } from './types/SharedLocale'
+export type { NkSortMenuOption } from './types/NkSortMenu'
 export type { NkStatusChipTone } from './types/NkStatusChipTone'
 export type { NkStatusChipSize } from './types/NkStatusChipSize'
 export type { NkEmptyStateSize } from './types/NkEmptyStateSize'
@@ -137,6 +148,10 @@ export { niceStep, niceTicks } from './web/lineChartScale'
 // Widgetrammeverket (SIGN-1850, delt i SIGN-1873): flater satt sammen av widgeter
 // brukeren plasserer, gir størrelse og skjuler. Lagring og tekster er appens.
 import './widgets/widgets.css'
+// Widgetkortet (SIGN-2186): kortet rundt hver widget, felles for Sign og Proof.
+import './widgets/widgetCards.css'
+export { default as NkWidgetCard } from './widgets/NkWidgetCard.vue'
+export { nkIconCustomize } from './widgets/icons'
 export { useWidgetLayout } from './widgets/useWidgetLayout'
 export type { GridTile } from './widgets/gridLayout'
 export type { GridGeometry, PlacedWidget, UseWidgetLayoutOptions, WidgetLayoutController, WidgetZoneDefinition } from './widgets/useWidgetLayout'

@@ -115,6 +115,11 @@ flatene bruker `AppHeader` med de delte menyene.
   `title`, `description` og `actions`-slot; `size` `default` (primær-tonet ikonsirkel,
   hele flater/paneler) eller `compact` (dempet sirkel, «ingen treff» etter søk/filter).
   All tekst og alle handlinger kommer fra appen
+- `NkSortMenu` — sorteringsknappen i listene (SIGN-2233): et lite ikon i dempet farge
+  med valgt rekkefølge i verktøytipset, og en meny med hake ved det som er valgt.
+  `v-model` (verdien), `options` (`{ value, title, subtitle? }`), `label` (knappens navn
+  med valgt rekkefølge i) og `menuLabel` kommer fra appen. `ProjectListPane` bruker den
+  selv; en app som trenger en sorteringsknapp i en egen liste bruker denne, aldri en kopi
 - `NkSkeleton` — formen på innholdet mens det hentes (SIGN-2085). Regelen: ukjent er
   aldri det samme som tom — ingen tom-tekst, «opprett»-knapp, lås eller standardverdi
   før svaret er kommet. `type` gir Vuetifys bein (`list-item-two-line@5`,
@@ -170,6 +175,15 @@ flatene bruker `AppHeader` med de delte menyene.
   brikker, «Tilbakestill» (bekreftes) og «Ferdig»; `title` overstyrer `labels.editTitle`
 - `NkWidgetTools` — verktøyene på hver flis i redigeringsmodus (dra-håndtak med
   piltaster, neste størrelse, skjul); rutenettet og kolonnen tegner den selv
+- `NkWidgetCard` — kortet rundt en widget (SIGN-2186), kopiert verdi for verdi fra
+  dashbordet i Sign og brukt på Oversikt i Proof: tittel (`title`/`#title`), antall (`#badge`), knapp i hodet
+  (`#actions`) og `size="small"` for det lave kortet med ett nøkkeltall. Innholdet bygges
+  med klassene i `widgetCards.css`: `nk-widget-figure` (nøkkeltall), `nk-widget-metric`
+  (tallflis), `nk-widget-row` (rad med tittel, forklaring og pil), `nk-widget-tabs`
+  (faner), `nk-widget-count` (antall) og `nk-widget-more`/`nk-widget-overflow` (lenkene
+  nederst)
+- `nkIconCustomize` — ikonet for «Tilpass» på en widgetflate (SIGN-1940): tre fliser i omriss,
+  en SVG-sti brukt som vanlig ikon (`:prepend-icon="nkIconCustomize"`)
 - `NkLineChart` — det delte linjediagrammet (SIGN-1873), også fra `./web`: én eller noen
   få tidsserier som SVG med tokens, trådkors og tooltip for alle seriene (peker og
   piltaster), siste verdi merket direkte, og «Vis som tabell» som tilgjengelig tvilling;
@@ -223,6 +237,34 @@ flatene bruker `AppHeader` med de delte menyene.
 `style.css` contains only this package's own component styles. Vuetify (JS and styles)
 and `libphonenumber-js` are externalized — the consuming app owns the Vuetify setup,
 including `vuetify-settings.scss`.
+
+**Menus and dropdowns (SIGN-2237).** `style.css` also carries the menu style every
+Vuetify app shares (`src/components/menus.css`, from Sign in SIGN-1597/1817): every
+`v-menu` whose content is a `v-list`, and the list in `v-select`, `v-autocomplete` and
+`v-combobox` (including a list in the menu's `#menu-footer`), get a panel with a
+hairline, token radius and a light shadow, 0.875rem rows with the icon close to the
+label, section headers as small caps labels, a calm selected row
+(`--nk-surface-soft-accent` with ink text, never the field's action colour), a muted
+subtitle shown in full, and 44 px rows below 1280 px. It keys on Vuetify's own markup,
+so there is no class to set per menu and no app keeps its own copy. Menus with other
+content (a card, an emoji picker) are untouched. Colours, radius and spacing are the
+app's own `--nk-*` tokens. Storybook: «Komponenter/Menyer».
+
+**Checkboxes and radio buttons (SIGN-2238).** `style.css` also carries the spacing every
+Vuetify app shares for `v-checkbox`, `v-checkbox-btn` and `v-radio`
+(`src/components/selectionControls.css`): one unit of air between a compact box and its
+text (larger boxes have it built in), the box at the first line when the text runs over
+several lines or has a description under the title, and one and a half units between
+the options in a vertical `v-radio-group`, the same whether an option has a description
+or not. A single-line row keeps its height and its place. A title with a description
+goes in the `#label` slot or, from Vuetify 4.3, in Vuetify's own `description`; the box
+stands at the title in both. A default-size box is taller than a line of text, so its options stand at
+least two units apart; in a row or a card that has its own padding, set
+`density="compact"` on the group, and the row is no taller than its text. Do not add
+padding or `align-items` to the label or its content to move the text: that is what
+these rules do. The rules key on Vuetify's own markup and sit in `:where()`, so they
+carry no weight: any class in an app overrides them, and no app keeps its own copy.
+Switches are untouched. Storybook: «Komponenter/Avkrysning og radioknapper».
 
 ### `@nordikode/components/web` (Vuetify-free)
 
@@ -463,14 +505,27 @@ import { FloorPlanDrawing, FloorPlanEditorWorkspace, useFloorPlanEditor, type Fl
   neighbouring room that shares that wall follows, and the length is turned down
   (`outcome`: `overlap` or `shape`, the plan untouched) when a room would end up
   on top of another. `setWallLength` is the same rule for one room alone. The
-  same rules are written in Swift for the Sign app. `floorPlanFurniture.json` is shared byte for byte with the
+  same rules are written in Swift for the Sign app. `floorPlanRooms.ts`
+  (SIGN-2263) divides a room into the rooms its walls enclose: `tidyWalls`
+  takes away the doubled walls a scan leaves behind, `divideRoom(plan, roomId,
+  { name, newId })` makes each enclosed floor of at least 1 m² a room of its
+  own — the largest keeps the id, a wall or a door between two rooms is in
+  both — and `canDivideRoom`/`enclosedRoomCount` say whether there is anything
+  to divide. The rule is specified step by step at the top of the file, and
+  `tests/floor-plan/support/wholeFloorScan.json` with
+  `wholeFloorScanAnswers.json` (a real scan and what it becomes) lie byte for
+  byte in the app too: `tests/floor-plan/floorPlanRooms.test.ts` locks both
+  SHA-256, and says how the answers are made again. `floorPlanFurniture.json` is shared byte for byte with the
   app: `tests/floor-plan/floorPlanFurniture.test.ts` locks its SHA-256, and a
   change must be copied to the app with the new number.
 - **The editor** — `useFloorPlanEditor<P>({ signature })` holds the plan as it
   stands, the selection, undo/redo and `dirty`. A room is divided with a line
   that starts and ends on its outline and may bend inside the room
   (`splitRoom` with `via`, `splitTarget` for what a press means, SIGN-2056):
-  a press inside the room is a bend, a press at a wall ends the line. `signature` says what the app
+  a press inside the room is a bend, a press at a wall ends the line. A room
+  whose walls enclose several rooms — a whole floor scanned as one room — is
+  divided into them with one press (`editor.divideRoom`, SIGN-2263): the
+  inspector offers it only for such a room (`canDivideRoom`). `signature` says what the app
   saves (the default is the rooms; Sign adds the plan's name).
   `FloorPlanEditorWorkspace` (`editor`, `drawingLabel`, `locale`) is the work
   surface: toolbar, drawing and `FloorPlanInspector` (the fields for what is
@@ -878,9 +933,10 @@ import { ContactForm, ContactListPane, contactTexts, type Contact } from '@nordi
   `create`, `page`, `toggleSort`. Slots `#actions`, `#row-meta="{ contact }"`
   and `#extra-list` (with `combined` + `extraCount`) for what only one app has.
   With `ranked` the server's order stands (no letter heads, no A–Z button);
-  `#sort` holds the owner's other orders, `#list-head` what stands above the
-  rows and `#row-columns="{ contact }"` columns on a row (Sign: last contact,
-  open offers, won).
+  `#sort` holds the owner's other orders and `#list-head` what stands above
+  the rows. `#columns-head` holds column heads on the line of the contacts'
+  head, at the right, and `#row-columns="{ contact }"` the columns on a row
+  (Sign: last contact, open offers, won).
   The chip of the filter that is on (`panel-filter--active`) is styled by the
   list itself, from tokens: an app has no rule for it in its own stylesheet.
 - **`ContactForm`** — new and changed contact. Starts from `contact` or

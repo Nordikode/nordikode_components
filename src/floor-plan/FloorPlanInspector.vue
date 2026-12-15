@@ -59,6 +59,7 @@ import {
   type FloorPlanSelection,
 } from './floorPlanEditing'
 import { isSlopedRoom } from './floorPlanCeiling'
+import { canDivideRoom } from './floorPlanRooms'
 import { objectVariantsFor, toFloorPlanObjectVariant } from './floorPlanFurniture'
 import { distance, midpoint, roomMeasurements } from './floorPlanGeometry'
 import { formatLength } from './measurements'
@@ -326,6 +327,19 @@ const neighbours = computed(() => {
   return current.rooms.filter((candidate) => ids.includes(candidate.id)).map((candidate) => ({ id: candidate.id, name: candidate.name }))
 })
 
+/**
+ * The walls of the room enclose several rooms (SIGN-2263) — a whole floor
+ * scanned as one room. Then one press makes each of them a room of its own.
+ */
+const divisible = computed(() => room.value !== null && canDivideRoom(room.value, plan.value))
+
+const divideIntoRooms = (): void => {
+  const target = room.value
+
+  if (target !== null) {
+    props.editor.divideRoom(target.id, (index) => newFloorPlanRoomName(plan.value, props.locale, index))
+  }
+}
 
 /* ---------- vegg ---------- */
 
@@ -584,7 +598,17 @@ const heading = computed(() => {
         </div>
       </div>
 
-      <div v-else class="inspector-actions">
+      <!-- Veggene lukker flere rom (en hel etasje skannet som ett rom, SIGN-2263): ett trykk gjør hvert av dem til et eget rom. -->
+      <div v-if="divisible && !splitting" class="inspector-group" data-testid="room-divide-panel">
+        <p class="inspector-hint">{{ text.divide.hint }}</p>
+        <div class="inspector-actions">
+          <v-btn color="primary" data-testid="room-divide" prepend-icon="mdi-view-grid-outline" size="small" variant="tonal" @click="divideIntoRooms">
+            {{ text.divide.action }}
+          </v-btn>
+        </div>
+      </div>
+
+      <div v-if="!splitting" class="inspector-actions">
         <v-btn data-testid="room-split" prepend-icon="mdi-vector-line" size="small" variant="tonal" @click="editor.startSplit(room.id)">
           {{ text.split.action }}
         </v-btn>

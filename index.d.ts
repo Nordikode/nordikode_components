@@ -245,6 +245,19 @@ export const NkEmptyState: DefineComponent<Record<string, unknown>, Record<strin
  * uten `label` er skeletonet pynt (`aria-hidden`).
  */
 export const NkSkeleton: DefineComponent<Record<string, unknown>, Record<string, unknown>, unknown>
+/** Ett valg i sorteringsmenyen (`NkSortMenu`). Appen eier valgene og tekstene. */
+export interface NkSortMenuOption {
+  value: string
+  title: string
+  subtitle?: string
+}
+/**
+ * NkSortMenu (SIGN-2233): sorteringsknappen i listene — et lite ikon i dempet
+ * farge med valgt rekkefølge i verktøytipset, og en meny med hake ved det som er
+ * valgt. Props: `v-model` (verdien), `options`, `label` (knappens navn med valgt
+ * rekkefølge i), `menuLabel` og `testId`. Samme knapp som i `ProjectListPane`.
+ */
+export const NkSortMenu: DefineComponent<Record<string, unknown>, Record<string, unknown>, unknown>
 /**
  * NkListPane (SIGN-1845): det delte listepanelet i liste/detalj-flater. Hodet er
  * tittelraden (`title`, `#badge`, `#actions`), søkeraden (`v-model:search`,
@@ -596,6 +609,19 @@ export const NkWidgetEditBar: DefineComponent<Record<string, unknown>, Record<st
  * tegner den selv; props `controller`, `widgetKey`.
  */
 export const NkWidgetTools: DefineComponent<Record<string, unknown>, Record<string, unknown>, unknown>
+/**
+ * NkWidgetCard: kortet rundt en widget (SIGN-2186), det samme på dashbordet i
+ * Sign og på Oversikt i Proof. Props `title`, `size` (`small` gir det lave
+ * kortet med ett nøkkeltall), `titleTag` (`h2`/`h3`/`h4`, standard `h3`).
+ * Slots `#title` (erstatter teksten, f.eks. en lenke), `#badge` (rett etter
+ * tittelen), `#actions` (til høyre i hodet) og innholdet. Klassene for det som
+ * står i kortet ligger i `widgetCards.css`: `nk-widget-figure`,
+ * `nk-widget-metric`, `nk-widget-row`, `nk-widget-tabs`/`nk-widget-tab`,
+ * `nk-widget-count`, `nk-widget-more` og `nk-widget-overflow`.
+ */
+export const NkWidgetCard: DefineComponent<Record<string, unknown>, Record<string, unknown>, unknown>
+/** «Tilpass» på en widgetflate (SIGN-1940): tre fliser i omriss, en SVG-sti brukt som ikon (`:prepend-icon="nkIconCustomize"`). */
+export declare const nkIconCustomize: string
 
 export interface StaleChunkRouter {
   onError(handler: (error: unknown, to: { fullPath: string }) => unknown): unknown
@@ -992,6 +1018,7 @@ export interface NkSubscriptionCardTexts {
 }
 export interface NkPaymentMethod {
   id: string
+  type?: string | null
   brand: string | null
   last4: string | null
   expMonth: number | null

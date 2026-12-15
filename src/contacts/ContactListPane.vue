@@ -12,9 +12,11 @@
  * - `#sort`: another order to choose, before the A–Z button (Sign: the
  *   ranked orders). With `ranked`, the server's order stands: no letter
  *   heads, and no A–Z button.
- * - `#list-head`: above the rows (Sign: the column heads) and
+ * - `#list-head`: above the rows (Sign: the note on a ranked order).
+ * - `#columns-head`: column heads on the line of the contacts' head, at the
+ *   right, over the columns (Sign: last contact, open offers, won), and
  *   `#row-columns="{ contact }"`: columns on a row, between the text and
- *   the right side (Sign: last contact, open offers, won).
+ *   the right side.
  * - `#extra-list`: more rows under the contacts (Sign: colleagues). With
  *   `combined`, the contacts get a head of their own, and the list is empty
  *   only when both it and the extra rows (`extraCount`) are.
@@ -179,7 +181,13 @@ const shownEmptyText = computed(
 
       <!-- One list for the whole register (SIGN-779): the roles are chips on the row. -->
       <template v-if="showContacts">
-        <span v-if="combined && contacts.length > 0" class="section-head">{{ texts.list.sectionContacts }}</span>
+        <!-- The contacts' head (SIGN-2231): the section head at the left, and
+             the owner's column heads at the right on the same line, over the
+             columns they name. -->
+        <div v-if="contacts.length > 0 && (combined || $slots['columns-head'])" class="contact-items-head">
+          <span v-if="combined" class="section-head">{{ texts.list.sectionContacts }}</span>
+          <slot name="columns-head" />
+        </div>
 
         <div v-if="loading && contacts.length === 0" class="panel-state">
           <v-progress-circular color="primary" indeterminate size="24" />
@@ -358,6 +366,20 @@ const shownEmptyText = computed(
 .panel-pagination-label {
   color: var(--nk-text-secondary);
   font-size: 0.82rem;
+}
+
+/* The contacts' head row (SIGN-2231): the section head and the owner's column
+   heads on one line. The column heads stand at the right also when there is no
+   section head. */
+.contact-items-head {
+  align-items: baseline;
+  display: flex;
+  gap: calc(var(--nk-space-unit) * 2);
+  justify-content: flex-end;
+}
+
+.contact-items-head .section-head {
+  margin-inline-end: auto;
 }
 
 /* The head of the contacts when the list also holds the owner's rows. */

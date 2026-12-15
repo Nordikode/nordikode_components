@@ -1389,7 +1389,7 @@ export const sliceProfile = (wall: Pick<FloorPlanWall, 'height' | 'profile'>, fr
 }
 
 /** Stykket av veggen mellom to andeler av lengden, med sin del av overkanten. */
-const wallSlice = (wall: FloorPlanWall, from: number, to: number, id: string): FloorPlanWall => {
+export const wallSlice = (wall: FloorPlanWall, from: number, to: number, id: string): FloorPlanWall => {
   const point = (share: number, base: FloorPlanPoint): FloorPlanPoint =>
     snapPoint(base, wall.start.x + (wall.end.x - wall.start.x) * share, wall.start.y + (wall.end.y - wall.start.y) * share)
   const piece: FloorPlanWall = { ...wall, id, start: from <= 0 ? wall.start : point(from, wall.start), end: to >= 1 ? wall.end : point(to, wall.end) }
@@ -2176,7 +2176,7 @@ const sharedEdge = (first: readonly FloorPlanPoint[], second: readonly FloorPlan
 }
 
 /** Tar bort like punkter etter hverandre og punkter som ligger på den rette linja mellom naboene. */
-const tidyOutline = (points: readonly FloorPlanPoint[]): FloorPlanPoint[] => {
+export const tidyOutline = (points: readonly FloorPlanPoint[]): FloorPlanPoint[] => {
   const result = [...points]
 
   for (let changed = true; changed && result.length > 3; ) {

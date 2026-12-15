@@ -10,7 +10,8 @@ import type { NkContactPickerItem, NkContactPickerLabels } from '../src/types/Nk
 // Kontaktvelgeren (SIGN-1913) er standarden for å velge en kontakt i alle
 // apper. Det som voktes: listen står framme når velgeren åpnes, ett trykk
 // velger, visningen kan byttes, og «Ny kontakt», «Fjern valg» og «Vis flere»
-// finnes bare når appen har bedt om dem.
+// finnes bare når appen har bedt om dem. «Ny kontakt» står i søkeraden ved
+// liste/kort-valget, aldri i bunnlinjen (SIGN-2232).
 
 beforeAll(() => {
   const globals = globalThis as Record<string, unknown>
@@ -55,7 +56,11 @@ let app: App | null = null
 let host: HTMLElement | null = null
 const events: Array<[string, unknown]> = []
 
-function mount(initial: Record<string, unknown> = {}, slots: Record<string, () => unknown> = {}) {
+function mount(
+  initial: Record<string, unknown> = {},
+  slots: Record<string, () => unknown> = {},
+  display: { thresholds?: Record<string, number> } = {},
+) {
   const state = reactive<Record<string, unknown>>({ modelValue: true, title: 'Velg kunde', items, labels, ...initial })
   host = document.createElement('div')
   document.body.appendChild(host)
@@ -84,7 +89,7 @@ function mount(initial: Record<string, unknown> = {}, slots: Record<string, () =
         slots,
       ),
   })
-  app.use(createVuetify({ components }))
+  app.use(createVuetify({ components, display }))
   app.mount(host)
 
   return state
@@ -179,6 +184,36 @@ describe('NkContactPickerDialog', () => {
     expect(events).toEqual([['load-more', null], ['create', null]])
   })
 
+  it('«Ny kontakt» står i søkeraden til høyre for liste/kort-valget, aldri i bunnlinjen', async () => {
+    const state = mount({ canCreate: true })
+    await nextTick()
+
+    const create = q('[data-testid="nk-contact-picker-create"]')
+    expect(create?.textContent?.trim()).toBe('Ny kunde')
+    expect(create?.closest('.nk-contact-picker__toolbar')).not.toBeNull()
+    expect(create?.previousElementSibling?.classList.contains('nk-contact-picker__views')).toBe(true)
+    // Med bare «Ny kontakt» å vise har dialogen ingen bunnlinje.
+    expect(q('.nk-sheet__actions')).toBeNull()
+
+    state.clearable = true
+    state.selectedId = 'c1'
+    await nextTick()
+    expect(q('.nk-sheet__actions')?.textContent).toContain('Fjern kunde')
+    expect(q('.nk-sheet__actions')?.textContent).not.toContain('Ny kunde')
+  })
+
+  it('på mobil er «Ny kontakt» bare pluss-ikonet, med navnet som skjermlesertekst', async () => {
+    // Bredden happy-dom gir, regnes som mobil (`xs`).
+    mount({ canCreate: true }, {}, { thresholds: { sm: 100000, md: 100001, lg: 100002, xl: 100003, xxl: 100004 } })
+    await nextTick()
+
+    const create = q('[data-testid="nk-contact-picker-create"]')
+    expect(create?.textContent?.trim()).toBe('')
+    expect(create?.getAttribute('aria-label')).toBe('Ny kunde')
+    expect(create?.getAttribute('title')).toBe('Ny kunde')
+    expect(create?.querySelector('.mdi-plus')).not.toBeNull()
+  })
+
   it('viser appens skjema i stedet for listen når en ny kontakt opprettes', async () => {
     mount({ creating: true, canCreate: true }, { create: () => h('form', { 'data-testid': 'ny-kontakt' }) })
     await nextTick()
@@ -194,7 +229,7 @@ describe('NkContactPickerDialog', () => {
     await nextTick()
 
     expect(q('.nk-empty-state__title')?.textContent).toBe('Ingen kontakter ennå')
-    // «Ny kontakt» står ett sted — nederst, der den alltid står.
+    // «Ny kontakt» står ett sted — i søkeraden, der den alltid står.
     expect(qa('button').filter((button) => button.textContent?.trim() === 'Ny kunde')).toHaveLength(1)
 
     state.search = 'hansen'

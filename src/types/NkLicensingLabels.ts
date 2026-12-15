@@ -110,6 +110,8 @@ export interface NkSubscriptionCardTexts {
 
 export interface NkPaymentMethod {
   id: string
+  /** Leverandørens type (card, klarna, link …). Uten type er det et kort. */
+  type?: string | null
   brand: string | null
   last4: string | null
   expMonth: number | null

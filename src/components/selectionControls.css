@@ -1,0 +1,56 @@
+/* Avkrysningsbokser og radioknapper i alle Vuetify-appene (SIGN-2238): luft
+   mellom boksen og teksten, boksen ved tittelen når valget har en beskrivelse,
+   og jevn avstand mellom valgene i en radiogruppe.
+
+   Stilen henger på Vuetifys egen oppbygning (`.v-checkbox-btn`, `.v-radio`,
+   `.v-radio-group`), ikke på en klasse som må huskes per bruk. Brytere
+   (`v-switch`) er urørt. Alle velgerne står i `:where()`, så reglene har ingen
+   vekt: de vinner over Vuetify (som ligger i et lag), og en hvilken som helst
+   klasse i en app vinner over dem. Appene har ingen egen kopi. */
+
+/* Ved boksen: den kompakte boksen har 2 px til teksten, og får én enhet til.
+   Større bokser har luften innebygd i feltet rundt boksen. */
+:where(.v-checkbox-btn, .v-radio):where(.v-selection-control--density-compact) > :where(.v-label, .v-selection-control__content) {
+  padding-inline-start: var(--nk-space-unit);
+}
+
+/* Boksen står ved første linje, også når teksten går over flere linjer eller
+   har en beskrivelse under. Raden kan brytes, så `align-content` kan holde en
+   rad med én linje midt i feltet sitt (høyden et skjemafelt har); teksten får
+   aldri mer enn plassen ved siden av boksen, så den brytes ikke ned under. */
+:where(.v-checkbox-btn, .v-radio):where(:not(.v-selection-control--inline)) {
+  align-content: center;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+:where(.v-checkbox-btn, .v-radio):where(:not(.v-selection-control--inline)) > :where(.v-label, .v-selection-control__content) {
+  max-width: calc(100% - var(--v-selection-control-size));
+}
+
+/* Første linje står midt på boksen, og teksten har like mye luft under som
+   over. Én linje fyller akkurat boksens høyde, så raden blir ikke høyere.
+   Høyden følger teksten (Vuetify setter 100 %, som ville strukket raden til
+   feltets høyde og låst boksen øverst i det), men er aldri lavere enn boksen:
+   én linje med mindre skrift står da midt på boksen, slik Vuetify alt
+   midtstiller innholdet i teksten. Linja med `em` er for nettlesere uten
+   enheten `lh`. */
+:where(.v-checkbox-btn, .v-radio):where(:not(.v-selection-control--inline)) > :where(.v-label) {
+  box-sizing: border-box;
+  height: auto;
+  min-height: var(--v-selection-control-size);
+  padding-block: max(0px, calc((var(--v-selection-control-size) - 1.5em) / 2));
+  padding-block: max(0px, calc((var(--v-selection-control-size) - 1lh) / 2));
+}
+
+/* Med Vuetifys egen `description` setter Vuetify luften over selv. */
+:where(.v-checkbox-btn, .v-radio):where(:not(.v-selection-control--inline)) > :where(.v-selection-control__content) {
+  padding-block-end: max(0px, calc((var(--v-selection-control-size) - 1lh) / 2));
+}
+
+/* Mellom radiovalg: halvannen enhet fra en tekst til den neste, likt enten
+   valget har én linje eller en beskrivelse under. Luften i selve raden trekkes
+   fra; radioknapper i standard størrelse har alt mer enn det. */
+:where(.v-radio-group .v-selection-control-group:not(.v-selection-control-group--inline) > .v-radio + .v-radio) {
+  margin-block-start: max(0px, calc(var(--nk-space-unit) * 1.5 - max(0px, var(--v-selection-control-size) - 1lh)));
+}
