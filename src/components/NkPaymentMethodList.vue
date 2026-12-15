@@ -3,7 +3,8 @@ import type { NkPaymentMethod, NkPaymentMethodListLabels } from '../types/NkLice
 
 /**
  * Kortlisten (SIGN-1790): lagrede betalingsmetoder med merke, siste fire
- * siffer, utløp og lommebok, standardmerket, og «Sett som standard»/«Fjern»
+ * siffer, utløp og lommebok — eller navnet på betalingsmåten når den ikke er
+ * et kort (Klarna, Link …, SIGN-2257) —, standardmerket, og «Sett som standard»/«Fjern»
  * for den som kan. Eieren bekrefter fjerning selv (NkConfirmDialog) og
  * kaller licensing. Lommeboknavnene er varemerker og oversettes aldri.
  */
@@ -22,10 +23,42 @@ const emit = defineEmits<{
 
 const WALLETS: Record<string, string> = { apple_pay: 'Apple Pay', google_pay: 'Google Pay' }
 
-const brandLabel = (method: NkPaymentMethod): string => {
-  const brand = method.brand ?? ''
+/**
+ * Betalingsmåter som ikke er kort. Navnene er varemerker og oversettes aldri;
+ * en type som ikke står her, vises med leverandørens eget navn på typen.
+ */
+const METHODS: Record<string, string> = {
+  bancontact: 'Bancontact',
+  blik: 'BLIK',
+  eps: 'EPS',
+  ideal: 'iDEAL',
+  klarna: 'Klarna',
+  link: 'Link',
+  mb_way: 'MB WAY',
+  mobilepay: 'MobilePay',
+  paypal: 'PayPal',
+  pix: 'Pix',
+  revolut_pay: 'Revolut Pay',
+  satispay: 'Satispay',
+  sepa_debit: 'SEPA',
+  swish: 'Swish',
+  twint: 'TWINT',
+  vipps: 'Vipps',
+}
 
-  return brand ? brand.charAt(0).toUpperCase() + brand.slice(1) : props.labels.card
+const capitalized = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1)
+
+/** Typen avgjør hva raden er — aldri om merket eller sifrene mangler. */
+const isCard = (method: NkPaymentMethod): boolean => !method.type || method.type === 'card'
+
+const brandLabel = (method: NkPaymentMethod): string => {
+  if (!isCard(method)) {
+    const type = method.type ?? ''
+
+    return METHODS[type] ?? capitalized(type.replace(/_/g, ' '))
+  }
+
+  return method.brand ? capitalized(method.brand) : props.labels.card
 }
 
 /** «Visa •••• 4242» — merket og de siste fire sifrene når de finnes. */
