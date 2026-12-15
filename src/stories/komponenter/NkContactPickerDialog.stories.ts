@@ -47,9 +47,9 @@ const leverandorer: NkContactPickerItem[] = [
 ]
 
 const ansatte: NkContactPickerItem[] = [
-  { id: 'a1', name: 'Tommy Riise', kind: 'person', secondary: 'Daglig leder', email: 'tommy@firma.example.no', phone: '+47 900 00 001' },
-  { id: 'a2', name: 'Hedvig Moe', kind: 'person', secondary: 'Prosjektleder', email: 'hedvig@firma.example.no' },
-  { id: 'a3', name: 'Christer Dahl', kind: 'person', secondary: 'Tømrer', phone: '+47 900 00 003' },
+  { id: 'a1', name: 'Sindre Aas', kind: 'person', secondary: 'Daglig leder', email: 'sindre@firma.example.no', phone: '+47 900 00 001' },
+  { id: 'a2', name: 'Marte Lien', kind: 'person', secondary: 'Prosjektleder', email: 'marte@firma.example.no' },
+  { id: 'a3', name: 'Eirik Dahl', kind: 'person', secondary: 'Tømrer', phone: '+47 900 00 003' },
 ]
 
 interface PickerStoryOptions {
@@ -164,6 +164,20 @@ export const Leverandor: Story = {
         items: leverandorer,
         canCreate: true,
         labels: { ...baseLabels, search: 'Søk i leverandører', create: 'Ny leverandør' },
+      }),
+    ),
+}
+
+// Underleverandør: den lengste «Ny …»-teksten, som skal få plass i søkeraden
+// ved siden av liste/kort-valget.
+export const Underleverandor: Story = {
+  render: () =>
+    h(
+      pickerStory({
+        title: 'Velg underleverandør',
+        items: kunder.filter((item) => item.tags?.includes('Underleverandør') || item.kind === 'company'),
+        canCreate: true,
+        labels: { ...baseLabels, search: 'Søk i underleverandører', create: 'Ny underleverandør' },
       }),
     ),
 }

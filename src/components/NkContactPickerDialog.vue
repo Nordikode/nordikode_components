@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
+import { useDisplay } from 'vuetify'
 import IdentityAvatar from './IdentityAvatar.vue'
 import NkEmptyState from './NkEmptyState.vue'
 import NkSheet from './NkSheet.vue'
@@ -18,6 +19,10 @@ import type { NkContactPickerFilter, NkContactPickerItem, NkContactPickerLabels,
  * side for side fra serveren), tekstene (`labels`), hvilken visning brukeren
  * har valgt (`v-model:view`, lagret per bruker) og «Ny kontakt»-skjemaet
  * (`#create`, vist i stedet for listen når `creating` er sann).
+ *
+ * «Ny kontakt» står i søkeraden, til høyre for liste/kort-valget (SIGN-2232):
+ * finnes ikke kontakten brukeren søker etter, er knappen der blikket alt er.
+ * På mobil er den bare et pluss, så søkefeltet beholder plassen.
  */
 interface Props {
   /** v-model: åpen/lukket. */
@@ -94,6 +99,10 @@ const VIEW_ICONS: Record<NkContactPickerView, string> = {
 
 const viewLabel = (view: NkContactPickerView): string => (view === 'list' ? props.labels.viewList : props.labels.viewCards)
 
+// Under `xs` (mobil) er «Ny kontakt» bare pluss-ikonet; navnet står i
+// `aria-label` og verktøytipset. Fra nettbrett og opp får teksten plass.
+const { xs } = useDisplay()
+
 const searchField = ref<{ focus: () => void } | null>(null)
 
 // Søkefeltet har fokus når velgeren åpnes og når «Ny kontakt» lukkes, så
@@ -111,7 +120,7 @@ watch(
 const showClear = computed(() => !props.multiple && props.clearable && Boolean(props.selectedId) && Boolean(props.labels.clear))
 const showCreate = computed(() => props.canCreate && Boolean(props.labels.create))
 const showDone = computed(() => props.multiple && Boolean(props.labels.done))
-const hasFooter = computed(() => !props.creating && (showClear.value || showCreate.value || showDone.value))
+const hasFooter = computed(() => !props.creating && (showClear.value || showDone.value))
 
 const chosen = computed(() => new Set(props.multiple ? props.selectedIds : props.selectedId ? [props.selectedId] : []))
 const isChosen = (id: string): boolean => chosen.value.has(id)
@@ -207,6 +216,20 @@ const details = (item: NkContactPickerItem): { icon: string; text: string }[] =>
             <v-icon aria-hidden="true" :icon="VIEW_ICONS[option]" size="18" />
           </button>
         </div>
+        <v-btn
+          v-if="showCreate"
+          :aria-label="xs ? labels.create : undefined"
+          class="nk-contact-picker__create"
+          :class="{ 'nk-contact-picker__create--icon': xs }"
+          data-testid="nk-contact-picker-create"
+          :prepend-icon="xs ? undefined : 'mdi-plus'"
+          :title="xs ? labels.create : undefined"
+          variant="tonal"
+          @click="emit('create')"
+        >
+          <v-icon v-if="xs" aria-hidden="true" icon="mdi-plus" />
+          <template v-else>{{ labels.create }}</template>
+        </v-btn>
       </div>
 
       <div v-if="filters.length > 0" :aria-label="labels.filters" class="nk-contact-picker__filters" role="group">
@@ -299,9 +322,6 @@ const details = (item: NkContactPickerItem): { icon: string; text: string }[] =>
     </template>
 
     <template v-if="hasFooter" #actions>
-      <v-btn v-if="showCreate" class="me-auto" prepend-icon="mdi-plus" variant="tonal" @click="emit('create')">
-        {{ labels.create }}
-      </v-btn>
       <v-btn v-if="showClear" variant="text" @click="emit('clear')">{{ labels.clear }}</v-btn>
       <v-btn v-if="showDone" data-testid="nk-contact-picker-done" @click="emit('confirm')">{{ labels.done }}</v-btn>
     </template>
@@ -311,7 +331,7 @@ const details = (item: NkContactPickerItem): { icon: string; text: string }[] =>
 <style scoped>
 /* Søkeraden står fast øverst mens listen ruller under: den dekker sheetets
    luft over seg (negativ top = kroppens padding), så ingenting skinner
-   gjennom over feltet. */
+   gjennom over feltet. Raden er søk, liste/kort-valget og «Ny kontakt». */
 .nk-contact-picker__toolbar {
   align-items: center;
   background: var(--nk-surface);
@@ -335,6 +355,21 @@ const details = (item: NkContactPickerItem): { icon: string; text: string }[] =>
   display: inline-flex;
   flex-shrink: 0;
   overflow: hidden;
+}
+
+/* Like høy som liste/kort-valget: knappene der er 5 enheter, pluss rammen
+   rundt valget (1 px over og under). */
+.nk-contact-picker__create {
+  flex-shrink: 0;
+  height: calc(var(--nk-space-unit) * 5 + 2px);
+  white-space: nowrap;
+}
+
+/* Bare pluss-ikonet på mobil: kvadratisk. */
+.nk-contact-picker__create--icon {
+  min-width: 0;
+  padding: 0;
+  width: calc(var(--nk-space-unit) * 5 + 2px);
 }
 
 .nk-contact-picker__view {
