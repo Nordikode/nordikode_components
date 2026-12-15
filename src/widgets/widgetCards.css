@@ -1,0 +1,357 @@
+/* Widgetkortet (SIGN-2186): kortet rundt en widget, med tittel, nøkkeltall,
+   tallfliser, rader og faner. Kopiert verdi for verdi fra Signs dashbord
+   (SIGN-842/1631/1850/1903), så Proof ser ut som Sign.
+   Brukes med `NkWidgetCard` eller klassene direkte. Navnene har `nk-widget-`
+   foran, så de aldri treffer appenes egne klasser. */
+
+/* --- Kortet ----------------------------------------------------------------- */
+/* Kortet er en kolonne som fyller flisen (SIGN-1903): radene i rutenettet
+   bestemmer høyden, og det som hører nederst (lenken til hele lista) står nederst.
+   Hjørnene er v-cardens egne, som på Signs dashbord. */
+.nk-widget-card {
+  background: var(--nk-surface);
+  border-color: var(--nk-surface-border);
+  display: flex;
+  flex-direction: column;
+  padding: var(--nk-pad-card);
+}
+
+.nk-widget-card__head {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px var(--nk-gap-inline);
+  margin-bottom: calc(var(--nk-space-unit) * 1.75);
+}
+
+.nk-widget-card__head .nk-widget-card__title {
+  margin: 0;
+}
+
+/* Det som står til høyre i hodet: en knapp («Ny …») eller en lenke. */
+.nk-widget-card__actions {
+  align-items: center;
+  align-self: center;
+  display: inline-flex;
+  gap: var(--nk-gap-inline);
+  margin-left: auto;
+}
+
+.nk-widget-card__title {
+  color: var(--nk-text-title);
+  font-size: 1.02rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 0 0 calc(var(--nk-space-unit) * 1.75);
+}
+
+.nk-widget-card__subtitle {
+  color: var(--nk-text-secondary);
+  font-size: 0.8rem;
+}
+
+.nk-widget-card__lead {
+  color: var(--nk-text-secondary);
+  font-size: 0.85rem;
+  margin: calc(var(--nk-space-unit) * -1) 0 calc(var(--nk-space-unit) * 0.5);
+}
+
+.nk-widget-card__empty {
+  color: var(--nk-text-secondary);
+  font-size: 0.86rem;
+  margin: 0;
+}
+
+/* --- Antall ----------------------------------------------------------------- */
+/* Antallet i en fane eller ved en tittel. Det dempede blå sier at noe venter på deg. */
+.nk-widget-count {
+  background: var(--nk-surface-soft);
+  border: 1px solid var(--nk-surface-border);
+  border-radius: var(--nk-radius-pill);
+  color: var(--nk-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 1px 8px;
+}
+
+/* --- Faner ------------------------------------------------------------------ */
+.nk-widget-tabs {
+  border-bottom: 1px solid var(--nk-surface-border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 calc(var(--nk-space-unit) * 2.5);
+  margin-bottom: calc(var(--nk-space-unit) * 1);
+}
+
+.nk-widget-tab {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--nk-text-secondary);
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 2px;
+}
+
+.nk-widget-tab--active {
+  border-bottom-color: rgb(var(--v-theme-primary));
+  color: var(--nk-text-title);
+}
+
+.nk-widget-tab:focus-visible {
+  outline: 2px solid rgb(var(--v-theme-primary));
+  outline-offset: 2px;
+}
+
+.nk-widget-tab--active .nk-widget-count,
+.nk-widget-count--urgent {
+  background: var(--nk-action-primary-soft);
+  border-color: transparent;
+  color: var(--nk-on-action-primary-soft);
+}
+
+/* Lenken nederst i kortet («Åpne alle →»). */
+.nk-widget-more {
+  align-items: center;
+  align-self: center;
+  background: transparent;
+  border: 0;
+  color: rgb(var(--v-theme-primary));
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  gap: 6px;
+  margin-top: auto;
+  min-height: 36px;
+  padding: calc(var(--nk-space-unit) * 1.5) 0 0;
+}
+
+.nk-widget-more:focus-visible {
+  outline: 2px solid rgb(var(--v-theme-primary));
+  outline-offset: 2px;
+}
+
+/* --- Tallfliser ------------------------------------------------------------- */
+.nk-widget-metric {
+  align-items: flex-start;
+  background: var(--nk-surface);
+  border: 1px solid var(--nk-surface-border);
+  border-radius: var(--nk-radius-md);
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  font: inherit;
+  gap: 4px;
+  padding: calc(var(--nk-space-unit) * 1.5) calc(var(--nk-space-unit) * 1.75);
+  position: relative;
+  text-align: left;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.nk-widget-metric--linked {
+  cursor: pointer;
+}
+
+.nk-widget-metric--linked:hover {
+  background: var(--nk-surface-soft);
+  border-color: var(--nk-text-secondary);
+}
+
+.nk-widget-metric:focus-visible {
+  outline: 2px solid rgb(var(--v-theme-primary));
+  outline-offset: 2px;
+}
+
+.nk-widget-metric__label {
+  color: var(--nk-text-secondary);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.nk-widget-metric__value {
+  color: var(--nk-text-title);
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.nk-widget-metric--positive .nk-widget-metric__value {
+  color: rgb(var(--v-theme-success));
+}
+
+.nk-widget-metric--negative .nk-widget-metric__value {
+  color: rgb(var(--v-theme-error));
+}
+
+.nk-widget-metric__hint {
+  color: var(--nk-text-secondary);
+  font-size: 0.78rem;
+  margin-top: auto;
+}
+
+/* --- Rader ------------------------------------------------------------------ */
+.nk-widget-row {
+  align-items: center;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--nk-surface-border);
+  border-radius: var(--nk-radius-sm);
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  gap: var(--nk-gap-inline);
+  padding: 10px 8px;
+  text-align: left;
+  text-decoration: none;
+  transition: background-color 120ms ease;
+  width: 100%;
+}
+
+.nk-widget-row:last-of-type {
+  border-bottom: 0;
+}
+
+.nk-widget-row:hover {
+  background: var(--nk-surface-soft);
+}
+
+.nk-widget-row:focus-visible {
+  outline: 2px solid rgb(var(--v-theme-primary));
+  outline-offset: -2px;
+}
+
+.nk-widget-row__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.nk-widget-row__title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nk-widget-row__reason {
+  color: var(--nk-text-secondary);
+  font-size: 0.82rem;
+}
+
+.nk-widget-row__arrow {
+  color: var(--nk-text-secondary);
+  flex-shrink: 0;
+}
+
+/* «Vis 3 til» under en lang liste. */
+.nk-widget-overflow {
+  background: none;
+  border: 0;
+  color: rgb(var(--v-theme-primary));
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 8px 4px 0;
+}
+
+/* --- Liten widget ----------------------------------------------------------- */
+/* Liten widget: tittel, ett nøkkeltall og én forklarende linje — aldri en
+   presset utgave av det store innholdet. Kortet er lavere og tettere. */
+.nk-widget-card--small {
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--nk-space-unit) * 1.5) var(--nk-pad-card);
+}
+
+.nk-widget-card--small .nk-widget-card__head,
+.nk-widget-card--small .nk-widget-card__title {
+  margin-bottom: calc(var(--nk-space-unit) * 0.75);
+}
+
+.nk-widget-card--small .nk-widget-card__title {
+  font-size: 0.92rem;
+  line-height: 1.25;
+}
+
+/* --- Nøkkeltall ------------------------------------------------------------- */
+.nk-widget-figure {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  justify-content: flex-end;
+  margin-top: auto;
+}
+
+.nk-widget-figure--button {
+  background: none;
+  border: 0;
+  border-radius: var(--nk-radius-sm);
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+  text-align: left;
+  text-decoration: none;
+  width: 100%;
+}
+
+.nk-widget-figure--button:hover .nk-widget-figure__value {
+  color: rgb(var(--v-theme-primary));
+}
+
+.nk-widget-figure--button:focus-visible {
+  outline: 2px solid rgb(var(--v-theme-primary));
+  outline-offset: 2px;
+}
+
+.nk-widget-figure__value {
+  color: var(--nk-text-title);
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Et nøkkeltall med ord i («3 medlemmer») er litt mindre, så det står på én linje. */
+.nk-widget-figure__value--text {
+  font-size: 1.2rem;
+}
+
+.nk-widget-figure__value--urgent {
+  color: var(--nk-on-action-primary-soft);
+}
+
+.nk-widget-figure__hint {
+  color: var(--nk-text-secondary);
+  font-size: 0.82rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nk-widget-metric,
+  .nk-widget-row {
+    transition: none;
+  }
+}

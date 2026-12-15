@@ -148,6 +148,10 @@ export { niceStep, niceTicks } from './web/lineChartScale'
 // Widgetrammeverket (SIGN-1850, delt i SIGN-1873): flater satt sammen av widgeter
 // brukeren plasserer, gir størrelse og skjuler. Lagring og tekster er appens.
 import './widgets/widgets.css'
+// Widgetkortet (SIGN-2186): kortet rundt hver widget, felles for Sign og Proof.
+import './widgets/widgetCards.css'
+export { default as NkWidgetCard } from './widgets/NkWidgetCard.vue'
+export { nkIconCustomize } from './widgets/icons'
 export { useWidgetLayout } from './widgets/useWidgetLayout'
 export type { GridTile } from './widgets/gridLayout'
 export type { GridGeometry, PlacedWidget, UseWidgetLayoutOptions, WidgetLayoutController, WidgetZoneDefinition } from './widgets/useWidgetLayout'
