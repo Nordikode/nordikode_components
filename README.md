@@ -175,6 +175,15 @@ flatene bruker `AppHeader` med de delte menyene.
   brikker, «Tilbakestill» (bekreftes) og «Ferdig»; `title` overstyrer `labels.editTitle`
 - `NkWidgetTools` — verktøyene på hver flis i redigeringsmodus (dra-håndtak med
   piltaster, neste størrelse, skjul); rutenettet og kolonnen tegner den selv
+- `NkWidgetCard` — kortet rundt en widget (SIGN-2186), kopiert verdi for verdi fra
+  dashbordet i Sign og brukt på Oversikt i Proof: tittel (`title`/`#title`), antall (`#badge`), knapp i hodet
+  (`#actions`) og `size="small"` for det lave kortet med ett nøkkeltall. Innholdet bygges
+  med klassene i `widgetCards.css`: `nk-widget-figure` (nøkkeltall), `nk-widget-metric`
+  (tallflis), `nk-widget-row` (rad med tittel, forklaring og pil), `nk-widget-tabs`
+  (faner), `nk-widget-count` (antall) og `nk-widget-more`/`nk-widget-overflow` (lenkene
+  nederst)
+- `nkIconCustomize` — ikonet for «Tilpass» på en widgetflate (SIGN-1940): tre fliser i omriss,
+  en SVG-sti brukt som vanlig ikon (`:prepend-icon="nkIconCustomize"`)
 - `NkLineChart` — det delte linjediagrammet (SIGN-1873), også fra `./web`: én eller noen
   få tidsserier som SVG med tokens, trådkors og tooltip for alle seriene (peker og
   piltaster), siste verdi merket direkte, og «Vis som tabell» som tilgjengelig tvilling;
