@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
 import { backofficeTheme } from '../src/tokens/products/backoffice'
+import { proofTheme } from '../src/tokens/products/proof'
 import { sketchTheme } from '../src/tokens/products/sketch'
 import { timeTheme } from '../src/tokens/products/time'
 import type { NkProductTheme, NkScheme } from '../src/tokens/types'
 
-// Fargeparene i Time, backoffice og Sketch skal holde WCAG 2.1 AA for tekst
+// Fargeparene i Time, backoffice, Sketch og Proof skal holde WCAG 2.1 AA for tekst
 // (4,5:1) i lys og mørk modus. Statusfargene brukes både som tekst og som fyll med
 // etikett, og de målte under kravet til SIGN-1158 og SIGN-1198. Testen regner
 // kontrasten fra token-verdiene, så en ny verdi som ikke holder stopper i CI
@@ -92,7 +93,7 @@ function timePairs(scheme: NkScheme): Pair[] {
 }
 
 /**
- * Sketch (SIGN-2039) eier handling, lenke, rail og tittel — resten arves fra
+ * Sketch (SIGN-2039) og Proof (SIGN-2089) eier handling, lenke, rail og tittel — resten arves fra
  * Sign. Lenken står på kort, side og valgt rad; railen bærer ikoner (3:1).
  */
 function sketchPairs(scheme: NkScheme): Pair[] {
@@ -115,9 +116,10 @@ const themes: Array<{ theme: NkProductTheme; extra: (scheme: NkScheme) => Pair[]
   { theme: timeTheme, extra: timePairs },
   { theme: backofficeTheme, extra: () => [] },
   { theme: sketchTheme, extra: sketchPairs },
+  { theme: proofTheme, extra: sketchPairs },
 ]
 
-describe('kontrast i Time, backoffice og Sketch (WCAG AA, 4,5:1)', () => {
+describe('kontrast i Time, backoffice, Sketch og Proof (WCAG AA, 4,5:1)', () => {
   it('regner kontrast etter WCAG 2.1', () => {
     expect(contrast('#000000', '#ffffff')).toBeCloseTo(21, 5)
     expect(contrast('#767676', '#ffffff')).toBeCloseTo(4.54, 2)
