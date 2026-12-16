@@ -25,6 +25,7 @@ export type WebAppIconName =
   | 'sign'
   | 'time'
   | 'sketch'
+  | 'plan'
   | 'website'
   | 'account'
   | 'backoffice'

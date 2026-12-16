@@ -8,7 +8,7 @@ import { nkProductThemes } from '../src/tokens'
 
 describe('appikonene', () => {
   it('har en egen tegning for hver produktapp', () => {
-    for (const key of ['sign', 'time', 'sketch']) {
+    for (const key of ['sign', 'time', 'sketch', 'plan']) {
       expect(webAppIconFor(key), key).not.toBe(webAppFallbackIcon)
       expect(webAppIconFor(key).length, key).toBeGreaterThan(0)
     }
@@ -29,6 +29,11 @@ describe('produkttemaene', () => {
   it('har Sketch registrert med eget Vuetify-temanavn', () => {
     expect(nkProductThemes.sketch.product).toBe('sketch')
     expect(nkProductThemes.sketch.vuetifyThemeName).toBe('NordikodeSketch')
+  })
+
+  it('har Plan registrert med eget Vuetify-temanavn', () => {
+    expect(nkProductThemes.plan.product).toBe('plan')
+    expect(nkProductThemes.plan.vuetifyThemeName).toBe('NordikodePlan')
   })
 
   it('gir hvert produkt en handlingsfarge ingen andre har', () => {

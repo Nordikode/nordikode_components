@@ -158,6 +158,32 @@ regner parene på nytt fra token-verdiene.
 | Rail-ikon (grafikk, krav 3:1) | `railIcon` / `surfaceRail` | krem 80 % på `#0e6b70` — **4,2:1** | som lys |
 | Aktivt rail-ikon (grafikk, krav 3:1) | `onFrame` / `frame` | `#f6f2ea` på `#3e898d` — **3,6:1** | som lys |
 
+### Plan (gold, SIGN-2117)
+
+Nordikode Plan bruker `planTheme` (`src/tokens/products/plan.ts`): samme
+nøytraler, status- og markeringsfarger som Sign, men handling, lenke og rail er
+gold i stedet for berry, og tittelen er tar. Gold (`#cca427`) måler 2,3:1 mot
+hvitt, så alt som står på gold er tar: railen er gold med tar ikoner i begge
+moduser, og handlingen i mørk modus er gold med tar-etikett. I lys modus er
+handling og lenke dark gold (`#7a6217`, gold mørknet 40 %) med hvit etikett.
+Gold er også «venter på noen»-fargen: status bæres av brikker med tekst og
+ikon, aldri av fargen alene. Fargene venter på UX sitt vedtak;
+`tests/themeContrast.test.ts` regner parene på nytt fra token-verdiene.
+
+| Par | Tokens | Lys | Mørk |
+| --- | --- | --- | --- |
+| Primærknapp | `onPrimary` / `primary` | `#ffffff` på `#7a6217` — **5,9:1** | `#0d1c26` på `#cca427` — **7,4:1** |
+| Primærknapp hover | `onPrimary` / `primaryHover` | `#ffffff` på `#685314` — **7,4:1** | `#0d1c26` på `#d9bb5d` — **9,3:1** |
+| Primærknapp press | `onPrimary` / `primaryPress` | `#ffffff` på `#584711` — **9,0:1** | `#0d1c26` på `#b89423` — **6,0:1** |
+| Lenke på kort | `link` / `surface` | `#7a6217` på `#ffffff` — **5,9:1** | `#cca427` på `#0e1216` — **8,0:1** |
+| Lenke på side | `link` / `page` | `#7a6217` på `#f3f3f5` — **5,3:1** | `#cca427` på `#050708` — **8,6:1** |
+| Lenke på valgt rad | `link` / `surfaceSoftAccent` | `#7a6217` på `#e6eef6` — **5,0:1** | `#cca427` på `#1a222b` — **6,8:1** |
+| Tekst på myk handlingsflate | `onPrimarySoft` / `primarySoft` | `#5c4a11` på `#eae6da` — **6,9:1** | `#dfc056` på `#332a10` — **8,0:1** |
+| Tittel (tar) på kort | `textTitle` / `surface` | `#0d1c26` på `#ffffff` — **17,3:1** | `#f0e4be` på `#0e1216` — **14,8:1** |
+| Lenke på panel | `onSurfacePanelLink` / `surfacePanel` | `#e6d293` på `#3d4951` — **6,2:1** | som lys |
+| Rail-ikon (grafikk, krav 3:1) | `railIcon` / `surfaceRail` | tar 80 % på `#cca427` — **5,2:1** | som lys |
+| Aktivt rail-ikon (grafikk, krav 3:1) | `onFrame` / `frame` | `#0d1c26` på `#e0c87d` — **10,5:1** | som lys |
+
 ### Time og backoffice (felles statuspalett, SIGN-1158 og SIGN-1198)
 
 Time og backoffice har ikke adoptert Sign-paletten; de bruker den felles
