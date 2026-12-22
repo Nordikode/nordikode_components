@@ -101,6 +101,8 @@ export const signTheme: NkProductTheme = {
     onInflightSoft: '#7c5322', // 5,5:1
     mutedSoft: '#efeaf0', // mauve 30 %
     onMutedSoft: '#0d1c26', // tar — 15:1
+    prefillSoft: '#fbf3f6', // berry 6 % over hvit (laben «Nytt prosjekt», vedtak 21.12.2026)
+    onPrefillSoft: '#0d1c26', // 15.9:1 på prefillSoft
     warningSoft: '#eee0b6', // gold 34 %
     onWarningSoft: '#504c26', // avledet: gold 35 % mot tar — 6,7:1
     errorSoft: '#f8e2de', // feil-100 beholdt
@@ -176,6 +178,8 @@ export const signTheme: NkProductTheme = {
     onInflightSoft: '#dfb073',
     mutedSoft: '#2a2430', // mauve dyp
     onMutedSoft: '#e6e9ee',
+    prefillSoft: '#231c23', // avledet: light berry 10 % over kortflaten
+    onPrefillSoft: '#e6e9ee', // 13.7:1 på prefillSoft
     warningSoft: '#332a10', // gold dyp
     onWarningSoft: '#dfc056',
     errorSoft: '#3a1c17', // beholdt

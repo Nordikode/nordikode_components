@@ -64,8 +64,7 @@
     "notes": "Notes",
     "contactPersons": "Contact persons",
     "personRole": "Role",
-    "addContactPerson": "Add contact person",
-    "personChannelHint": "A person needs an e-mail address or a phone number."
+    "addContactPerson": "Add contact person"
   },
   "phone": {
     "countryLabel": "Country",
@@ -175,6 +174,16 @@
       "vendor": "Remove supplier",
       "subcontractor": "Remove subcontractor",
       "contact": "Remove contact"
+    }
+  },
+  "suggest": {
+    "inRegister": "In the register",
+    "typedName": "“{name}”",
+    "addAsNewFor": {
+      "customer": "Add as new customer",
+      "vendor": "Add as new supplier",
+      "subcontractor": "Add as new subcontractor",
+      "contact": "Add as new contact"
     }
   },
   "common": {

@@ -66,6 +66,8 @@ export const timeTheme: NkProductTheme = {
     onInflightSoft: '#7c5322', // avledet: 5,5:1 på inflightSoft
     mutedSoft: '#faf6f0', // avledet: = surfaceSoft til produktet adopterer ny palett
     onMutedSoft: '#2c2418', // avledet
+    prefillSoft: '#faf5f0', // avledet: handlingsfargen 6 % over hvit
+    onPrefillSoft: '#2c2418', // 14.1:1 på prefillSoft
     warningSoft: '#f9f3e6',
     onWarningSoft: '#795c1c', // avledet: = warning — 5,7:1 på warningSoft
     errorSoft: '#f7eaea',
@@ -131,6 +133,8 @@ export const timeTheme: NkProductTheme = {
     onInflightSoft: '#dfb073', // avledet: 7,4:1 på inflightSoft
     mutedSoft: '#2a2219', // avledet: = surfaceSoft til produktet adopterer ny palett
     onMutedSoft: '#f1e9dd', // avledet
+    prefillSoft: '#36291a', // avledet: handlingsfargen 10 % over kortflaten
+    onPrefillSoft: '#f1e9dd', // 11.7:1 på prefillSoft
     warningSoft: '#392e1e',
     onWarningSoft: '#d9ad55',
     errorSoft: '#392822',

@@ -96,6 +96,9 @@ export interface NkScheme {
   /** Dempet flate (mauve-tint i Sign): kategorier, tagger, utkast. */
   mutedSoft: string
   onMutedSoft: string
+  /** Fylt inn av produktet (svak berry i Sign, SIGN-2291): et felt eller en flate som holder det Sign leste ut av filene, til personen endrer det. Aldri knapp, aldri status. */
+  prefillSoft: string
+  onPrefillSoft: string
   warningSoft: string
   onWarningSoft: string
   errorSoft: string

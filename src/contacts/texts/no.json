@@ -64,8 +64,7 @@
     "notes": "Notater",
     "contactPersons": "Kontaktpersoner",
     "personRole": "Rolle",
-    "addContactPerson": "Legg til kontaktperson",
-    "personChannelHint": "En person trenger e-post eller telefon."
+    "addContactPerson": "Legg til kontaktperson"
   },
   "phone": {
     "countryLabel": "Land",
@@ -175,6 +174,16 @@
       "vendor": "Fjern leverandør",
       "subcontractor": "Fjern underleverandør",
       "contact": "Fjern kontakt"
+    }
+  },
+  "suggest": {
+    "inRegister": "I registeret",
+    "typedName": "«{name}»",
+    "addAsNewFor": {
+      "customer": "Legg til som ny kunde",
+      "vendor": "Legg til som ny leverandør",
+      "subcontractor": "Legg til som ny underleverandør",
+      "contact": "Legg til som ny kontakt"
     }
   },
   "common": {

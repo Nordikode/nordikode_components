@@ -188,6 +188,33 @@ export interface ContactQuickCreateState {
   orgNumber: string
   roles: ContactRole[]
 }
+/** One row in the list under `ContactSuggestField` (SIGN-2291). */
+export interface ContactSuggestItem {
+  /** Unique within its group. */
+  key: string
+  name: string
+  kind?: ContactKind | null
+  /** The quiet line under the name: phone, e-mail, place. */
+  subline?: string | null
+}
+
+/** The rows under `ContactSuggestField` that stand under one heading. */
+export interface ContactSuggestGroup {
+  key: string
+  /** The heading over the rows; without one the rows stand alone. */
+  title?: string | null
+  items: ContactSuggestItem[]
+}
+
+/** What `ContactSuggestField` shows when a contact is chosen. */
+export interface ContactSuggestChoice {
+  name: string
+  kind: ContactKind
+  subline?: string | null
+  /** Not in the register yet: the owner creates it when the form is saved. */
+  isNew?: boolean
+}
+
 /**
  * Person or company for a new contact: what was said, else a company when it
  * has an organisation number or starts as a subcontractor or supplier, else a
@@ -267,7 +294,6 @@ export interface ContactTexts {
     contactPersons: string
     personRole: string
     addContactPerson: string
-    personChannelHint: string
   }
   phone: {
     countryLabel: string
@@ -355,6 +381,18 @@ export interface ContactTexts {
     titleFor: Record<'customer' | 'vendor' | 'subcontractor' | 'contact', string>
     createFor: Record<'customer' | 'vendor' | 'subcontractor' | 'contact', string>
     clearFor: Record<'customer' | 'vendor' | 'subcontractor' | 'contact', string>
+  }
+  suggest: {
+    /** The heading over hits from the register in `ContactSuggestField`. */
+    inRegister: string
+    /** The name the person typed, in the language's own quote marks (`{name}`). */
+    typedName: string
+    addAsNewFor: {
+      customer: string
+      vendor: string
+      subcontractor: string
+      contact: string
+    }
   }
   common: {
     delete: string
@@ -700,6 +738,59 @@ declare const ContactPickerFieldBase: import("vue").DefineComponent<ContactPicke
   preferRole: ContactRole | null
 }, {}, {}, {}, string, import("vue").ComponentProvideOptions, false, {}, any>
 export declare const ContactPickerField: ContactsWithSlots<typeof ContactPickerFieldBase, ContactPickerFieldSlots>
+
+type ContactSuggestFieldProps = {
+  /** The user's language. */
+  locale?: string | null
+  /** The field's label, also over the chosen contact. */
+  label: string
+  /** The field's name. Required: the browser's own suggestions can only be stopped on a field with a name. */
+  name: string
+  /** The role the context is about: gives the texts («Add as new customer»). */
+  preferRole?: ContactRole | null
+  /** The text in the field. */
+  search?: string
+  /** The rows under the field, heading by heading. Empty groups are not shown. */
+  groups?: ContactSuggestGroup[]
+  /** What is chosen; null shows the field. */
+  chosen?: ContactSuggestChoice | null
+  /** The owner can create a contact: a typed name gets the row «Add as new …». */
+  allowCreate?: boolean
+  /** The owner is searching. */
+  loading?: boolean
+  /** The product filled the choice in itself: the surface says so until the person changes it. */
+  prefilled?: boolean
+  disabled?: boolean
+  errorMessages?: string | string[]
+}
+export declare const ContactSuggestField: import("vue").DefineComponent<ContactSuggestFieldProps, {
+  focus: () => void | undefined
+}, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {
+  "update:search": (value: string) => any
+  pick: (item: ContactSuggestItem) => any
+  create: (name: string) => any
+  commit: (name: string) => any
+  clear: () => any
+  "update:kind": (kind: ContactKind) => any
+}, string, import("vue").PublicProps, Readonly<ContactSuggestFieldProps> & Readonly<{
+  "onUpdate:search"?: ((value: string) => any) | undefined
+  onPick?: ((item: ContactSuggestItem) => any) | undefined
+  onCreate?: ((name: string) => any) | undefined
+  onCommit?: ((name: string) => any) | undefined
+  onClear?: (() => any) | undefined
+  "onUpdate:kind"?: ((kind: ContactKind) => any) | undefined
+}>, {
+  search: string
+  disabled: boolean
+  loading: boolean
+  locale: string | null
+  preferRole: ContactRole | null
+  groups: ContactSuggestGroup[]
+  chosen: ContactSuggestChoice | null
+  allowCreate: boolean
+  prefilled: boolean
+  errorMessages: string | string[]
+}, {}, {}, {}, string, import("vue").ComponentProvideOptions, false, {}, any>
 
 
 // Only what is exported above is part of the entry.

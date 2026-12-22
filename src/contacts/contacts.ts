@@ -324,6 +324,33 @@ export interface ContactQuickCreateState {
   roles: ContactRole[]
 }
 
+/** One row in the list under `ContactSuggestField` (SIGN-2291). */
+export interface ContactSuggestItem {
+  /** Unique within its group. */
+  key: string
+  name: string
+  kind?: ContactKind | null
+  /** The quiet line under the name: phone, e-mail, place. */
+  subline?: string | null
+}
+
+/** The rows under `ContactSuggestField` that stand under one heading. */
+export interface ContactSuggestGroup {
+  key: string
+  /** The heading over the rows; without one the rows stand alone. */
+  title?: string | null
+  items: ContactSuggestItem[]
+}
+
+/** What `ContactSuggestField` shows when a contact is chosen. */
+export interface ContactSuggestChoice {
+  name: string
+  kind: ContactKind
+  subline?: string | null
+  /** Not in the register yet: the owner creates it when the form is saved. */
+  isNew?: boolean
+}
+
 /**
  * Person or company for a new contact: what was said, else a company when it
  * has an organisation number or starts as a subcontractor or supplier, else a

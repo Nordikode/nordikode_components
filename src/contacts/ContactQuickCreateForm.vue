@@ -165,14 +165,9 @@ const emailValid = computed(() => {
   return trimmed === '' || /.+@.+\..+/.test(trimmed)
 })
 
-// A name is always required; a person needs an e-mail or a phone number (the register's rule).
-const valid = computed(
-  () =>
-    name.value.trim() !== '' &&
-    phoneValid.value &&
-    emailValid.value &&
-    (kind.value === 'company' || phone.value.trim() !== '' || email.value.trim() !== ''),
-)
+// A name is always required. E-mail and phone are optional for a person too
+// (SIGN-2291): a customer can be saved with only a name and get the rest later.
+const valid = computed(() => name.value.trim() !== '' && phoneValid.value && emailValid.value)
 
 const nullable = (value: string): string | null => {
   const normalized = value.trim()
@@ -304,8 +299,6 @@ defineExpose({ reset: resetForm, input, valid })
       :label="texts.quickCreate.orgNumber"
       variant="outlined"
     />
-
-    <p v-if="kind === 'person'" class="quick-create-hint">{{ texts.fields.personChannelHint }}</p>
 
     <div class="quick-create-roles" role="group" :aria-label="texts.roles.formLabel">
       <span class="quick-create-roles-label">{{ texts.roles.formLabel }}</span>

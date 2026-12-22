@@ -64,8 +64,7 @@
     "notes": "Notes",
     "contactPersons": "Personnes de contact",
     "personRole": "Rôle",
-    "addContactPerson": "Ajouter une personne de contact",
-    "personChannelHint": "Une personne doit avoir un e-mail ou un téléphone."
+    "addContactPerson": "Ajouter une personne de contact"
   },
   "phone": {
     "countryLabel": "Pays",
@@ -175,6 +174,16 @@
       "vendor": "Retirer le fournisseur",
       "subcontractor": "Retirer le sous-traitant",
       "contact": "Retirer le contact"
+    }
+  },
+  "suggest": {
+    "inRegister": "Dans le registre",
+    "typedName": "« {name} »",
+    "addAsNewFor": {
+      "customer": "Ajouter comme nouveau client",
+      "vendor": "Ajouter comme nouveau fournisseur",
+      "subcontractor": "Ajouter comme nouveau sous-traitant",
+      "contact": "Ajouter comme nouveau contact"
     }
   },
   "common": {

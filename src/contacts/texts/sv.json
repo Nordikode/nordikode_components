@@ -64,8 +64,7 @@
     "notes": "Anteckningar",
     "contactPersons": "Kontaktpersoner",
     "personRole": "Roll",
-    "addContactPerson": "Lägg till kontaktperson",
-    "personChannelHint": "En person behöver e-post eller telefon."
+    "addContactPerson": "Lägg till kontaktperson"
   },
   "phone": {
     "countryLabel": "Land",
@@ -175,6 +174,16 @@
       "vendor": "Ta bort leverantör",
       "subcontractor": "Ta bort underleverantör",
       "contact": "Ta bort kontakt"
+    }
+  },
+  "suggest": {
+    "inRegister": "I registret",
+    "typedName": "”{name}”",
+    "addAsNewFor": {
+      "customer": "Lägg till som ny kund",
+      "vendor": "Lägg till som ny leverantör",
+      "subcontractor": "Lägg till som ny underleverantör",
+      "contact": "Lägg till som ny kontakt"
     }
   },
   "common": {

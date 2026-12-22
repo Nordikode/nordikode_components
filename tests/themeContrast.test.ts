@@ -70,6 +70,8 @@ function sharedPairs(scheme: NkScheme): Pair[] {
     { name: 'onSuccessSoft på successSoft', foreground: scheme.onSuccessSoft, background: scheme.successSoft },
     { name: 'onInflightSoft på inflightSoft', foreground: scheme.onInflightSoft, background: scheme.inflightSoft },
     { name: 'onMutedSoft på mutedSoft', foreground: scheme.onMutedSoft, background: scheme.mutedSoft },
+    { name: 'onPrefillSoft på prefillSoft', foreground: scheme.onPrefillSoft, background: scheme.prefillSoft },
+    { name: 'textSecondary på prefillSoft', foreground: scheme.textSecondary, background: scheme.prefillSoft },
     { name: 'onWarningSoft på warningSoft', foreground: scheme.onWarningSoft, background: scheme.warningSoft },
     { name: 'onErrorSoft på errorSoft', foreground: scheme.onErrorSoft, background: scheme.errorSoft },
     // Nøytralt merke (NkStatusChip tone="neutral") og sekundærtekst.
