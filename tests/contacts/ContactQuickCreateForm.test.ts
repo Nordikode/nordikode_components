@@ -31,7 +31,8 @@ describe('ContactQuickCreateForm', () => {
   it('hands the owner the input on «Save», and nothing while the form is not valid', async () => {
     const form = mountForm({ preferRole: 'CUSTOMER', prefill: { name: 'Kari Hansen' } })
 
-    // A person needs an e-mail or a phone.
+    // An e-mail that is typed must be one.
+    await type(fieldByLabel(form.host, texts.quickCreate.email), 'kari')
     buttonByText(form.host, texts.quickCreate.save)?.click()
     await settle()
     expect(form.emitted('submit')).toEqual([])
@@ -43,6 +44,17 @@ describe('ContactQuickCreateForm', () => {
 
     expect(form.emitted('submit')).toEqual([
       [{ name: 'Kari Hansen', kind: 'person', roles: ['CUSTOMER'], email: 'kari@example.test', phone_number: null, org_number: null, website: null, country: null }],
+    ])
+  })
+
+  it('saves a person with only a name: e-mail and phone are optional (SIGN-2291)', async () => {
+    const form = mountForm({ preferRole: 'CUSTOMER', prefill: { name: 'Kari Hansen' } })
+
+    buttonByText(form.host, texts.quickCreate.save)?.click()
+    await settle()
+
+    expect(form.emitted('submit')).toEqual([
+      [{ name: 'Kari Hansen', kind: 'person', roles: ['CUSTOMER'], email: null, phone_number: null, org_number: null, website: null, country: null }],
     ])
   })
 

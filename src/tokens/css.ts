@@ -72,6 +72,8 @@ export function cssVariables(scheme: NkScheme): Record<string, string> {
     '--nk-on-inflight-soft': scheme.onInflightSoft,
     '--nk-muted-soft': scheme.mutedSoft,
     '--nk-on-muted-soft': scheme.onMutedSoft,
+    '--nk-prefill-soft': scheme.prefillSoft,
+    '--nk-on-prefill-soft': scheme.onPrefillSoft,
     '--nk-warning-soft': scheme.warningSoft,
     '--nk-on-warning-soft': scheme.onWarningSoft,
     '--nk-error-soft': scheme.errorSoft,

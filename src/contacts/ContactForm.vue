@@ -145,13 +145,9 @@ const removeContactPerson = (index: number): void => {
   formContactPersons.value = formContactPersons.value.filter((_, current) => current !== index)
 }
 
-// A name is always required; a person needs an e-mail or a phone number (the
-// register's rule). A company may stand with only a name.
-const formValid = computed(
-  () =>
-    formName.value.trim() !== '' &&
-    (formKind.value === 'company' || formEmail.value.trim() !== '' || formPhoneNumber.value.trim() !== ''),
-)
+// A name is always required. E-mail and phone are optional for a person and
+// a company alike (SIGN-2291): a contact may stand with only a name.
+const formValid = computed(() => formName.value.trim() !== '')
 
 const nullable = (value: string | null): string | null => {
   const normalized = (value ?? '').trim()
@@ -361,12 +357,10 @@ defineExpose({ submit, reset, valid: formValid, dirty })
             :default-country-code="defaultCountryCode"
             hide-details="auto"
             density="comfortable"
-            :hint="formKind === 'person' ? texts.fields.personChannelHint : null"
             :invalid-message="texts.phone.invalid"
             :locale="locale ?? undefined"
             :no-results-message="texts.phone.countryNoResults"
             :number-label="formKind === 'company' ? texts.fields.switchboard : texts.fields.phone"
-            persistent-hint
             variant="outlined"
           />
           <template v-if="formKind === 'company'">

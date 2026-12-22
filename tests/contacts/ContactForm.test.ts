@@ -24,14 +24,16 @@ const mountForm = (props: Record<string, unknown> = {}, slots: Record<string, (p
   mountComponent(ContactForm, { locale: 'en', ...props }, ['submit', 'cancel', 'update:dirty', 'update:valid'], slots)
 
 describe('ContactForm', () => {
-  it('starts a new contact as a person without roles, and a person needs an e-mail or a phone', async () => {
+  it('starts a new contact as a person without roles, and only the name is required (SIGN-2291)', async () => {
     const form = mountForm()
 
-    await type(fieldByLabel(form.host, texts.fields.name), 'Kari Hansen')
     buttonByText(form.host, texts.common.save)?.click()
     await settle()
     expect(form.emitted('submit')).toEqual([])
     expect(form.emitted('update:valid').at(-1)).toEqual([false])
+
+    await type(fieldByLabel(form.host, texts.fields.name), 'Kari Hansen')
+    expect(form.emitted('update:valid').at(-1)).toEqual([true])
 
     await type(fieldByLabel(form.host, texts.fields.email), 'kari@example.test')
     buttonByText(form.host, texts.common.save)?.click()

@@ -70,7 +70,6 @@ export interface ContactTexts {
     contactPersons: string
     personRole: string
     addContactPerson: string
-    personChannelHint: string
   }
   phone: {
     countryLabel: string
@@ -158,6 +157,18 @@ export interface ContactTexts {
     titleFor: Record<'customer' | 'vendor' | 'subcontractor' | 'contact', string>
     createFor: Record<'customer' | 'vendor' | 'subcontractor' | 'contact', string>
     clearFor: Record<'customer' | 'vendor' | 'subcontractor' | 'contact', string>
+  }
+  suggest: {
+    /** The heading over hits from the register in `ContactSuggestField`. */
+    inRegister: string
+    /** The name the person typed, in the language's own quote marks (`{name}`). */
+    typedName: string
+    addAsNewFor: {
+      customer: string
+      vendor: string
+      subcontractor: string
+      contact: string
+    }
   }
   common: {
     delete: string

@@ -7,7 +7,17 @@ import ContactPersonsCard from '../../contacts/ContactPersonsCard.vue'
 import ContactPersonsPanel from '../../contacts/ContactPersonsPanel.vue'
 import ContactPickerField from '../../contacts/ContactPickerField.vue'
 import ContactQuickCreateForm from '../../contacts/ContactQuickCreateForm.vue'
-import type { Contact, ContactInput, ContactMatchResult, ContactPersonInput } from '../../contacts/contacts'
+import ContactSuggestField from '../../contacts/ContactSuggestField.vue'
+import type {
+  Contact,
+  ContactInput,
+  ContactKind,
+  ContactMatchResult,
+  ContactPersonInput,
+  ContactSuggestChoice,
+  ContactSuggestGroup,
+  ContactSuggestItem,
+} from '../../contacts/contacts'
 
 // Kontaktregisteret (SIGN-2048): byggeklossene fra `@nordikode/components/contacts`,
 // flyttet hit fra Sign så Sign og Sketch viser ett register likt. Appen eier
@@ -256,6 +266,64 @@ export const Kontaktfelt: Story = {
       <div style="display: flex; flex-direction: column; gap: 16px; max-width: 420px">
         <ContactPickerField label="Kunde" locale="no" :model-value="null" prefer-role="CUSTOMER" />
         <ContactPickerField :contact="chosen" label="Kunde" locale="no" :model-value="chosen.id" prefer-role="CUSTOMER" />
+      </div>
+    `,
+  }),
+}
+
+// Kundefeltet man skriver i (SIGN-2291): for korte skjemaer der navnet er kjent.
+// Eieren søker og gir radene; her er «registeret» to oppdiktede kontakter.
+export const Kundefelt: Story = {
+  render: () => ({
+    components: { ContactSuggestField },
+    setup: () => {
+      const register: ContactSuggestItem[] = [
+        { key: kari.id, name: kari.name, kind: 'person', subline: '900 90 090 · Bergen' },
+        { key: fjordbygg.id, name: fjordbygg.name, kind: 'company', subline: 'Ola Nordmann · Bergen' },
+      ]
+      const search = ref('')
+      const chosen = ref<ContactSuggestChoice | null>(null)
+      const groups = (): ContactSuggestGroup[] => {
+        const wanted = search.value.trim().toLocaleLowerCase()
+
+        return wanted === ''
+          ? []
+          : [{ key: 'register', title: 'I registeret', items: register.filter((item) => item.name.toLocaleLowerCase().includes(wanted)) }]
+      }
+      const pick = (item: ContactSuggestItem): void => {
+        chosen.value = { name: item.name, kind: item.kind ?? 'person', subline: item.subline }
+        search.value = ''
+      }
+      const create = (name: string): void => {
+        chosen.value = { name, kind: 'person', isNew: true }
+        search.value = ''
+      }
+      const setKind = (kind: ContactKind): void => {
+        if (chosen.value) {
+          chosen.value = { ...chosen.value, kind }
+        }
+      }
+
+      return { search, chosen, groups, pick, create, setKind, filled: { name: 'Fjordbygg AS', kind: 'company', subline: 'post@fjordbygg.example.test' } }
+    },
+    template: `
+      <div style="display: flex; flex-direction: column; gap: 24px; max-width: 420px">
+        <ContactSuggestField
+          v-model:search="search"
+          allow-create
+          :chosen="chosen"
+          :groups="groups()"
+          label="Kunde (valgfritt)"
+          locale="no"
+          name="story-customer"
+          prefer-role="CUSTOMER"
+          @clear="chosen = null"
+          @commit="create"
+          @create="create"
+          @pick="pick"
+          @update:kind="setKind"
+        />
+        <ContactSuggestField :chosen="filled" label="Kunde (valgfritt)" locale="no" name="story-customer-filled" prefer-role="CUSTOMER" prefilled />
       </div>
     `,
   }),

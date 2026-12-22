@@ -16,6 +16,7 @@ export { default as ContactPersonsPanel } from './ContactPersonsPanel.vue'
 export { default as ContactPickerField } from './ContactPickerField.vue'
 export { default as ContactQuickCreateForm } from './ContactQuickCreateForm.vue'
 export { default as ContactRoleChip } from './ContactRoleChip.vue'
+export { default as ContactSuggestField } from './ContactSuggestField.vue'
 
 export {
   CONTACT_PICKER_VIEWS,
@@ -49,6 +50,9 @@ export type {
   ContactQuickCreateState,
   ContactRecipient,
   ContactRole,
+  ContactSuggestChoice,
+  ContactSuggestGroup,
+  ContactSuggestItem,
   ContactUpdateInput,
 } from './contacts'
 

@@ -53,6 +53,8 @@ export function tailwindThemeVariables(scheme: NkScheme): Record<string, string>
     '--color-inflight-ink': scheme.onInflightSoft,
     '--color-muted-surface': scheme.mutedSoft,
     '--color-muted-ink': scheme.onMutedSoft,
+    '--color-prefill-surface': scheme.prefillSoft,
+    '--color-prefill-ink': scheme.onPrefillSoft,
     '--color-warn-surface': scheme.warningSoft,
     '--color-warn-ink': scheme.onWarningSoft,
     '--color-error-surface': scheme.errorSoft,

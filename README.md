@@ -969,6 +969,17 @@ import { ContactForm, ContactListPane, contactTexts, type Contact } from '@nordi
   runs the duplicate check (`submit` → `matches`) and saves.
 - **`ContactPickerField`** — the field in a form that shows the chosen contact
   and asks the owner to open the picker (`NkContactPickerDialog`).
+- **`ContactSuggestField`** (SIGN-2291) — the contact field the person types
+  in, for a short form where the name is known («New project» in Sign). The
+  owner's hits stand in a list under the field (`groups`, heading by heading:
+  the owner's own suggestions first, then the register), a typed name that is
+  not listed gets the row «Add as new customer» (`allowCreate` → `create`),
+  and a name left in the field without a row picked is handed over as
+  `commit`. A chosen contact is a card with «Remove»; one that is not in the
+  register yet says so and lets the person say person or company
+  (`update:kind`) — the owner creates it when the form is saved. `prefilled`
+  gives the card the surface for what the product filled in itself. The
+  picker dialog is still the standard where a contact is chosen among many.
 - **`ContactRoleChip`**, the types (`Contact`, `ContactInput`, `ContactRole` …)
   and the rules (`CONTACT_ROLES`, `contactHasRole`, `contactRoleLabel`,
   `contactPickerItem`, `contactAddressLine`, `initialContactKind` …).
@@ -1308,6 +1319,11 @@ filter) er en kald tar-tint. `IdentityAvatar` leser temaets on-farge for
 initialen.
 Rollene `frame`, `mutedSoft` og `textTitle` ble lagt til i 0.30.0; time og
 backoffice har avledede verdier til de adopterer paletten.
+Rollen `prefillSoft`/`onPrefillSoft` (`--nk-prefill-soft`, SIGN-2291) er flaten
+for det produktet har fylt inn selv: et felt eller en flate som holder det
+Sign leste ut av filene, til personen endrer innholdet. I Sign er den berry
+6 % over hvit; time og backoffice har avledede verdier. Den er aldri knapp og
+aldri status.
 
 Kundevendte dokumenter (tilbudet i Sign) er «papir» og skal være lyse
 uansett appens fargemodus. De bruker derfor det lys-bare settet `--nk-doc-*`

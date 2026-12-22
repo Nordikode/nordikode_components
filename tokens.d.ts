@@ -60,6 +60,8 @@ export interface NkScheme {
   onInflightSoft: string
   mutedSoft: string
   onMutedSoft: string
+  prefillSoft: string
+  onPrefillSoft: string
   warningSoft: string
   onWarningSoft: string
   errorSoft: string

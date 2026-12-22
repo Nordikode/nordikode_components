@@ -10,7 +10,7 @@ const GROUPS: Array<{ title: string; keys: Array<keyof NkScheme> }> = [
   { title: 'Tekst', keys: ['textPrimary', 'textSecondary', 'textTitle'] },
   { title: 'Handling og merkevare', keys: ['primary', 'primaryHover', 'primaryPress', 'onPrimary', 'link', 'linkHover', 'secondary', 'onSecondary', 'info', 'onInfo', 'attention', 'onAttention', 'frame', 'onFrame'] },
   { title: 'Status', keys: ['success', 'onSuccess', 'warning', 'onWarning', 'error', 'onError'] },
-  { title: 'Myke flater (soft)', keys: ['primarySoft', 'onPrimarySoft', 'infoSoft', 'onInfoSoft', 'aiSoft', 'onAiSoft', 'successSoft', 'onSuccessSoft', 'inflightSoft', 'onInflightSoft', 'mutedSoft', 'onMutedSoft', 'warningSoft', 'onWarningSoft', 'errorSoft', 'onErrorSoft'] },
+  { title: 'Myke flater (soft)', keys: ['primarySoft', 'onPrimarySoft', 'infoSoft', 'onInfoSoft', 'aiSoft', 'onAiSoft', 'successSoft', 'onSuccessSoft', 'inflightSoft', 'onInflightSoft', 'mutedSoft', 'onMutedSoft', 'prefillSoft', 'onPrefillSoft', 'warningSoft', 'onWarningSoft', 'errorSoft', 'onErrorSoft'] },
   { title: 'Kanter og glass', keys: ['surfaceBorder', 'surfaceGlass', 'surfaceSubtle'] },
   { title: 'Skygger', keys: ['shadowSoft', 'shadowStrong'] },
   { title: 'Rail-ikoner', keys: ['railIcon', 'railIconStrong'] },

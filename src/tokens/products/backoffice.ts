@@ -68,6 +68,8 @@ export const backofficeTheme: NkProductTheme = {
     onInflightSoft: '#7c5322', // avledet: 5,5:1 på inflightSoft
     mutedSoft: '#f7ebec', // avledet: = surfaceSoft til produktet adopterer ny palett
     onMutedSoft: '#35171b', // avledet
+    prefillSoft: '#f9f3f3', // avledet: handlingsfargen 6 % over hvit
+    onPrefillSoft: '#35171b', // 14.8:1 på prefillSoft
     warningSoft: '#f9f3e6',
     onWarningSoft: '#795c1c', // avledet: = warning — 5,7:1 på warningSoft
     errorSoft: '#f7eaea',
@@ -133,6 +135,8 @@ export const backofficeTheme: NkProductTheme = {
     onInflightSoft: '#dfb073', // avledet: 7,4:1 på inflightSoft
     mutedSoft: '#2e2024', // avledet: = surfaceSoft til produktet adopterer ny palett
     onMutedSoft: '#f2e4e6', // avledet
+    prefillSoft: '#382327', // avledet: handlingsfargen 10 % over kortflaten
+    onPrefillSoft: '#f2e4e6', // 11.8:1 på prefillSoft
     warningSoft: '#3c2c25',
     onWarningSoft: '#d9ad55',
     errorSoft: '#3c2629',

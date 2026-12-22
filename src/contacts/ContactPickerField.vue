@@ -3,7 +3,8 @@
  * The contact field (SIGN-784, SIGN-1913; the field moved from Sign in
  * SIGN-2048): the field in a form where a contact is chosen. It shows the
  * chosen contact with a short preview, and a press asks the owner to open
- * the contact picker (`open`) — contacts are never chosen in a dropdown.
+ * the contact picker (`open`). A short form where the person knows the name
+ * uses `ContactSuggestField` instead: the field you type in (SIGN-2291).
  *
  * When the chosen contact does not have the role the context is about
  * (`preferRole`), a hint chip says «Becomes customer/…» — the register adds
